@@ -269,6 +269,8 @@ asks for are the ones that are routinely missed. In particular:
 ```bash
 # The full local gate -- the same tasks CI runs
 ./gradlew assembleDebug lint testDebugUnitTest detekt ktlintCheck --stacktrace
+python tools/feature_map.py check          # the feature map still matches the code
+python tools/feature_map.py impact         # paste into the PR's "Features touched"
 ```
 
 - [ ] That command passes.

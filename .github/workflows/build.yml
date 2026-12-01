@@ -104,6 +104,18 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew ktlintCheck --stacktrace
 
+      # The feature map (docs/feature-map/) is only worth reading if it is true. This fails when a
+      # mapped path stops matching (a rename or move), when a Kotlin file belongs to no feature (a new
+      # file nobody mapped), when code starts using a feature its own feature does not declare in
+      # depends_on (a missing arrow), or when README.md is not what features.toml generates.
+      # Fix locally with `python tools/feature_map.py render` after editing features.toml.
+      #
+      # Runner's own python3 (3.12 on ubuntu-latest), not actions/setup-python: the tool is stdlib-only
+      # (tomllib needs 3.11+), so pinning another action would add a dependency for nothing. Under a second.
+      - name: Feature map is current
+        if: ${{ !cancelled() }}
+        run: python3 tools/feature_map.py check
+
       # `if-no-files-found: error` is deliberate. `base { archivesName = "FastBeat" }`
       # in app/build.gradle.kts renames the output, so the stock `app-debug.apk`
       # path every template uses matches nothing here. Without this setting the

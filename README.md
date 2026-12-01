@@ -224,6 +224,7 @@ Comprehensive documentation is available in the `docs/` directory:
 | [Getting Started](docs/GETTING_STARTED.md) | Detailed installation and developer onboarding. |
 | [Engineering Playbook](docs/ENGINEERING_PLAYBOOK.md) | **The quality bar.** Kotlin and Android practices, architecture, data safety, testing, accessibility — plus the skill map for mobile engineers. |
 | [Features Guide](docs/FEATURES.md) | Deep dive into all available features and roadmap. |
+| [Feature Map](docs/feature-map/README.md) | **Where each feature lives in the code.** Generated graph of features, their dependencies, files and tests, plus the hot-spot files. CI keeps it true. |
 | [Engineering Audit](docs/ENGINEERING_AUDIT.md) | 2026-08-21 standards audit and its [addendum](docs/AUDIT_ADDENDUM.md). |
 | [Contributing](CONTRIBUTING.md) | How to set up, branch, commit, test and open a PR. |
 | [Changelog](CHANGELOG.md) | What changed in each release, and how versions are derived from git. |
@@ -388,6 +389,9 @@ Before pushing to the remote repository, run the **full quality gate** locally. 
 
 # 3. Formatting check (ktlint)
 ./gradlew ktlintCheck --stacktrace
+
+# 4. Feature map still matches the code (stdlib Python 3.11+, under a second)
+python tools/feature_map.py check
 ```
 
 Or run everything in a single command:
@@ -405,6 +409,7 @@ The [`build.yml`](.github/workflows/build.yml) GitHub Actions workflow runs on e
 | **Build + Lint + Test** | `assembleDebug lint testDebugUnitTest` | Compile errors, lint errors, test failures |
 | **Static Analysis** | `detekt` | New detekt violations (beyond baseline) |
 | **Formatting** | `ktlintCheck` | New formatting violations (beyond baseline) |
+| **Feature map** | `python3 tools/feature_map.py check` (not Gradle) | A renamed/moved path, an unmapped Kotlin file, code using a feature it does not declare, or a stale `docs/feature-map/README.md` |
 | **Security Scan** | CodeQL (separate workflow) | Security vulnerabilities (weekly + on PR) |
 
 > The CI also uploads the **debug APK** and **lint/test reports** as downloadable artifacts.

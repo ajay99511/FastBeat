@@ -1,0 +1,518 @@
+# FastBeat feature map -- the single source of truth.
+#
+# Edit this file, then run:   python tools/feature_map.py render
+# CI runs:                    python tools/feature_map.py check
+# and fails if a path stops matching (a rename or move), if a Kotlin file belongs to no
+# feature (a new file), or if README.md is not what this file produces (a stale map).
+#
+# CONVENTIONS -- keep the map shallow; it should answer "where is X and what does it touch",
+# not restate the code.
+#   * A feature is something a user or the business would name: "Play queue", not "QueueManager".
+#   * `paths` are relative to the package directory and apply to main AND test sources, because
+#     tests mirror the package layout. `ui/screens/image/**` therefore also finds every test
+#     under test/.../ui/screens/image/, and `playback/QueueManager.kt` finds QueueManagerTest.kt.
+#     Only tests whose name does not mirror a source file go in `tests`.
+#   * OWNERSHIP RULE: a file belongs to a feature when that feature's behaviour is implemented
+#     in it. Merely calling into a file is a dependency (`depends_on`), not ownership. So
+#     PlaybackViewModel belongs to Video bookmarks (the bookmark logic lives there), but not to
+#     Music library (its screens only call it).
+#   * A file may belong to several features. That is the truth for shared files, and it is what
+#     makes `impact` honest. Files shared by `hub_threshold` or more features are reported as
+#     hot spots.
+#   * Do not list Foundation features in `depends_on`: everything uses them, and the arrows
+#     would drown the graph.
+#   * `status = "planned"` features may have no paths; they are the roadmap's place on the map.
+#   * `entry` is where a user meets the feature, in the app's own words.
+#
+# Keys per feature: name, area, summary (required); entry, status, depends_on, paths, tests,
+# files (repo-relative, non-Kotlin), docs (repo-relative), tasks (tracker IDs, free text).
+
+[source]
+package = "com/local/offlinemediaplayer"
+main = ["app/src/main/java"]
+tests = ["app/src/test/java", "app/src/androidTest/java"]
+# Template leftovers from the Android Studio wizard; they test nothing of FastBeat's.
+ignore = ["ExampleUnitTest.kt", "ExampleInstrumentedTest.kt"]
+hub_threshold = 3
+# Features that wire every other feature together by design (Activity, tab scaffold). `deps`
+# does not ask them to declare what they assemble.
+composition_root = ["app-shell"]
+
+# --------------------------------------------------------------------------- areas
+# Order here is the order on the page and in the graph: the four tabs first, as a user sees them.
+
+[area.video]
+name = "Video"
+summary = "The Video tab: finding a video by folder or as a movie, and watching it."
+
+[area.music]
+name = "Music"
+summary = "The Music tab: browsing the audio library by song, album, artist and decade."
+
+[area.images]
+name = "Images"
+summary = "The Images tab: the photo grid and the full-screen viewer."
+
+[area.insights]
+name = "Me and insights"
+summary = "The Me tab and the pipeline behind it: what gets recorded during playback, and what is shown from it."
+
+[area.playback]
+name = "Playback"
+summary = "Everything that plays sound or picture, shared by the Video and Music tabs."
+
+[area.library]
+name = "Library and collections"
+summary = "Cross-media capabilities: discovering files on the device, managing them, and grouping them into playlists."
+
+[area.settings]
+name = "Settings and onboarding"
+summary = "First run, permissions, appearance and accessibility."
+
+[area.foundation]
+name = "Foundation"
+summary = "Infrastructure every feature stands on. Not drawn as arrows in the graph because everything depends on it."
+
+# --------------------------------------------------------------------------- video
+
+[feature.video-library]
+name = "Video library"
+area = "video"
+entry = "Video tab: Folders and Movies"
+summary = """
+Videos grouped by folder or listed as movies, in grid or list view, with search, sort, and a
+two-pane folder/detail layout on wide screens. Thumbnails are generated in the background and cached."""
+depends_on = ["media-library", "video-player", "continue-watching", "media-management", "playlists"]
+paths = [
+  "ui/screens/video/VideoListScreen.kt",
+  "ui/screens/video/VideoFolderScreen.kt",
+  "ui/screens/video/FolderItems.kt",
+  "ui/screens/video/VideoListItems.kt",
+  "ui/screens/video/MoviesListContent.kt",
+  "ui/navigation/VideoNavigationHost.kt",
+  "ui/adaptive/TwoPaneVideoHost.kt",
+  "ui/theme/Headers/VideoHeader.kt",
+  "model/VideoFolder.kt",
+  "data/ThumbnailManager.kt",
+]
+tests = ["ui/adaptive/VideoNavigationLayoutTest.kt"]
+
+[feature.video-player]
+name = "Video player"
+area = "video"
+entry = "Tap any video"
+summary = """
+Full-screen player: brightness/volume/seek gestures, double-tap skip, long-press speed boost,
+audio and subtitle track selection, resize modes, and Picture-in-Picture."""
+depends_on = ["playback-engine", "bookmarks", "playlists"]
+paths = [
+  "ui/screens/video/VideoPlayerScreen.kt",
+  "ui/screens/video/VideoPlayerControls.kt",
+  "ui/screens/video/VideoPlayerOverlays.kt",
+  "ui/screens/video/VideoPlayerDialogs.kt",
+  "ui/screens/video/PlayerSystemUi.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+
+[feature.bookmarks]
+name = "Video bookmarks"
+area = "video"
+entry = "Video player: Bookmarks"
+summary = "Save named positions inside a video and jump back to them. Stored in Room per video."
+paths = [
+  "playback/BookmarkManager.kt",
+  "ui/screens/video/VideoPlayerDialogs.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+
+[feature.continue-watching]
+name = "Continue watching"
+area = "video"
+entry = "Video tab row and Me tab section"
+summary = "Unfinished videos, resumed at the saved position. Shown on the Video tab and on the Me tab."
+depends_on = ["playback-engine"]
+paths = [
+  "domain/GetContinueWatchingUseCase.kt",
+  "ui/screens/video/ContinueWatchingRow.kt",
+  "ui/screens/me/ContinueWatchingSection.kt",
+  # Combines the video list with saved positions into the continueWatching flow.
+  "viewmodel/LibraryViewModel.kt",
+]
+
+# --------------------------------------------------------------------------- music
+
+[feature.music-library]
+name = "Music library"
+area = "music"
+entry = "Music tab: Songs, Albums, Artists, Decades"
+summary = """
+The audio library browsed four ways, with search, sort, list/grid layouts and multi-select.
+Artists are grouped from tag data, including split "feat." credits; decades come from the year tag."""
+depends_on = ["media-library", "playback-engine", "mini-player", "media-management", "playlists", "smart-playlists"]
+paths = [
+  "ui/screens/audio/AudioLibraryScreen.kt",
+  "ui/screens/audio/AudioListScreen.kt",
+  "ui/screens/audio/AlbumListScreen.kt",
+  "ui/screens/audio/AlbumDetailScreen.kt",
+  "ui/screens/audio/ArtistScreens.kt",
+  "ui/screens/audio/DecadeScreens.kt",
+  "ui/navigation/AudioNavigationHost.kt",
+  "ui/theme/Headers/AudioHeader.kt",
+  "model/Album.kt",
+  "model/Artist.kt",
+  "model/ArtistGrouping.kt",
+  "model/Decade.kt",
+]
+
+[feature.smart-playlists]
+name = "Smart playlists"
+area = "music"
+entry = "Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped"
+summary = "Playlists computed from play history and the library rather than curated by hand."
+depends_on = ["play-tracking", "media-library", "playback-engine", "mini-player", "playlists"]
+paths = [
+  "viewmodel/SmartPlaylistViewModel.kt",
+  "ui/screens/audio/SmartPlaylistDetailScreen.kt",
+  # Lists the smart playlists alongside the user's own; that part of the screen is this feature.
+  "ui/screens/playlist/PlaylistListScreen.kt",
+  # playSmartPlaylist / playFromSmartPlaylist: the queue semantics of a smart playlist live here.
+  "viewmodel/PlaybackViewModel.kt",
+]
+
+# --------------------------------------------------------------------------- images
+
+[feature.image-gallery]
+name = "Image gallery"
+area = "images"
+entry = "Images tab"
+summary = """
+Photo grid with search, sort, and multi-select delete; full-screen swipeable viewer with
+pinch/double-tap zoom, an info sheet, and share. Animates GIF and WebP. Deletes go to the
+system trash on API 30+. Built for screen readers."""
+depends_on = ["media-library", "media-management"]
+paths = [
+  "ui/screens/image/**",
+  "ui/theme/Headers/ImageHeader.kt",
+  "data/AppImageLoader.kt",
+  "MediaPlayerApp.kt",
+  "repository/MediaRepository.kt",
+  "viewmodel/LibraryViewModel.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+tests = ["viewmodel/ImageSortTest.kt", "repository/ReadImagesTest.kt"]
+tasks = ["I-7.*"]
+
+# --------------------------------------------------------------------------- insights
+
+[feature.me-dashboard]
+name = "Me dashboard"
+area = "insights"
+entry = "Me tab"
+summary = """
+The personal home screen: library totals, suggested tracks, shuffle-all, continue watching,
+listening stats, and the settings rows. Adapts its layout to the window width."""
+depends_on = ["listening-stats", "continue-watching", "theming", "accessibility-guide", "playback-engine"]
+paths = [
+  "ui/screens/me/MeScreen.kt",
+  "ui/screens/me/StatsSections.kt",
+  "ui/screens/me/LibrarySummarySection.kt",
+  "ui/screens/me/SuggestedTracksSection.kt",
+  "ui/screens/me/ShuffleAllButton.kt",
+  "ui/adaptive/AdaptiveMeScreen.kt",
+  "viewmodel/AnalyticsViewModel.kt",
+]
+tests = ["viewmodel/LibraryStatsTest.kt"]
+
+[feature.listening-stats]
+name = "Listening stats"
+area = "insights"
+entry = "Me tab: activity, trends, records, top lists"
+summary = """
+What the play history means: daily/weekly/monthly listening time, activity and trend charts,
+streaks, all-time records and top tracks/artists, with an empty state for new installs."""
+depends_on = ["play-tracking"]
+paths = [
+  "viewmodel/AnalyticsViewModel.kt",
+  "domain/ActivityChart.kt",
+  "domain/AnalyticsDays.kt",
+  "domain/CalculateRecordsUseCase.kt",
+  "domain/CalculateStreakUseCase.kt",
+  "domain/ObserveCurrentDayUseCase.kt",
+  "domain/PeriodChange.kt",
+  "domain/StatsRange.kt",
+  "domain/TopLists.kt",
+  "ui/screens/me/ActivityTrendsSection.kt",
+  "ui/screens/me/ListeningActivitySection.kt",
+  "ui/screens/me/ListeningTotalsCards.kt",
+  "ui/screens/me/TopListsSection.kt",
+  "ui/screens/me/EmptyStatsCard.kt",
+]
+tests = ["ui/screens/me/StatsAccessibilityTest.kt"]
+
+[feature.play-tracking]
+name = "Play tracking"
+area = "insights"
+entry = "Invisible: runs during every playback"
+summary = """
+Records what was played, for how long, and what was skipped, on-device only. The raw data
+behind listening stats, smart playlists and continue watching. Nothing leaves the phone (PRIVACY.md)."""
+depends_on = ["playback-engine"]
+paths = [
+  "playback/PlaybackAnalyticsTracker.kt",
+  "domain/LogPlayEventUseCase.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+docs = ["PRIVACY.md"]
+
+# --------------------------------------------------------------------------- playback
+
+[feature.playback-engine]
+name = "Playback engine"
+area = "playback"
+entry = "Background playback, notification and lock-screen controls"
+summary = """
+Media3 session service and the controller binding the UI talks to. Owns player state, the
+persisted audio session, and position saving. PlaybackViewModel is the app's largest file and
+spans many features; see Hot spots."""
+depends_on = ["media-library"]
+paths = [
+  "service/PlaybackService.kt",
+  "playback/MediaControllerBinder.kt",
+  # The service creates the effects chain and attaches it to the audio session.
+  "audio/AudioEffectsManager.kt",
+  "model/PlayerStates.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+
+[feature.play-queue]
+name = "Play queue"
+area = "playback"
+entry = "Now playing: Queue"
+summary = """
+The up-next list: drag to reorder, shuffle, persisted across restarts, and auto-refilled with
+shuffled tracks when it runs out. Kept in sync when library files are deleted."""
+depends_on = ["playback-engine"]
+paths = [
+  "playback/QueueManager.kt",
+  "playback/QueuePersistence.kt",
+  "playback/QueuePolicy.kt",
+  "ui/screens/player/QueueSheet.kt",
+  "ui/components/DragDropState.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+
+[feature.mini-player]
+name = "Mini player"
+area = "playback"
+entry = "Bar above the tabs while audio plays"
+summary = "The persistent playing bar with gradient progress, embedded by every audio list screen. Tapping it opens Now playing."
+depends_on = ["playback-engine"]
+paths = ["ui/components/MiniPlayer.kt"]
+
+[feature.now-playing]
+name = "Now playing"
+area = "playback"
+entry = "Tap the mini player"
+summary = """
+The full audio player: artwork, transport controls, progress, playback speed and sleep timer,
+add to playlist, with tabletop and two-column layouts on foldables and large screens."""
+depends_on = ["playback-engine", "play-queue", "equalizer", "playlists"]
+paths = [
+  "ui/screens/player/NowPlayingScreen.kt",
+  "ui/screens/player/PlaybackControls.kt",
+  "ui/screens/player/NowPlayingDialogs.kt",
+  "ui/adaptive/AdaptiveNowPlayingScreen.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+tests = ["ui/adaptive/NowPlayingLayoutTest.kt"]
+
+[feature.equalizer]
+name = "Equalizer"
+area = "playback"
+entry = "Now playing: Equalizer"
+summary = "Band equalizer and audio effects on the playback session, with presets persisted."
+depends_on = ["playback-engine"]
+paths = [
+  "audio/AudioEffectsManager.kt",
+  "ui/components/EqualizerSheet.kt",
+]
+
+# --------------------------------------------------------------------------- library
+
+[feature.media-library]
+name = "Media scan, search and sort"
+area = "library"
+entry = "Every tab's list: pull to refresh, search box, sort menu"
+summary = """
+Discovers audio, video and images through MediaStore, keeps the in-memory library, and
+provides the search and sort every list uses. The one place the device's files enter the app."""
+paths = [
+  "repository/MediaRepository.kt",
+  "model/MediaFile.kt",
+  # Built during the scan: video thumbnails are cached and audio is grouped into albums here.
+  "data/ThumbnailManager.kt",
+  "model/Album.kt",
+  "model/VideoFolder.kt",
+  "viewmodel/LibraryViewModel.kt",
+  "viewmodel/Sorting.kt",
+  "ui/components/SearchComponents.kt",
+  "ui/components/SortMenu.kt",
+]
+
+[feature.media-management]
+name = "Delete, rename and properties"
+area = "library"
+entry = "Long-press or overflow menu on any item"
+summary = """
+Scoped-storage-safe delete (trash on API 30+ for images), rename, and the properties dialog,
+for single items and multi-select batches. These are the app's irreversible operations."""
+depends_on = ["media-library", "playlists"]  # deleting media also removes it from playlists
+paths = [
+  "playback/MediaDeletionHandler.kt",
+  "ui/components/DeletePrompt.kt",
+  "ui/components/Dialogs.kt",
+  "ui/components/MediaPropertiesDialog.kt",
+  "viewmodel/LibraryViewModel.kt",
+  "viewmodel/PlaybackViewModel.kt",
+]
+tests = ["viewmodel/ResolveSelectedMediaTest.kt"]
+
+[feature.playlists]
+name = "Playlists"
+area = "library"
+entry = "Music tab and Video tab: Playlists"
+summary = "User-made audio and video playlists: create, rename, reorder, add and remove items. Stored in Room."
+depends_on = ["media-library", "playback-engine", "mini-player"]
+paths = [
+  "ui/screens/playlist/**",
+  "repository/PlaylistRepository.kt",
+  "viewmodel/PlaylistViewModel.kt",
+  "model/Playlist.kt",
+  "ui/components/Dialogs.kt",
+  "ui/components/DragDropState.kt",
+]
+
+[feature.backup-restore]
+name = "Backup and restore"
+area = "library"
+status = "planned"
+entry = "Me tab: Backup (planned)"
+summary = """
+Export playlists, history and settings to a file the user owns, and import them back (merge only
+in v1), via the Storage Access Framework. Blocked on the allowBackup decision (OQ-A1)."""
+depends_on = ["playlists", "play-tracking"]
+docs = ["docs/plans/data-portability-and-material-you.md"]
+tasks = ["FA-*"]
+
+# --------------------------------------------------------------------------- settings
+
+[feature.permissions]
+name = "Permissions onboarding"
+area = "settings"
+entry = "First launch"
+summary = "Asks for media access with a rationale, and routes to system settings when it was permanently denied."
+paths = ["ui/screens/onboarding/PermissionScreens.kt"]
+
+[feature.theming]
+name = "Themes and dark mode"
+area = "settings"
+entry = "Me tab: theme switcher and dark-mode toggle"
+summary = "Three curated themes (Amber Horizon, Digital Waves, Eco Frequency), each in light and dark."
+paths = [
+  "ui/theme/Theme.kt",
+  "ui/theme/Color.kt",
+  "ui/theme/Type.kt",
+  "viewmodel/ThemeViewModel.kt",
+  "ui/screens/me/ThemeSwitcherRow.kt",
+  "ui/screens/me/MeSettingsCards.kt",
+]
+
+[feature.dynamic-color]
+name = "Material You colour"
+area = "settings"
+status = "planned"
+entry = "Me tab: dynamic colour toggle (planned, API 31+)"
+summary = "Optional wallpaper-derived accent on Android 12+, off by default so the curated themes stay the identity (OQ-B1)."
+depends_on = ["theming"]
+docs = ["docs/plans/data-portability-and-material-you.md"]
+tasks = ["FB-*"]
+
+[feature.accessibility-guide]
+name = "Accessibility guide"
+area = "settings"
+entry = "Me tab: Accessibility guide"
+summary = "In-app guide to TalkBack, font scaling and the app's accessible gestures."
+paths = [
+  "ui/screens/onboarding/AccessibilityGuideScreen.kt",
+  "ui/screens/me/MeSettingsCards.kt",
+]
+
+# --------------------------------------------------------------------------- foundation
+
+[feature.app-shell]
+name = "App shell and navigation"
+area = "foundation"
+entry = "Launch; bottom bar, rail or drawer depending on width"
+summary = """
+Activity, application class, the four-tab scaffold, and the adaptive layer (window size class,
+fold posture, grid columns) that picks bottom bar, rail or drawer."""
+paths = [
+  "MainActivity.kt",
+  "MediaPlayerApp.kt",
+  "ui/MainScreen.kt",
+  "ui/adaptive/AdaptiveNavigation.kt",
+  "ui/adaptive/AdaptiveMainLayout.kt",
+  "ui/adaptive/AdaptiveGrid.kt",
+  "ui/adaptive/DevicePosture.kt",
+  "ui/adaptive/WindowSizeExt.kt",
+  "ui/adaptive/LocalProviders.kt",
+  "ui/theme/Headers/AppHeader.kt",
+  "ui/theme/Headers/FastBeatHeader.kt",
+]
+tests = ["ui/adaptive/AppWidthClassTest.kt", "ui/adaptive/ContentWidthModifierTest.kt"]
+files = ["app/src/main/AndroidManifest.xml"]
+
+[feature.persistence]
+name = "Database"
+area = "foundation"
+summary = """
+Room database, entities, DAO and the v1 to v5 migration. Offline-only, so a dropped table is
+user data gone for good: migrations ship with a test (MigrationTest)."""
+paths = [
+  "data/db/**",
+  "data/di/**",
+]
+files = ["app/schemas/**"]
+docs = ["docs/migration_v1_to_v5.sql"]
+
+[feature.preferences]
+name = "Preferences"
+area = "foundation"
+summary = "DataStore-backed settings: theme, layouts, per-list sort, and the sort-preference migration."
+paths = [
+  "data/AppPreferencesManager.kt",
+  "data/SortPreferencesManager.kt",
+]
+tests = ["data/SortPreferencesMigrationTest.kt"]
+
+[feature.design-system]
+name = "Design system"
+area = "foundation"
+summary = """
+Colours, typography and the theme wrapper every screen draws with. The user-facing choice of
+theme is Themes and dark mode, which co-owns these files."""
+paths = [
+  "ui/theme/Theme.kt",
+  "ui/theme/Color.kt",
+  "ui/theme/Type.kt",
+]
+
+[feature.ui-kit]
+name = "Shared UI and errors"
+area = "foundation"
+summary = "Formatting helpers, artwork loading, and the typed error and user-message model every screen reports through."
+paths = [
+  "ui/common/**",
+  "model/AppError.kt",
+  "model/UserMessage.kt",
+]

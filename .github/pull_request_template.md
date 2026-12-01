@@ -18,6 +18,12 @@ Closes #
 <!-- The problem, not the patch. If this is non-obvious or was a bug, say what
      the incorrect behaviour was and what caused it. -->
 
+## Features touched
+
+<!-- Paste the output of `python tools/feature_map.py impact`. It lists the features this branch
+     changes, the features that depend on them, and any hot-spot files (shared by 3+ features)
+     you touched. Reviewers start from it. See docs/feature-map/README.md. -->
+
 ## Type of change
 
 - [ ] `fix` — bug fix (triggers a **patch** tag)
@@ -70,7 +76,8 @@ Tick only what applies; strike through the rest.
       `fallbackToDestructiveMigration()` is banned: this app is offline, so a
       dropped table is a user's playlists and history gone with no server copy.
 - [ ] **New files added** → `git status --short` is clean and `git ls-files <paths>`
-      lists every one of them. <!-- A bare `/app` rule in .gitignore once kept two
+      lists every one of them, and each is mapped in `docs/feature-map/features.toml`
+      (`python tools/feature_map.py check`; CI enforces it). <!-- A bare `/app` rule in .gitignore once kept two
       source files out of the repo and merged a master that did not compile
       (PR #10). .gitignore carries the warning; this line is the habit. -->
 - [ ] **UI changed** → screenshots or a screen recording below (light **and** dark).
