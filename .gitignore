@@ -72,3 +72,6 @@ keystore.properties
 /keystore.properties
 *.jks
 *.keystore
+
+# Python bytecode from tools/*.py (feature_map.py, verify_migration_sql.py)
+__pycache__/

@@ -3,11 +3,12 @@
 
 # FastBeat feature map
 
-**24 built features** and **2 planned** across 8 areas, covering **126 source files** and **44 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**26 built features** and **2 planned** across 8 areas, covering **126 source files** and **44 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
 - **See what a branch touches:** `python tools/feature_map.py impact` (paste the output into the PR)
+- **Check the arrows against the code:** `python tools/feature_map.py deps` (imports vs. `depends_on`)
 - **Change the map:** edit [`features.toml`](features.toml), run `python tools/feature_map.py render`, commit both.
 
 ## Overview
@@ -18,24 +19,24 @@ and is left out of the arrows.
 
 ```mermaid
 flowchart TB
-  area_video["Video<br/>4 features · 20 files"]
-  area_music["Music<br/>2 features · 14 files"]
+  area_video["Video<br/>4 features · 21 files"]
+  area_music["Music<br/>2 features · 16 files"]
   area_images["Images<br/>1 feature · 13 files"]
   area_insights["Me and insights<br/>3 features · 23 files"]
-  area_playback["Playback<br/>4 features · 16 files"]
-  area_library["Library and collections<br/>3 features + 1 planned · 18 files"]
+  area_playback["Playback<br/>5 features · 16 files"]
+  area_library["Library and collections<br/>3 features + 1 planned · 21 files"]
   area_settings["Settings and onboarding<br/>3 features + 1 planned · 8 files"]
   area_video -->|4| area_library
   area_video -->|2| area_playback
-  area_music -->|4| area_library
-  area_music -->|2| area_playback
+  area_music -->|5| area_library
+  area_music -->|4| area_playback
   area_music -->|1| area_insights
   area_images -->|2| area_library
   area_insights -->|1| area_video
   area_insights -->|2| area_settings
   area_insights -->|2| area_playback
   area_playback -->|2| area_library
-  area_library -->|1| area_playback
+  area_library -->|2| area_playback
   area_library -->|1| area_insights
 ```
 
@@ -46,20 +47,21 @@ flowchart TB
 | [Video library](#video-library) | Video | Video tab: Folders and Movies | shipped | 10 | 1 | [Media scan, search and sort](#media-library), [Video player](#video-player), [Continue watching](#continue-watching), [Delete, rename and properties](#media-management), [Playlists](#playlists) | — |
 | [Video player](#video-player) | Video | Tap any video | shipped | 6 | 0 | [Playback engine](#playback-engine), [Video bookmarks](#bookmarks), [Playlists](#playlists) | [Video library](#video-library) |
 | [Video bookmarks](#bookmarks) | Video | Video player: Bookmarks | shipped | 3 | 0 | — | [Video player](#video-player) |
-| [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 3 | 1 | [Playback engine](#playback-engine) | [Me dashboard](#me-dashboard), [Video library](#video-library) |
-| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Delete, rename and properties](#media-management), [Playlists](#playlists) | — |
-| [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped | shipped | 2 | 0 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine) | — |
+| [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 4 | 1 | [Playback engine](#playback-engine) | [Me dashboard](#me-dashboard), [Video library](#video-library) |
+| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists) | — |
+| [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped | shipped | 4 | 0 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists) | [Music library](#music-library) |
 | [Image gallery](#image-gallery) | Images | Images tab | shipped | 13 | 7 | [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) | — |
 | [Me dashboard](#me-dashboard) | Me and insights | Me tab | shipped | 7 | 1 | [Listening stats](#listening-stats), [Continue watching](#continue-watching), [Themes and dark mode](#theming), [Accessibility guide](#accessibility-guide), [Playback engine](#playback-engine) | — |
 | [Listening stats](#listening-stats) | Me and insights | Me tab: activity, trends, records, top lists | shipped | 14 | 8 | [Play tracking](#play-tracking) | [Me dashboard](#me-dashboard) |
 | [Play tracking](#play-tracking) | Me and insights | Invisible: runs during every playback | shipped | 3 | 2 | [Playback engine](#playback-engine) | [Backup and restore](#backup-restore), [Listening stats](#listening-stats), [Smart playlists](#smart-playlists) |
-| [Playback engine](#playback-engine) | Playback | Background playback, notification and lock-screen controls | shipped | 4 | 0 | [Media scan, search and sort](#media-library) | [Continue watching](#continue-watching), [Equalizer](#equalizer), [Me dashboard](#me-dashboard), [Music library](#music-library), [Now playing and mini player](#now-playing), [Play queue](#play-queue), [Play tracking](#play-tracking), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video player](#video-player) |
-| [Play queue](#play-queue) | Playback | Now playing: Queue | shipped | 6 | 3 | [Playback engine](#playback-engine) | [Now playing and mini player](#now-playing) |
-| [Now playing and mini player](#now-playing) | Playback | Mini player bar, then the full Now Playing screen | shipped | 6 | 2 | [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists) | — |
-| [Equalizer](#equalizer) | Playback | Now playing: Equalizer | shipped | 2 | 0 | [Playback engine](#playback-engine) | [Now playing and mini player](#now-playing) |
-| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 6 | 1 | — | [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
-| [Delete, rename and properties](#media-management) | Library and collections | Long-press or overflow menu on any item | shipped | 6 | 3 | [Media scan, search and sort](#media-library) | [Image gallery](#image-gallery), [Music library](#music-library), [Video library](#video-library) |
-| [Playlists](#playlists) | Library and collections | Music tab and Video tab: Playlists | shipped | 8 | 1 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine) | [Backup and restore](#backup-restore), [Music library](#music-library), [Now playing and mini player](#now-playing), [Video library](#video-library), [Video player](#video-player) |
+| [Playback engine](#playback-engine) | Playback | Background playback, notification and lock-screen controls | shipped | 5 | 0 | [Media scan, search and sort](#media-library) | [Continue watching](#continue-watching), [Equalizer](#equalizer), [Me dashboard](#me-dashboard), [Mini player](#mini-player), [Music library](#music-library), [Now playing](#now-playing), [Play queue](#play-queue), [Play tracking](#play-tracking), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video player](#video-player) |
+| [Play queue](#play-queue) | Playback | Now playing: Queue | shipped | 6 | 3 | [Playback engine](#playback-engine) | [Now playing](#now-playing) |
+| [Mini player](#mini-player) | Playback | Bar above the tabs while audio plays | shipped | 1 | 1 | [Playback engine](#playback-engine) | [Music library](#music-library), [Playlists](#playlists), [Smart playlists](#smart-playlists) |
+| [Now playing](#now-playing) | Playback | Tap the mini player | shipped | 5 | 1 | [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists) | — |
+| [Equalizer](#equalizer) | Playback | Now playing: Equalizer | shipped | 2 | 0 | [Playback engine](#playback-engine) | [Now playing](#now-playing) |
+| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 9 | 1 | — | [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
+| [Delete, rename and properties](#media-management) | Library and collections | Long-press or overflow menu on any item | shipped | 6 | 3 | [Media scan, search and sort](#media-library), [Playlists](#playlists) | [Image gallery](#image-gallery), [Music library](#music-library), [Video library](#video-library) |
+| [Playlists](#playlists) | Library and collections | Music tab and Video tab: Playlists | shipped | 8 | 1 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player) | [Backup and restore](#backup-restore), [Delete, rename and properties](#media-management), [Music library](#music-library), [Now playing](#now-playing), [Smart playlists](#smart-playlists), [Video library](#video-library), [Video player](#video-player) |
 | [Backup and restore](#backup-restore) | Library and collections | Me tab: Backup (planned) | planned | 0 | 0 | [Playlists](#playlists), [Play tracking](#play-tracking) | — |
 | [Permissions onboarding](#permissions) | Settings and onboarding | First launch | shipped | 1 | 1 | — | — |
 | [Themes and dark mode](#theming) | Settings and onboarding | Me tab: theme switcher and dark-mode toggle | shipped | 6 | 0 | — | [Material You colour](#dynamic-color), [Me dashboard](#me-dashboard) |
@@ -68,6 +70,7 @@ flowchart TB
 | [App shell and navigation](#app-shell) | Foundation | Launch; bottom bar, rail or drawer depending on width | shipped | 11 | 5 | — | — |
 | [Database](#persistence) | Foundation | — | shipped | 5 | 3 | — | — |
 | [Preferences](#preferences) | Foundation | — | shipped | 2 | 2 | — | — |
+| [Design system](#design-system) | Foundation | — | shipped | 3 | 0 | — | — |
 | [Shared UI and errors](#ui-kit) | Foundation | — | shipped | 4 | 3 | — | — |
 
 ## Video
@@ -80,7 +83,7 @@ flowchart LR
     video_library["Video library<br/>10 files · 1 test"]
     video_player["Video player<br/>6 files · 0 tests"]
     bookmarks["Video bookmarks<br/>3 files · 0 tests"]
-    continue_watching["Continue watching<br/>3 files · 1 test"]
+    continue_watching["Continue watching<br/>4 files · 1 test"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties<br/>Playlists"]
   out_playback["<b>Playback</b><br/>Playback engine"]
@@ -149,7 +152,7 @@ audio and subtitle track selection, resize modes, and Picture-in-Picture.
 - [`ui/screens/video/VideoPlayerDialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/video/VideoPlayerDialogs.kt)
 - [`ui/screens/video/VideoPlayerOverlays.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/video/VideoPlayerOverlays.kt)
 - [`ui/screens/video/VideoPlayerScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/video/VideoPlayerScreen.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -167,7 +170,7 @@ Save named positions inside a video and jump back to them. Stored in Room per vi
 
 - [`playback/BookmarkManager.kt`](../../app/src/main/java/com/local/offlinemediaplayer/playback/BookmarkManager.kt)
 - [`ui/screens/video/VideoPlayerDialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/video/VideoPlayerDialogs.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -182,11 +185,12 @@ Unfinished videos, resumed at the saved position. Shown on the Video tab and on 
 **Depends on:** [Playback engine](#playback-engine)  
 **Used by:** [Me dashboard](#me-dashboard), [Video library](#video-library)  
 
-<details><summary>Source (3)</summary>
+<details><summary>Source (4)</summary>
 
 - [`domain/GetContinueWatchingUseCase.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/GetContinueWatchingUseCase.kt)
 - [`ui/screens/me/ContinueWatchingSection.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/ContinueWatchingSection.kt)
 - [`ui/screens/video/ContinueWatchingRow.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/video/ContinueWatchingRow.kt)
+- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 4 features
 
 </details>
 
@@ -204,13 +208,14 @@ The Music tab: browsing the audio library by song, album, artist and decade.
 flowchart LR
   subgraph area_music["Music"]
     music_library["Music library<br/>12 files · 0 tests"]
-    smart_playlists["Smart playlists<br/>2 files · 0 tests"]
+    smart_playlists["Smart playlists<br/>4 files · 0 tests"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties<br/>Playlists"]
-  out_playback["<b>Playback</b><br/>Playback engine"]
+  out_playback["<b>Playback</b><br/>Playback engine<br/>Mini player"]
   out_insights["<b>Me and insights</b><br/>Play tracking"]
   music_library --> out_library
   music_library --> out_playback
+  music_library --> smart_playlists
   smart_playlists --> out_insights
   smart_playlists --> out_library
   smart_playlists --> out_playback
@@ -228,7 +233,7 @@ flowchart LR
 The audio library browsed four ways, with search, sort, list/grid layouts and multi-select.
 Artists are grouped from tag data, including split "feat." credits; decades come from the year tag.
 
-**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Delete, rename and properties](#media-management), [Playlists](#playlists)  
+**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists)  
 
 <details><summary>Source (12)</summary>
 
@@ -255,11 +260,14 @@ Artists are grouped from tag data, including split "feat." credits; decades come
 
 Playlists computed from play history and the library rather than curated by hand.
 
-**Depends on:** [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine)  
+**Depends on:** [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists)  
+**Used by:** [Music library](#music-library)  
 
-<details><summary>Source (2)</summary>
+<details><summary>Source (4)</summary>
 
 - [`ui/screens/audio/SmartPlaylistDetailScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/audio/SmartPlaylistDetailScreen.kt)
+- [`ui/screens/playlist/PlaylistListScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/playlist/PlaylistListScreen.kt)
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 - [`viewmodel/SmartPlaylistViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/SmartPlaylistViewModel.kt)
 
 </details>
@@ -306,8 +314,8 @@ system trash on API 30+. Built for screen readers.
 - [`ui/screens/image/ImageViewer.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageViewer.kt)
 - [`ui/screens/image/ImageZoom.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageZoom.kt)
 - [`ui/theme/Headers/ImageHeader.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Headers/ImageHeader.kt)
-- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 3 features
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 4 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -442,7 +450,7 @@ behind listening stats, smart playlists and continue watching. Nothing leaves th
 
 - [`domain/LogPlayEventUseCase.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/LogPlayEventUseCase.kt)
 - [`playback/PlaybackAnalyticsTracker.kt`](../../app/src/main/java/com/local/offlinemediaplayer/playback/PlaybackAnalyticsTracker.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -460,9 +468,10 @@ Everything that plays sound or picture, shared by the Video and Music tabs.
 ```mermaid
 flowchart LR
   subgraph area_playback["Playback"]
-    playback_engine["Playback engine<br/>4 files · 0 tests"]
+    playback_engine["Playback engine<br/>5 files · 0 tests"]
     play_queue["Play queue<br/>6 files · 3 tests"]
-    now_playing["Now playing and mini player<br/>6 files · 2 tests"]
+    mini_player["Mini player<br/>1 file · 1 test"]
+    now_playing["Now playing<br/>5 files · 1 test"]
     equalizer["Equalizer<br/>2 files · 0 tests"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Playlists"]
@@ -476,6 +485,9 @@ flowchart LR
   in_music --> playback_engine
   in_library --> playback_engine
   play_queue --> playback_engine
+  mini_player --> playback_engine
+  in_music --> mini_player
+  in_library --> mini_player
   now_playing --> playback_engine
   now_playing --> play_queue
   now_playing --> equalizer
@@ -497,14 +509,15 @@ persisted audio session, and position saving. PlaybackViewModel is the app's lar
 spans many features; see Hot spots.
 
 **Depends on:** [Media scan, search and sort](#media-library)  
-**Used by:** [Continue watching](#continue-watching), [Equalizer](#equalizer), [Me dashboard](#me-dashboard), [Music library](#music-library), [Now playing and mini player](#now-playing), [Play queue](#play-queue), [Play tracking](#play-tracking), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video player](#video-player)  
+**Used by:** [Continue watching](#continue-watching), [Equalizer](#equalizer), [Me dashboard](#me-dashboard), [Mini player](#mini-player), [Music library](#music-library), [Now playing](#now-playing), [Play queue](#play-queue), [Play tracking](#play-tracking), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video player](#video-player)  
 
-<details><summary>Source (4)</summary>
+<details><summary>Source (5)</summary>
 
+- [`audio/AudioEffectsManager.kt`](../../app/src/main/java/com/local/offlinemediaplayer/audio/AudioEffectsManager.kt)
 - [`model/PlayerStates.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/PlayerStates.kt)
 - [`playback/MediaControllerBinder.kt`](../../app/src/main/java/com/local/offlinemediaplayer/playback/MediaControllerBinder.kt)
 - [`service/PlaybackService.kt`](../../app/src/main/java/com/local/offlinemediaplayer/service/PlaybackService.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -518,7 +531,7 @@ The up-next list: drag to reorder, shuffle, persisted across restarts, and auto-
 shuffled tracks when it runs out. Kept in sync when library files are deleted.
 
 **Depends on:** [Playback engine](#playback-engine)  
-**Used by:** [Now playing and mini player](#now-playing)  
+**Used by:** [Now playing](#now-playing)  
 
 <details><summary>Source (6)</summary>
 
@@ -527,7 +540,7 @@ shuffled tracks when it runs out. Kept in sync when library files are deleted.
 - [`playback/QueuePolicy.kt`](../../app/src/main/java/com/local/offlinemediaplayer/playback/QueuePolicy.kt)
 - [`ui/components/DragDropState.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/DragDropState.kt)
 - [`ui/screens/player/QueueSheet.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/QueueSheet.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -539,33 +552,53 @@ shuffled tracks when it runs out. Kept in sync when library files are deleted.
 
 </details>
 
-<a id="now-playing"></a>
+<a id="mini-player"></a>
 
-### Now playing and mini player
+### Mini player
 
-`now-playing` · **Status:** shipped · **Where:** Mini player bar, then the full Now Playing screen
+`mini-player` · **Status:** shipped · **Where:** Bar above the tabs while audio plays
 
-The audio player UI: artwork, transport controls, progress, playback speed and sleep timer,
-with tabletop and two-column layouts on foldables and large screens. The mini player persists
-across tabs.
+The persistent playing bar with gradient progress, embedded by every audio list screen. Tapping it opens Now playing.
 
-**Depends on:** [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists)  
+**Depends on:** [Playback engine](#playback-engine)  
+**Used by:** [Music library](#music-library), [Playlists](#playlists), [Smart playlists](#smart-playlists)  
 
-<details><summary>Source (6)</summary>
+<details><summary>Source (1)</summary>
 
-- [`ui/adaptive/AdaptiveNowPlayingScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/adaptive/AdaptiveNowPlayingScreen.kt)
 - [`ui/components/MiniPlayer.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/MiniPlayer.kt)
-- [`ui/screens/player/NowPlayingDialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/NowPlayingDialogs.kt)
-- [`ui/screens/player/NowPlayingScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/NowPlayingScreen.kt)
-- [`ui/screens/player/PlaybackControls.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/PlaybackControls.kt)
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
 
 </details>
 
-<details><summary>Tests (2)</summary>
+<details><summary>Tests (1)</summary>
+
+- [`ui/components/MiniPlayerTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/components/MiniPlayerTest.kt)
+
+</details>
+
+<a id="now-playing"></a>
+
+### Now playing
+
+`now-playing` · **Status:** shipped · **Where:** Tap the mini player
+
+The full audio player: artwork, transport controls, progress, playback speed and sleep timer,
+add to playlist, with tabletop and two-column layouts on foldables and large screens.
+
+**Depends on:** [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists)  
+
+<details><summary>Source (5)</summary>
+
+- [`ui/adaptive/AdaptiveNowPlayingScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/adaptive/AdaptiveNowPlayingScreen.kt)
+- [`ui/screens/player/NowPlayingDialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/NowPlayingDialogs.kt)
+- [`ui/screens/player/NowPlayingScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/NowPlayingScreen.kt)
+- [`ui/screens/player/PlaybackControls.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/player/PlaybackControls.kt)
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
+
+</details>
+
+<details><summary>Tests (1)</summary>
 
 - [`ui/adaptive/NowPlayingLayoutTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/adaptive/NowPlayingLayoutTest.kt)
-- [`ui/components/MiniPlayerTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/components/MiniPlayerTest.kt)
 
 </details>
 
@@ -578,7 +611,7 @@ across tabs.
 Band equalizer and audio effects on the playback session, with presets persisted.
 
 **Depends on:** [Playback engine](#playback-engine)  
-**Used by:** [Now playing and mini player](#now-playing)  
+**Used by:** [Now playing](#now-playing)  
 
 <details><summary>Source (2)</summary>
 
@@ -594,22 +627,23 @@ Cross-media capabilities: discovering files on the device, managing them, and gr
 ```mermaid
 flowchart LR
   subgraph area_library["Library and collections"]
-    media_library["Media scan, search and sort<br/>6 files · 1 test"]
+    media_library["Media scan, search and sort<br/>9 files · 1 test"]
     media_management["Delete, rename and properties<br/>6 files · 3 tests"]
     playlists["Playlists<br/>8 files · 1 test"]
     backup_restore["Backup and restore<br/>planned"]
   end
   in_images["<b>Images</b><br/>Image gallery"]
   in_music["<b>Music</b><br/>Music library<br/>Smart playlists"]
-  in_playback["<b>Playback</b><br/>Playback engine<br/>Now playing and mini player"]
+  in_playback["<b>Playback</b><br/>Playback engine<br/>Now playing"]
   in_video["<b>Video</b><br/>Video library<br/>Video player"]
-  out_playback["<b>Playback</b><br/>Playback engine"]
+  out_playback["<b>Playback</b><br/>Playback engine<br/>Mini player"]
   out_insights["<b>Me and insights</b><br/>Play tracking"]
   in_images --> media_library
   in_music --> media_library
   in_playback --> media_library
   in_video --> media_library
   media_management --> media_library
+  media_management --> playlists
   in_images --> media_management
   in_music --> media_management
   in_video --> media_management
@@ -637,13 +671,16 @@ provides the search and sort every list uses. The one place the device's files e
 
 **Used by:** [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library)  
 
-<details><summary>Source (6)</summary>
+<details><summary>Source (9)</summary>
 
+- [`data/ThumbnailManager.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/ThumbnailManager.kt)
+- [`model/Album.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/Album.kt)
 - [`model/MediaFile.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/MediaFile.kt)
+- [`model/VideoFolder.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/VideoFolder.kt)
 - [`repository/MediaRepository.kt`](../../app/src/main/java/com/local/offlinemediaplayer/repository/MediaRepository.kt)
 - [`ui/components/SearchComponents.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/SearchComponents.kt)
 - [`ui/components/SortMenu.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/SortMenu.kt)
-- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 3 features
+- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 4 features
 - [`viewmodel/Sorting.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/Sorting.kt)
 
 </details>
@@ -663,7 +700,7 @@ provides the search and sort every list uses. The one place the device's files e
 Scoped-storage-safe delete (trash on API 30+ for images), rename, and the properties dialog,
 for single items and multi-select batches. These are the app's irreversible operations.
 
-**Depends on:** [Media scan, search and sort](#media-library)  
+**Depends on:** [Media scan, search and sort](#media-library), [Playlists](#playlists)  
 **Used by:** [Image gallery](#image-gallery), [Music library](#music-library), [Video library](#video-library)  
 
 <details><summary>Source (6)</summary>
@@ -672,8 +709,8 @@ for single items and multi-select batches. These are the app's irreversible oper
 - [`ui/components/DeletePrompt.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/DeletePrompt.kt)
 - [`ui/components/Dialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/Dialogs.kt)
 - [`ui/components/MediaPropertiesDialog.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/MediaPropertiesDialog.kt)
-- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 3 features
-- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 8 features
+- [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 4 features
+- [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 
 </details>
 
@@ -693,8 +730,8 @@ for single items and multi-select batches. These are the app's irreversible oper
 
 User-made audio and video playlists: create, rename, reorder, add and remove items. Stored in Room.
 
-**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine)  
-**Used by:** [Backup and restore](#backup-restore), [Music library](#music-library), [Now playing and mini player](#now-playing), [Video library](#video-library), [Video player](#video-player)  
+**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player)  
+**Used by:** [Backup and restore](#backup-restore), [Delete, rename and properties](#media-management), [Music library](#music-library), [Now playing](#now-playing), [Smart playlists](#smart-playlists), [Video library](#video-library), [Video player](#video-player)  
 
 <details><summary>Source (8)</summary>
 
@@ -927,6 +964,24 @@ DataStore-backed settings: theme, layouts, per-list sort, and the sort-preferenc
 
 </details>
 
+<a id="design-system"></a>
+
+### Design system
+
+`design-system` · **Status:** shipped
+
+Colours, typography and the theme wrapper every screen draws with. The user-facing choice of
+theme is Themes and dark mode, which co-owns these files.
+
+
+<details><summary>Source (3)</summary>
+
+- [`ui/theme/Color.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Color.kt)
+- [`ui/theme/Theme.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Theme.kt)
+- [`ui/theme/Type.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Type.kt)
+
+</details>
+
 <a id="ui-kit"></a>
 
 ### Shared UI and errors
@@ -959,8 +1014,15 @@ Source files that 3 or more features depend on. A change here has the widest bla
 
 | File | Features |
 |---|---|
-| [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) | 8: [Video player](#video-player), [Video bookmarks](#bookmarks), [Image gallery](#image-gallery), [Play tracking](#play-tracking), [Playback engine](#playback-engine), [Play queue](#play-queue), [Now playing and mini player](#now-playing), [Delete, rename and properties](#media-management) |
-| [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) | 3: [Image gallery](#image-gallery), [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) |
+| [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) | 9: [Video player](#video-player), [Video bookmarks](#bookmarks), [Smart playlists](#smart-playlists), [Image gallery](#image-gallery), [Play tracking](#play-tracking), [Playback engine](#playback-engine), [Play queue](#play-queue), [Now playing](#now-playing), [Delete, rename and properties](#media-management) |
+| [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) | 4: [Continue watching](#continue-watching), [Image gallery](#image-gallery), [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) |
+
+## Layering
+
+Foundation code that depends on a feature, found from imports. Foundation is meant to sit under every feature; each line is an inverted dependency worth untangling. `python tools/feature_map.py deps` has the full report.
+
+- `data/SortPreferencesManager.kt -> viewmodel/Sorting.kt`: foundation (preferences) depends on feature code (media-library)
+- `data/di/DatabaseModule.kt -> data/ThumbnailManager.kt`: foundation (persistence) depends on feature code (video-library, media-library)
 
 ## Test gaps
 
@@ -969,8 +1031,9 @@ Built features with no unit or instrumented test attributed to them. CI runs no 
 - [Video player](#video-player): 6 source files
 - [Video bookmarks](#bookmarks): 3 source files
 - [Music library](#music-library): 12 source files
-- [Smart playlists](#smart-playlists): 2 source files
-- [Playback engine](#playback-engine): 4 source files
+- [Smart playlists](#smart-playlists): 4 source files
+- [Playback engine](#playback-engine): 5 source files
 - [Equalizer](#equalizer): 2 source files
 - [Themes and dark mode](#theming): 6 source files
 - [Accessibility guide](#accessibility-guide): 2 source files
+- [Design system](#design-system): 3 source files

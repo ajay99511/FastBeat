@@ -409,7 +409,7 @@ The [`build.yml`](.github/workflows/build.yml) GitHub Actions workflow runs on e
 | **Build + Lint + Test** | `assembleDebug lint testDebugUnitTest` | Compile errors, lint errors, test failures |
 | **Static Analysis** | `detekt` | New detekt violations (beyond baseline) |
 | **Formatting** | `ktlintCheck` | New formatting violations (beyond baseline) |
-| **Feature map** | `python3 tools/feature_map.py check` (not Gradle) | A renamed/moved path, an unmapped Kotlin file, or a stale `docs/feature-map/README.md` |
+| **Feature map** | `python3 tools/feature_map.py check` (not Gradle) | A renamed/moved path, an unmapped Kotlin file, code using a feature it does not declare, or a stale `docs/feature-map/README.md` |
 | **Security Scan** | CodeQL (separate workflow) | Security vulnerabilities (weekly + on PR) |
 
 > The CI also uploads the **debug APK** and **lint/test reports** as downloadable artifacts.

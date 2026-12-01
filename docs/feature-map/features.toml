@@ -34,6 +34,9 @@ tests = ["app/src/test/java", "app/src/androidTest/java"]
 # Template leftovers from the Android Studio wizard; they test nothing of FastBeat's.
 ignore = ["ExampleUnitTest.kt", "ExampleInstrumentedTest.kt"]
 hub_threshold = 3
+# Features that wire every other feature together by design (Activity, tab scaffold). `deps`
+# does not ask them to declare what they assemble.
+composition_root = ["app-shell"]
 
 # --------------------------------------------------------------------------- areas
 # Order here is the order on the page and in the graph: the four tabs first, as a user sees them.
@@ -132,6 +135,8 @@ paths = [
   "domain/GetContinueWatchingUseCase.kt",
   "ui/screens/video/ContinueWatchingRow.kt",
   "ui/screens/me/ContinueWatchingSection.kt",
+  # Combines the video list with saved positions into the continueWatching flow.
+  "viewmodel/LibraryViewModel.kt",
 ]
 
 # --------------------------------------------------------------------------- music
@@ -143,7 +148,7 @@ entry = "Music tab: Songs, Albums, Artists, Decades"
 summary = """
 The audio library browsed four ways, with search, sort, list/grid layouts and multi-select.
 Artists are grouped from tag data, including split "feat." credits; decades come from the year tag."""
-depends_on = ["media-library", "playback-engine", "media-management", "playlists"]
+depends_on = ["media-library", "playback-engine", "mini-player", "media-management", "playlists", "smart-playlists"]
 paths = [
   "ui/screens/audio/AudioLibraryScreen.kt",
   "ui/screens/audio/AudioListScreen.kt",
@@ -164,10 +169,14 @@ name = "Smart playlists"
 area = "music"
 entry = "Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped"
 summary = "Playlists computed from play history and the library rather than curated by hand."
-depends_on = ["play-tracking", "media-library", "playback-engine"]
+depends_on = ["play-tracking", "media-library", "playback-engine", "mini-player", "playlists"]
 paths = [
   "viewmodel/SmartPlaylistViewModel.kt",
   "ui/screens/audio/SmartPlaylistDetailScreen.kt",
+  # Lists the smart playlists alongside the user's own; that part of the screen is this feature.
+  "ui/screens/playlist/PlaylistListScreen.kt",
+  # playSmartPlaylist / playFromSmartPlaylist: the queue semantics of a smart playlist live here.
+  "viewmodel/PlaybackViewModel.kt",
 ]
 
 # --------------------------------------------------------------------------- images
@@ -269,6 +278,8 @@ depends_on = ["media-library"]
 paths = [
   "service/PlaybackService.kt",
   "playback/MediaControllerBinder.kt",
+  # The service creates the effects chain and attaches it to the audio session.
+  "audio/AudioEffectsManager.kt",
   "model/PlayerStates.kt",
   "viewmodel/PlaybackViewModel.kt",
 ]
@@ -290,21 +301,27 @@ paths = [
   "viewmodel/PlaybackViewModel.kt",
 ]
 
-[feature.now-playing]
-name = "Now playing and mini player"
+[feature.mini-player]
+name = "Mini player"
 area = "playback"
-entry = "Mini player bar, then the full Now Playing screen"
+entry = "Bar above the tabs while audio plays"
+summary = "The persistent playing bar with gradient progress, embedded by every audio list screen. Tapping it opens Now playing."
+depends_on = ["playback-engine"]
+paths = ["ui/components/MiniPlayer.kt"]
+
+[feature.now-playing]
+name = "Now playing"
+area = "playback"
+entry = "Tap the mini player"
 summary = """
-The audio player UI: artwork, transport controls, progress, playback speed and sleep timer,
-with tabletop and two-column layouts on foldables and large screens. The mini player persists
-across tabs."""
+The full audio player: artwork, transport controls, progress, playback speed and sleep timer,
+add to playlist, with tabletop and two-column layouts on foldables and large screens."""
 depends_on = ["playback-engine", "play-queue", "equalizer", "playlists"]
 paths = [
   "ui/screens/player/NowPlayingScreen.kt",
   "ui/screens/player/PlaybackControls.kt",
   "ui/screens/player/NowPlayingDialogs.kt",
   "ui/adaptive/AdaptiveNowPlayingScreen.kt",
-  "ui/components/MiniPlayer.kt",
   "viewmodel/PlaybackViewModel.kt",
 ]
 tests = ["ui/adaptive/NowPlayingLayoutTest.kt"]
@@ -332,6 +349,10 @@ provides the search and sort every list uses. The one place the device's files e
 paths = [
   "repository/MediaRepository.kt",
   "model/MediaFile.kt",
+  # Built during the scan: video thumbnails are cached and audio is grouped into albums here.
+  "data/ThumbnailManager.kt",
+  "model/Album.kt",
+  "model/VideoFolder.kt",
   "viewmodel/LibraryViewModel.kt",
   "viewmodel/Sorting.kt",
   "ui/components/SearchComponents.kt",
@@ -345,7 +366,7 @@ entry = "Long-press or overflow menu on any item"
 summary = """
 Scoped-storage-safe delete (trash on API 30+ for images), rename, and the properties dialog,
 for single items and multi-select batches. These are the app's irreversible operations."""
-depends_on = ["media-library"]
+depends_on = ["media-library", "playlists"]  # deleting media also removes it from playlists
 paths = [
   "playback/MediaDeletionHandler.kt",
   "ui/components/DeletePrompt.kt",
@@ -361,7 +382,7 @@ name = "Playlists"
 area = "library"
 entry = "Music tab and Video tab: Playlists"
 summary = "User-made audio and video playlists: create, rename, reorder, add and remove items. Stored in Room."
-depends_on = ["media-library", "playback-engine"]
+depends_on = ["media-library", "playback-engine", "mini-player"]
 paths = [
   "ui/screens/playlist/**",
   "repository/PlaylistRepository.kt",
@@ -473,6 +494,18 @@ paths = [
   "data/SortPreferencesManager.kt",
 ]
 tests = ["data/SortPreferencesMigrationTest.kt"]
+
+[feature.design-system]
+name = "Design system"
+area = "foundation"
+summary = """
+Colours, typography and the theme wrapper every screen draws with. The user-facing choice of
+theme is Themes and dark mode, which co-owns these files."""
+paths = [
+  "ui/theme/Theme.kt",
+  "ui/theme/Color.kt",
+  "ui/theme/Type.kt",
+]
 
 [feature.ui-kit]
 name = "Shared UI and errors"

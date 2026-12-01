@@ -106,7 +106,8 @@ jobs:
 
       # The feature map (docs/feature-map/) is only worth reading if it is true. This fails when a
       # mapped path stops matching (a rename or move), when a Kotlin file belongs to no feature (a new
-      # file nobody mapped), or when README.md is not what features.toml generates (a stale diagram).
+      # file nobody mapped), when code starts using a feature its own feature does not declare in
+      # depends_on (a missing arrow), or when README.md is not what features.toml generates.
       # Fix locally with `python tools/feature_map.py render` after editing features.toml.
       #
       # Runner's own python3 (3.12 on ubuntu-latest), not actions/setup-python: the tool is stdlib-only

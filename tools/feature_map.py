@@ -41,7 +41,7 @@ README = MAP_DIR / "README.md"
 FEATURE_KEYS = {"name", "area", "summary", "entry", "status", "depends_on", "paths", "tests", "files", "docs", "tasks"}
 LIST_KEYS = {"depends_on", "paths", "tests", "files", "docs", "tasks"}
 AREA_KEYS = {"name", "summary"}
-SOURCE_KEYS = {"package", "main", "tests", "ignore", "hub_threshold"}
+SOURCE_KEYS = {"package", "main", "tests", "ignore", "hub_threshold", "composition_root"}
 STATUSES = ("shipped", "partial", "planned", "deprecated")
 ID_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 SOURCE_SUFFIXES = (".kt", ".kts", ".java")
@@ -83,6 +83,7 @@ class FeatureMap:
     test_roots: list[str]
     ignore: list[str]
     hub_threshold: int
+    composition_root: list[str]
     areas: dict[str, Area]
     features: dict[str, Feature]
     errors: list[str] = field(default_factory=list)
@@ -199,6 +200,7 @@ def load() -> FeatureMap:
         test_roots=src.get("tests", []),
         ignore=src.get("ignore", []),
         hub_threshold=int(src.get("hub_threshold", 3)),
+        composition_root=src.get("composition_root", []),
         areas=areas,
         features=features,
         errors=errors,
@@ -346,6 +348,66 @@ def hubs(fm: FeatureMap) -> list[tuple[str, list[str]]]:
     return sorted(((p, fs) for p, fs in count.items() if len(fs) >= fm.hub_threshold), key=lambda t: (-len(t[1]), t[0]))
 
 
+# --------------------------------------------------------------------------- code references (for `deps`)
+
+_COMMENTS_AND_STRINGS = re.compile(r'/\*.*?\*/|//[^\n]*|"""(?:.|\n)*?"""|"(?:\\.|[^"\\\n])*"', re.S)
+_PACKAGE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
+_IMPORT = re.compile(r"^\s*import\s+([\w.]+)(\.\*)?", re.M)
+_DECL = re.compile(
+    r"^((?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|data|sealed|enum|abstract|open|value|inline|"
+    r"annotation|const|suspend|operator|infix|fun)\s+)*)(?:class|object|interface|fun|val|var|typealias)\s+"
+    r"(?:<[^>]*>\s*)?(?:[\w.<>, ?]+\.)?(\w+)",
+    re.M,
+)
+_IDENT = re.compile(r"\b[A-Za-z_]\w*\b")
+
+
+def code_references(fm: FeatureMap) -> dict[str, set[str]]:
+    """file -> other main source files it references, from imports plus same-package name use.
+
+    Kotlin does not import within a package, so names declared at top level in a sibling file
+    count when they appear in the code. Comments and string literals are stripped first: KDoc
+    that merely mentions a class is not a dependency. Approximate by design (no type resolution),
+    which is why `deps` advises rather than gates.
+    """
+    files = [p for r in fm.main_roots for p in walk(REPO / r / fm.package, SOURCE_SUFFIXES)]
+    pkg_of: dict[str, str] = {}
+    decls: dict[str, dict[str, str]] = {}  # package -> name -> file
+    code: dict[str, str] = {}
+    for p in files:
+        text = (REPO / p).read_text(encoding="utf-8")
+        m = _PACKAGE.search(text)
+        pkg_of[p] = m.group(1) if m else ""
+        for prefix, name in _DECL.findall(text):
+            if "private" not in prefix:
+                decls.setdefault(pkg_of[p], {}).setdefault(name, p)
+        code[p] = _COMMENTS_AND_STRINGS.sub(" ", text)
+    refs: dict[str, set[str]] = {}
+    for p in files:
+        idents = set(_IDENT.findall(_IMPORT.sub(" ", code[p])))
+        visible = dict(decls.get(pkg_of[p], {}))  # same package
+        for fq, star in _IMPORT.findall(code[p]):
+            if star:
+                visible.update(decls.get(fq, {}))
+            else:
+                pkg, _, name = fq.rpartition(".")
+                if name in decls.get(pkg, {}):
+                    visible[name] = decls[pkg][name]
+                    idents.add(name)  # an explicit import is a use even if only re-exported
+        refs[p] = {f for n, f in visible.items() if f != p and n in idents}
+    return refs
+
+
+def transitive(fm: FeatureMap, fid: str) -> set[str]:
+    seen, stack = set(), list(fm.features[fid].depends_on)
+    while stack:
+        d = stack.pop()
+        if d not in seen:
+            seen.add(d)
+            stack.extend(fm.features[d].depends_on)
+    return seen
+
+
 # --------------------------------------------------------------------------- render
 
 
@@ -475,6 +537,7 @@ def render(fm: FeatureMap) -> str:
     w("- **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.")
     w("- **Find a file's feature:** `python tools/feature_map.py which <path>`")
     w("- **See what a branch touches:** `python tools/feature_map.py impact` (paste the output into the PR)")
+    w("- **Check the arrows against the code:** `python tools/feature_map.py deps` (imports vs. `depends_on`)")
     w("- **Change the map:** edit [`features.toml`](features.toml), run `python tools/feature_map.py render`, commit both.")
     w("")
     w("## Overview")
@@ -555,6 +618,20 @@ def render(fm: FeatureMap) -> str:
     else:
         w("None: no source file is shared by enough features to count as a hot spot.")
     w("")
+    w("## Layering")
+    w("")
+    layering = analyze_deps(fm).layering
+    if layering:
+        w(
+            "Foundation code that depends on a feature, found from imports. Foundation is meant to sit under every "
+            "feature; each line is an inverted dependency worth untangling. `python tools/feature_map.py deps` has the full report."
+        )
+        w("")
+        for line in layering:
+            w(f"- {line}")
+    else:
+        w("None: no foundation file depends on feature code.")
+    w("")
     w("## Test gaps")
     w("")
     untested = [f for f in built if not f.test_files]
@@ -585,6 +662,17 @@ def report_errors(fm: FeatureMap) -> None:
 
 
 def cmd_check(fm: FeatureMap, _: argparse.Namespace) -> int:
+    # Undeclared use fails: an arrow missing from the map is the drift this exists to catch.
+    # Layering and declared-but-unreferenced stay advisory -- they need judgement (see `deps`).
+    report = analyze_deps(fm)
+    for fid, deps in report.missing.items():
+        for dep, ev in deps.items():
+            fm.errors.append(
+                f"feature '{fid}' uses '{dep}' in code ({sorted(ev)[0]}) but does not declare it -- "
+                f"add it to depends_on, or run `python tools/feature_map.py deps` for detail"
+            )
+    for line in report.shared:
+        fm.errors.append(f"undeclared use from a shared file: {line.replace('`', '')}")
     expected = render(fm)
     if not README.exists() or normalized(README.read_text(encoding="utf-8")) != expected:
         fm.errors.append(f"{README.relative_to(REPO).as_posix()} is stale -- run `python tools/feature_map.py render` and commit it")
@@ -688,6 +776,93 @@ def cmd_impact(fm: FeatureMap, ns: argparse.Namespace) -> int:
     return 0
 
 
+@dataclass
+class DepReport:
+    missing: dict[str, dict[str, set[str]]]  # feature -> undeclared dep -> evidence (single-owner files)
+    shared: list[str]  # evidence from multi-owner files: which owner needs the dep is a human call
+    layering: list[str]  # foundation code reaching up into a feature
+    unsupported: list[tuple[str, str]]  # declared, but no direct code reference
+
+
+def analyze_deps(fm: FeatureMap) -> DepReport:
+    """Compare declared `depends_on` with what the code actually references."""
+    refs = code_references(fm)
+    owner: dict[str, set[str]] = {}
+    for f in fm.features.values():
+        for p in f.src:
+            owner.setdefault(p, set()).add(f.id)
+    foundation = {f.id for f in fm.features.values() if f.area == FOUNDATION}
+    order = list(fm.features)
+    rev = dependents(fm)
+    reach = {fid: {fid} | transitive(fm, fid) | foundation for fid in fm.features}
+    missing: dict[str, dict[str, set[str]]] = {}  # feature -> missing dep -> evidence (single-owner files)
+    shared: list[str] = []  # evidence from multi-owner files: which owner needs the dep is a human call
+    layering: list[str] = []  # foundation code reaching up into a feature
+    unsupported: list[tuple[str, str]] = []
+    roots = set(fm.composition_root)
+
+    # A file shared by several features cannot be split by feature at file level, so a reference
+    # from it is covered if ANY of its owners reaches an owner of the target -- the same "any one
+    # owner satisfies it" rule applied to the target side. Without this, every shared file and hot
+    # spot reports each of its references once per owner, which is noise, not evidence.
+    for a, owners_a in sorted(owner.items()):
+        if owners_a & roots:
+            continue  # the composition root wires every feature together by design
+        for b in sorted(refs.get(a, ())):
+            owners_b = owner.get(b, set())
+            if not owners_b or any(owners_b & reach[o] for o in owners_a):
+                continue
+            edge = f"{short(fm, a)} -> {short(fm, b)}"
+            names_b = ", ".join(sorted(owners_b, key=order.index))
+            if owners_a <= foundation:
+                layering.append(f"`{edge}`: foundation ({', '.join(sorted(owners_a))}) depends on feature code ({names_b})")
+            elif len(owners_a) > 1:
+                names_a = ", ".join(sorted(owners_a, key=order.index))
+                shared.append(f"`{edge}`: shared by {names_a}; one of them should depend on {names_b}")
+            else:
+                (fid,) = owners_a
+                best = min(owners_b, key=lambda o: (-len(rev[o]), order.index(o)))
+                missing.setdefault(fid, {}).setdefault(best, set()).add(edge)
+
+    for f in fm.features.values():
+        if f.status == "planned" or f.area == FOUNDATION:
+            continue
+        direct_targets = {o for a in f.src for b in refs.get(a, ()) for o in owner.get(b, ())}
+        for d in f.depends_on:
+            if d not in direct_targets:
+                unsupported.append((f.id, d))
+
+    return DepReport(missing, shared, layering, unsupported)
+
+
+def cmd_deps(fm: FeatureMap, ns: argparse.Namespace) -> int:
+    r = analyze_deps(fm)
+    missing, shared, layering, unsupported = r.missing, r.shared, r.layering, r.unsupported
+    order = list(fm.features)
+    print("### Used in code but not declared\n")
+    if not missing and not shared:
+        print("None: every cross-feature reference is covered by a declared (or inherited) dependency.")
+    for fid in sorted(missing, key=order.index):
+        for dep, ev in sorted(missing[fid].items(), key=lambda kv: order.index(kv[0])):
+            print(f"- **{fid}** uses **{dep}**: add `\"{dep}\"` to its depends_on")
+            for line in sorted(ev)[:3]:
+                print(f"  - `{line}`")
+            if len(ev) > 3:
+                print(f"  - ...and {len(ev) - 3} more")
+    for line in shared:
+        print(f"- {line}")
+    print("\n### Layering: foundation code that depends on a feature\n")
+    print("Foundation is meant to sit under every feature. Each line is an inverted dependency worth untangling.\n")
+    print("\n".join(f"- {x}" for x in layering) if layering else "None.")
+    print("\n### Declared but no direct code reference\n")
+    print("Often fine: the link may run through navigation, the database, or a shared ViewModel.\n")
+    if not unsupported:
+        print("None.")
+    for fid, d in unsupported:
+        print(f"- {fid} -> {d}")
+    return 1 if ns.strict and (missing or shared) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd")
@@ -698,9 +873,12 @@ def main(argv: list[str] | None = None) -> int:
     i = sub.add_parser("impact", help="features touched by the current branch and working tree")
     i.add_argument("base", nargs="?", default="origin/master")
     i.add_argument("--files", action="store_true", help="list the changed files under each feature")
+    d = sub.add_parser("deps", help="compare declared depends_on with what the code references (advisory)")
+    d.add_argument("--strict", action="store_true", help="exit 1 if the code uses an undeclared feature")
     ns = ap.parse_args(argv)
     fm = load()
-    return {"check": cmd_check, "render": cmd_render, "which": cmd_which, "impact": cmd_impact, None: cmd_check}[ns.cmd](fm, ns)
+    commands = {"check": cmd_check, "render": cmd_render, "which": cmd_which, "impact": cmd_impact, "deps": cmd_deps}
+    return commands.get(ns.cmd, cmd_check)(fm, ns)
 
 
 if __name__ == "__main__":
