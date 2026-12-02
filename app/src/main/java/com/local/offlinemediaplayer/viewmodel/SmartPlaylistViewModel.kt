@@ -3,12 +3,17 @@ package com.local.offlinemediaplayer.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.local.offlinemediaplayer.data.db.MediaDao
+import com.local.offlinemediaplayer.domain.LanguagePlaylist
+import com.local.offlinemediaplayer.domain.LanguagePlaylists
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.repository.MediaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -113,4 +118,15 @@ class SmartPlaylistViewModel
                     SmartPlaylistType.MOST_SKIPPED to mostSkipped,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+        /**
+         * One playlist per language detected from tags/paths (see LanguageDetector); songs with
+         * no confident language are omitted. Depends on the library only — not analytics — so it
+         * is not recomputed on every play, and runs off the main thread.
+         */
+        val languagePlaylists: StateFlow<List<LanguagePlaylist>> =
+            mediaRepository.audioList
+                .map { LanguagePlaylists.from(it) }
+                .flowOn(Dispatchers.Default)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     }

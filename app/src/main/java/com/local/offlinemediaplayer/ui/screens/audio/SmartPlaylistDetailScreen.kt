@@ -44,9 +44,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.domain.LanguagePlaylist
+import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.MiniPlayer
 import com.local.offlinemediaplayer.ui.screens.playlist.AudioPlaylistItemCard
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -55,7 +58,8 @@ import com.local.offlinemediaplayer.viewmodel.SmartPlaylistType
 import com.local.offlinemediaplayer.viewmodel.SmartPlaylistViewModel
 
 /**
- * Read-only detail view for an auto-generated ("smart") playlist. The song ordering is intrinsic
+ * Read-only detail view for an auto-generated ("smart") playlist — either a fixed
+ * [SmartPlaylistType] or a detected-language playlist (`lang_<code>`). The song ordering is intrinsic
  * to the category (e.g. Most Played is play-count descending), so this screen does NOT offer
  * re-sorting or editing — it mirrors the visuals of [PlaylistDetailScreen] but omits add/remove.
  */
@@ -68,15 +72,24 @@ fun SmartPlaylistDetailScreen(
     onNavigateToPlayer: () -> Unit,
 ) {
     val type = remember(typeId) { SmartPlaylistType.fromId(typeId) }
+    val languageTitle = remember(typeId) { LanguagePlaylist.titleForId(typeId) }
 
     // Invalid route argument — bail back rather than crash.
-    if (type == null) {
+    if (type == null && languageTitle == null) {
         LaunchedEffect(Unit) { onBack() }
         return
     }
 
     val smartPlaylists by smartPlaylistViewModel.smartPlaylists.collectAsStateWithLifecycle()
-    val songs = smartPlaylists[type] ?: emptyList()
+    val languagePlaylists by smartPlaylistViewModel.languagePlaylists.collectAsStateWithLifecycle()
+    val (title, songs) =
+        resolveSmartPlaylist(
+            typeId = typeId,
+            type = type,
+            languageTitle = languageTitle,
+            smartPlaylists = smartPlaylists,
+            languagePlaylists = languagePlaylists,
+        )
 
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
@@ -85,17 +98,7 @@ fun SmartPlaylistDetailScreen(
     val primaryAccent = LocalAppTheme.current.primaryColor
 
     var searchQuery by remember { mutableStateOf("") }
-    val filteredSongs =
-        remember(songs, searchQuery) {
-            if (searchQuery.isEmpty()) {
-                songs
-            } else {
-                songs.filter {
-                    it.title.contains(searchQuery, ignoreCase = true) ||
-                        (it.artist?.contains(searchQuery, ignoreCase = true) == true)
-                }
-            }
-        }
+    val filteredSongs = remember(songs, searchQuery) { filterSmartSongs(songs, searchQuery) }
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Warm gradient overlay at top (matches PlaylistDetailScreen)
@@ -117,191 +120,39 @@ fun SmartPlaylistDetailScreen(
         )
 
         Column(modifier = Modifier.fillMaxSize()) {
-            // ── Top Bar: Back + Search ──
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                IconButton(
-                    onClick = onBack,
-                    modifier =
-                        Modifier
-                            .size(40.dp)
-                            .background(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                CircleShape,
-                            ),
-                ) {
-                    Icon(
-                        Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+            SmartPlaylistTopBar(
+                title = title,
+                searchQuery = searchQuery,
+                onSearchQueryChange = { searchQuery = it },
+                primaryAccent = primaryAccent,
+                onBack = onBack,
+            )
 
-                TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = {
-                        Text(
-                            "Search ${type.title}...",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = "Clear",
-                                    tint = Color.Gray,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    },
-                    colors =
-                        TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = primaryAccent,
-                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    singleLine = true,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
-                )
-            }
-
-            // ── Header Row: Title + Count + Play/Shuffle ──
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = type.title,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${songs.size} Song${if (songs.size != 1) "s" else ""}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledIconButton(
-                        onClick = {
-                            if (filteredSongs.isNotEmpty()) {
-                                viewModel.playSmartPlaylist(type.id, filteredSongs, false)
-                            }
-                        },
-                        modifier = Modifier.size(42.dp),
-                        colors =
-                            IconButtonDefaults.filledIconButtonColors(
-                                containerColor = primaryAccent,
-                                contentColor = Color.White,
-                            ),
-                    ) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = "Play All",
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-
-                    FilledIconButton(
-                        onClick = {
-                            if (filteredSongs.isNotEmpty()) {
-                                viewModel.playSmartPlaylist(type.id, filteredSongs, true)
-                            }
-                        },
-                        modifier = Modifier.size(42.dp),
-                        colors =
-                            IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                    ) {
-                        Icon(
-                            Icons.Outlined.Shuffle,
-                            contentDescription = "Shuffle",
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
+            SmartPlaylistHeader(
+                title = title,
+                songCount = songs.size,
+                hasFilteredSongs = filteredSongs.isNotEmpty(),
+                primaryAccent = primaryAccent,
+                onPlayAll = { viewModel.playSmartPlaylist(typeId, filteredSongs, false) },
+                onShuffle = { viewModel.playSmartPlaylist(typeId, filteredSongs, true) },
+            )
 
             // ── Song List ──
-            if (filteredSongs.isEmpty()) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text =
-                            if (searchQuery.isNotEmpty()) {
-                                "No results found"
-                            } else {
-                                "Nothing here yet.\nKeep listening and this list will fill up!"
-                            },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottomPadding),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    itemsIndexed(filteredSongs, key = { _, song -> song.id }) { index, song ->
-                        AudioPlaylistItemCard(
-                            song = song,
-                            accentColor = primaryAccent,
-                            onClick = {
-                                viewModel.playFromSmartPlaylist(type.id, filteredSongs, index)
-                            },
-                            onPlayNext = { viewModel.playNext(song) },
-                            onAddToQueue = { viewModel.addToQueue(song) },
-                            // No onRemove — smart playlists are read-only.
-                        )
-                    }
-                }
-            }
+            SmartPlaylistSongList(
+                filteredSongs = filteredSongs,
+                emptyMessage =
+                    when {
+                        searchQuery.isNotEmpty() -> "No results found"
+                        type == null -> "No $title songs found in your library."
+                        else -> "Nothing here yet.\nKeep listening and this list will fill up!"
+                    },
+                accentColor = primaryAccent,
+                bottomPadding = bottomPadding,
+                onSongClick = { index -> viewModel.playFromSmartPlaylist(typeId, filteredSongs, index) },
+                onPlayNext = { viewModel.playNext(it) },
+                onAddToQueue = { viewModel.addToQueue(it) },
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
         }
 
         MiniPlayer(
@@ -309,5 +160,227 @@ fun SmartPlaylistDetailScreen(
             onTap = onNavigateToPlayer,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+    }
+}
+
+@Composable
+private fun SmartPlaylistSongList(
+    filteredSongs: List<MediaFile>,
+    emptyMessage: String,
+    accentColor: Color,
+    bottomPadding: Dp,
+    onSongClick: (Int) -> Unit,
+    onPlayNext: (MediaFile) -> Unit,
+    onAddToQueue: (MediaFile) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (filteredSongs.isEmpty()) {
+        Box(
+            modifier = modifier,
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = emptyMessage,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottomPadding),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            itemsIndexed(filteredSongs, key = { _, song -> song.id }) { index, song ->
+                AudioPlaylistItemCard(
+                    song = song,
+                    accentColor = accentColor,
+                    onClick = { onSongClick(index) },
+                    onPlayNext = { onPlayNext(song) },
+                    onAddToQueue = { onAddToQueue(song) },
+                    // No onRemove — smart playlists are read-only.
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmartPlaylistTopBar(
+    title: String,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    primaryAccent: Color,
+    onBack: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconButton(
+            onClick = onBack,
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        CircleShape,
+                    ),
+        ) {
+            Icon(
+                Icons.Default.ArrowBackIosNew,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        TextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            placeholder = {
+                Text(
+                    "Search $title...",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = "Clear",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            },
+            colors =
+                TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = primaryAccent,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            singleLine = true,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+        )
+    }
+}
+
+@Composable
+private fun SmartPlaylistHeader(
+    title: String,
+    songCount: Int,
+    hasFilteredSongs: Boolean,
+    primaryAccent: Color,
+    onPlayAll: () -> Unit,
+    onShuffle: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "$songCount Song${if (songCount != 1) "s" else ""}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledIconButton(
+                onClick = { if (hasFilteredSongs) onPlayAll() },
+                modifier = Modifier.size(42.dp),
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = primaryAccent,
+                        contentColor = Color.White,
+                    ),
+            ) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = "Play All",
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+
+            FilledIconButton(
+                onClick = { if (hasFilteredSongs) onShuffle() },
+                modifier = Modifier.size(42.dp),
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+            ) {
+                Icon(
+                    Icons.Outlined.Shuffle,
+                    contentDescription = "Shuffle",
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun resolveSmartPlaylist(
+    typeId: String,
+    type: SmartPlaylistType?,
+    languageTitle: String?,
+    smartPlaylists: Map<SmartPlaylistType, List<MediaFile>>,
+    languagePlaylists: List<LanguagePlaylist>,
+): Pair<String, List<MediaFile>> {
+    if (type != null) {
+        return type.title to (smartPlaylists[type] ?: emptyList())
+    }
+    val languagePlaylist = languagePlaylists.find { it.id == typeId }
+    val resolvedTitle = languagePlaylist?.title ?: languageTitle.orEmpty()
+    return resolvedTitle to (languagePlaylist?.songs ?: emptyList())
+}
+
+private fun filterSmartSongs(
+    songs: List<MediaFile>,
+    query: String,
+): List<MediaFile> {
+    if (query.isEmpty()) return songs
+    return songs.filter {
+        it.title.contains(query, ignoreCase = true) ||
+            (it.artist?.contains(query, ignoreCase = true) == true)
     }
 }

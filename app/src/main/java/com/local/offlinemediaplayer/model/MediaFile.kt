@@ -28,6 +28,8 @@ data class MediaFile(
     val mimeType: String = "",
     /** Album name from the audio tag. Audio only. */
     val album: String? = null,
+    /** Genre from the audio tag, null when untagged. Audio only. Used for language detection. */
+    val genre: String? = null,
     /**
      * Pixel dimensions, 0 when unknown. Images only for now.
      *
