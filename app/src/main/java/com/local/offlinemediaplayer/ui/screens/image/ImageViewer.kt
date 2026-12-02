@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -17,13 +18,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,13 +46,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
@@ -58,31 +67,36 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.playback.supportsTrash
+import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
 
+private val FAVORITE_TINT = Color(0xFFFF4D6D)
+
 /**
- * The viewer's top chrome: back, the photo's name, share and delete.
+ * The viewer's top chrome (Google Photos style): back, the photo's name + date/folder subtitle,
+ * and the favorite toggle.
  *
- * Extracted because `ImageViewer` crossed detekt's length limit once the share control and the
- * details sheet arrived — and because a bar of buttons is a coherent thing on its own.
- *
- * [title] is nullable rather than defaulted: the pager can momentarily report a page the list no
- * longer has while a deletion settles, and an empty bar is honest where a stale name would not be.
+ * [currentImage] is nullable rather than defaulted: the pager can momentarily report a page the
+ * list no longer has while a deletion settles, and an empty bar is honest where a stale name
+ * would not be.
  */
 @Composable
 private fun ViewerTopBar(
-    title: String?,
+    currentImage: MediaFile?,
+    isFavorite: Boolean,
     onBack: () -> Unit,
-    onShare: () -> Unit,
-    onDelete: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.4f))
-                .statusBarsPadding()
-                .padding(8.dp),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent),
+                    ),
+                ).statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
@@ -92,24 +106,118 @@ private fun ViewerTopBar(
         Spacer(modifier = Modifier.width(8.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            if (title != null) {
+            if (currentImage != null) {
                 Text(
-                    text = title,
+                    text = currentImage.title,
                     color = Color.White,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val subtitle = viewerSubtitle(currentImage)
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        color = Color.White.copy(alpha = 0.72f),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
 
-        IconButton(onClick = onShare, enabled = title != null) {
-            Icon(Icons.Outlined.Share, contentDescription = "Share", tint = Color.White)
+        IconButton(onClick = onToggleFavorite, enabled = currentImage != null) {
+            Icon(
+                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                tint = if (isFavorite) FAVORITE_TINT else Color.White,
+            )
         }
+    }
+}
 
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color.White)
+private fun viewerSubtitle(image: MediaFile): String? {
+    val parts =
+        buildList {
+            if (image.dateAdded > 0) add(FormatUtils.formatDate(image.dateAdded))
+            if (image.bucketName.isNotBlank()) add(image.bucketName)
         }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" • ")
+}
+
+/**
+ * Google Photos-style bottom action bar with evenly spaced Share, Details, and Delete actions.
+ */
+@Composable
+private fun ViewerBottomBar(
+    hasImage: Boolean,
+    onShare: () -> Unit,
+    onDetails: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                    ),
+                ).navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ViewerActionButton(
+            icon = Icons.Outlined.Share,
+            label = "Share",
+            enabled = hasImage,
+            onClick = onShare,
+        )
+        ViewerActionButton(
+            icon = Icons.Outlined.Info,
+            label = "Details",
+            enabled = hasImage,
+            onClick = onDetails,
+        )
+        ViewerActionButton(
+            icon = Icons.Outlined.Delete,
+            label = "Delete",
+            enabled = hasImage,
+            onClick = onDelete,
+        )
+    }
+}
+
+@Composable
+private fun ViewerActionButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label }
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (enabled) Color.White else Color.White.copy(alpha = 0.4f),
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            color = if (enabled) Color.White else Color.White.copy(alpha = 0.4f),
+            style = MaterialTheme.typography.labelSmall,
+        )
     }
 }
 
@@ -121,10 +229,13 @@ fun ImageViewer(
     onBack: () -> Unit,
     onDelete: (MediaFile) -> Unit,
     onShare: (MediaFile) -> Unit = {},
+    favoriteIds: Set<Long> = emptySet(),
+    onToggleFavorite: (MediaFile) -> Unit = {},
 ) {
+    val safeInitial = initialIndex.coerceIn(0, (images.size - 1).coerceAtLeast(0))
     val pagerState =
         rememberPagerState(
-            initialPage = initialIndex,
+            initialPage = safeInitial,
             pageCount = { images.size },
         )
     var showControls by remember { mutableStateOf(true) }
@@ -135,6 +246,8 @@ fun ImageViewer(
     // A photo left magnified would otherwise hand the next one a scale and an offset it never
     // earned, and — since paging is disabled while zoomed — strand the user on it.
     LaunchedEffect(pagerState.currentPage) { zoom = ZoomState() }
+
+    val currentImage = images.getOrNull(pagerState.currentPage)
 
     Box(
         modifier =
@@ -170,56 +283,42 @@ fun ImageViewer(
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             ViewerTopBar(
-                title = images.getOrNull(pagerState.currentPage)?.title,
+                currentImage = currentImage,
+                isFavorite = currentImage != null && currentImage.id in favoriteIds,
                 onBack = onBack,
-                onShare = { images.getOrNull(pagerState.currentPage)?.let(onShare) },
-                onDelete = { showDeleteDialog = true },
+                onToggleFavorite = { currentImage?.let(onToggleFavorite) },
             )
         }
 
-        // Bottom Info Overlay
+        // Bottom Google Photos-style Action Bar
         AnimatedVisibility(
             visible = showControls,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.4f))
-                        .navigationBarsPadding()
-                        .padding(16.dp),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                IconButton(onClick = { showInfo = true }) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = "Details",
-                        tint = Color.White.copy(alpha = 0.7f),
-                    )
-                }
-            }
+            ViewerBottomBar(
+                hasImage = currentImage != null,
+                onShare = { currentImage?.let(onShare) },
+                onDetails = { showInfo = true },
+                onDelete = { showDeleteDialog = true },
+            )
         }
     }
 
     if (showInfo) {
-        images.getOrNull(pagerState.currentPage)?.let { image ->
+        currentImage?.let { image ->
             ImageDetailsSheet(image = image, onDismiss = { showInfo = false })
         }
     }
 
-    if (showDeleteDialog) {
-        val currentImage = images.getOrNull(pagerState.currentPage)
-        if (currentImage != null) {
-            DeleteConfirmationDialog(
-                count = 1,
-                onConfirm = { onDelete(currentImage) },
-                onDismiss = { showDeleteDialog = false },
-                movesToTrash = supportsTrash(),
-            )
-        }
+    if (showDeleteDialog && currentImage != null) {
+        DeleteConfirmationDialog(
+            count = 1,
+            onConfirm = { onDelete(currentImage) },
+            onDismiss = { showDeleteDialog = false },
+            movesToTrash = supportsTrash(),
+        )
     }
 }
 

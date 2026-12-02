@@ -11,23 +11,53 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,9 +65,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,38 +82,35 @@ import com.local.offlinemediaplayer.ui.adaptive.adaptiveImageCellSize
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
 import com.local.offlinemediaplayer.ui.components.SortDropdownMenu
+import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.ImageSortField
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.SortState
 
+private val FAVORITE_HEART_TINT = Color(0xFFFF4D6D)
+
 /**
- * The Images tab, bound to its ViewModel.
+ * The Images grid, bound to its ViewModels. Can display all photos, a specific device folder
+ * ([imageListOverride] + [title] + [onBack]), or the Favorites list.
  *
  * This half owns only what needs a ViewModel: the scoped-storage consent round-trip and the
  * user-message toasts. Everything that draws is [ImageListContent], which takes data and callbacks
  * and can therefore be driven from a test.
- *
- * That split is the point. Until it existed there was no way to assert anything about this screen —
- * its single parameter was a 2 000-line ViewModel that constructs a `MediaController`, which is the
- * coupling F-7 predicted and F-44 confirmed. `MiniPlayer` was split the same way and for the same
- * reason; this follows that precedent rather than inventing a new one.
- *
- * **On the two ViewModels (DS-7.1, as resolved in I-7.9).** `LibraryViewModel` owns library data,
- * sorting, selection and the batch delete; `PlaybackViewModel` is kept for the single-image delete
- * and for whether the mini player is on screen. Taking both is the convention `AudioListScreen` and
- * `VideoListScreen` already follow, not a compromise — the original decision record said *move*, and
- * was simply wrong about what the codebase does. The single-image delete stays on its existing
- * scoped-storage path rather than being rewritten onto the batch one, because that is an
- * irreversible operation and consolidating it buys nothing either path needs.
  */
 @Composable
 fun ImageListScreen(
     viewModel: PlaybackViewModel,
     isSearchVisible: Boolean,
     libraryViewModel: LibraryViewModel = hiltViewModel(),
+    imageListOverride: List<MediaFile>? = null,
+    title: String? = null,
+    onBack: (() -> Unit)? = null,
+    emptyMessage: String? = null,
 ) {
-    val images by libraryViewModel.sortedImageList.collectAsStateWithLifecycle()
+    val allImages by libraryViewModel.sortedImageList.collectAsStateWithLifecycle()
+    val images = imageListOverride ?: allImages
+    val favoriteIds by libraryViewModel.favoriteImageIds.collectAsStateWithLifecycle()
     val sortState by libraryViewModel.imageSortState.collectAsStateWithLifecycle()
     val isRefreshing by libraryViewModel.isRefreshing.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
@@ -90,7 +118,6 @@ fun ImageListScreen(
     val selectedIds by libraryViewModel.selectedMediaIds.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Same rule every other list in the app uses, rather than this screen's own magic number.
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 100.dp else 16.dp
 
@@ -112,9 +139,6 @@ fun ImageListScreen(
         }
     }
 
-    // The batch delete lives on LibraryViewModel and emits its own consent intents, so it needs a
-    // launcher of its own. Two streams rather than one is the convention AudioListScreen and
-    // VideoListScreen already follow.
     val selectionIntentLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartIntentSenderForResult(),
@@ -148,11 +172,14 @@ fun ImageListScreen(
         state =
             ImageGridState(
                 images = images,
+                favoriteIds = favoriteIds,
                 isRefreshing = isRefreshing,
                 isSearchVisible = isSearchVisible,
                 bottomPadding = bottomPadding,
                 sort = sortState,
                 selection = ImageSelection(isActive = isSelectionMode, selectedIds = selectedIds),
+                emptyMessage = emptyMessage,
+                folderTitle = title,
             ),
         actions =
             ImageGridActions(
@@ -161,6 +188,7 @@ fun ImageListScreen(
                 share = { image ->
                     context.startActivity(Intent.createChooser(shareIntentFor(image), null))
                 },
+                toggleFavorite = { image -> libraryViewModel.toggleFavoriteImage(image.id) },
                 sortBy = libraryViewModel::updateImageSort,
                 selection =
                     ImageSelectionActions(
@@ -172,34 +200,39 @@ fun ImageListScreen(
                         selectAll = { libraryViewModel.selectAll(images.map { it.id }) },
                         clear = { libraryViewModel.toggleSelectionMode(false) },
                         deleteSelected = { libraryViewModel.deleteSelectedMedia(moveToTrash = supportsTrash()) },
+                        favoriteSelected = { favorite ->
+                            libraryViewModel.setSelectedImagesFavorite(favorite)
+                        },
+                        shareSelected = {
+                            val selected = images.filter { it.id in selectedIds }
+                            if (selected.isNotEmpty()) {
+                                context.startActivity(Intent.createChooser(shareImagesIntentFor(selected), null))
+                            }
+                        },
                     ),
             ),
+        onBack = onBack,
     )
 }
 
 /**
- * Everything the Images tab draws: the grid, the search box, the empty states and the full-screen
- * viewer.
+ * Everything the Images grid draws: the optional folder header, the grid, the search box, the
+ * empty states and the full-screen viewer.
  *
- * Stateless with respect to the app — it takes a list and reports intent through callbacks. The
- * viewer's open/closed state and the search query stay here because they are view state, not
- * application state, and nothing outside this screen has any use for them.
+ * Stateless with respect to the app — it takes a list and reports intent through callbacks.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ImageListContent(
     state: ImageGridState,
     actions: ImageGridActions = ImageGridActions(),
+    onBack: (() -> Unit)? = null,
 ) {
     val images = state.images
     val selection = state.selection
-    // Saveable, not remembered: rotating while looking at a photo used to drop the viewer and the
-    // search query on the floor.
     var selectedImageIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    var showDeleteSelectedDialog by rememberSaveable { mutableStateOf(false) }
+    var localSearchVisible by rememberSaveable { mutableStateOf(false) }
 
-    // Handle Back Press to close viewer
     BackHandler(enabled = selectedImageIndex != null) {
         selectedImageIndex = null
     }
@@ -208,8 +241,6 @@ internal fun ImageListContent(
         actions.selection.clear()
     }
 
-    // Keyed, so a library of several thousand photos is not re-filtered on every recomposition —
-    // and toggling the viewer's controls recomposes plenty.
     val filteredImages =
         remember(images, searchQuery) {
             if (searchQuery.isEmpty()) {
@@ -219,6 +250,10 @@ internal fun ImageListContent(
             }
         }
 
+    LaunchedEffect(filteredImages.isEmpty()) {
+        if (filteredImages.isEmpty()) selectedImageIndex = null
+    }
+
     if (selectedImageIndex != null && filteredImages.isNotEmpty()) {
         ImageViewer(
             images = filteredImages,
@@ -226,73 +261,217 @@ internal fun ImageListContent(
             onBack = { selectedImageIndex = null },
             onDelete = actions.delete,
             onShare = actions.share,
+            favoriteIds = state.favoriteIds,
+            onToggleFavorite = actions.toggleFavorite,
         )
     } else {
-        if (showDeleteSelectedDialog) {
-            DeleteConfirmationDialog(
-                count = selection.count,
-                onConfirm = actions.selection.deleteSelected,
-                onDismiss = { showDeleteSelectedDialog = false },
-                movesToTrash = supportsTrash(),
+        ImageGridScreenBody(
+            state = state,
+            filteredImages = filteredImages,
+            searchQuery = searchQuery,
+            localSearchVisible = localSearchVisible,
+            onSearchQueryChange = { searchQuery = it },
+            onToggleLocalSearch = {
+                localSearchVisible = !localSearchVisible
+                if (!localSearchVisible) searchQuery = ""
+            },
+            onOpenViewer = { selectedImageIndex = it },
+            actions = actions,
+            onBack = onBack,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ImageGridScreenBody(
+    state: ImageGridState,
+    filteredImages: List<MediaFile>,
+    searchQuery: String,
+    localSearchVisible: Boolean,
+    onSearchQueryChange: (String) -> Unit,
+    onToggleLocalSearch: () -> Unit,
+    onOpenViewer: (Int) -> Unit,
+    actions: ImageGridActions,
+    onBack: (() -> Unit)?,
+) {
+    val selection = state.selection
+    var showDeleteSelectedDialog by rememberSaveable { mutableStateOf(false) }
+
+    if (showDeleteSelectedDialog) {
+        DeleteConfirmationDialog(
+            count = selection.count,
+            onConfirm = actions.selection.deleteSelected,
+            onDismiss = { showDeleteSelectedDialog = false },
+            movesToTrash = supportsTrash(),
+        )
+    }
+
+    val isFolderView = state.folderTitle != null && onBack != null
+    val allSelectedAreFavorites =
+        selection.count > 0 && selection.selectedIds.all { it in state.favoriteIds }
+
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (isFolderView && !selection.isActive) {
+            ImageFolderTopBar(
+                title = state.folderTitle,
+                isSearchVisible = localSearchVisible,
+                onToggleSearch = onToggleLocalSearch,
+                onBack = onBack,
             )
         }
 
-        Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            if (selection.isActive) {
-                SelectionBar(
-                    count = selection.count,
-                    onSelectAll = actions.selection.selectAll,
-                    onDelete = { showDeleteSelectedDialog = true },
-                    onClose = actions.selection.clear,
+        if (selection.isActive) {
+            SelectionBar(
+                count = selection.count,
+                allSelectedAreFavorites = allSelectedAreFavorites,
+                isFolderView = isFolderView,
+                onSelectAll = actions.selection.selectAll,
+                onToggleFavoriteSelected = {
+                    actions.selection.favoriteSelected(!allSelectedAreFavorites)
+                },
+                onShareSelected = actions.selection.shareSelected,
+                onDelete = { showDeleteSelectedDialog = true },
+                onClose = actions.selection.clear,
+            )
+        } else {
+            CollapsibleSearchBox(
+                isVisible = if (isFolderView) localSearchVisible else state.isSearchVisible,
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                placeholderText = "Search images...",
+            )
+        }
+
+        if (!selection.isActive && filteredImages.isNotEmpty()) {
+            ImageListHeader(
+                count = filteredImages.size,
+                sortState = state.sort,
+                onSortChange = actions.sortBy,
+            )
+        }
+
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = actions.refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            if (filteredImages.isEmpty()) {
+                EmptyImages(
+                    isSearching = searchQuery.isNotEmpty(),
+                    emptyMessage = state.emptyMessage,
                 )
             } else {
-                CollapsibleSearchBox(
-                    isVisible = state.isSearchVisible,
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    placeholderText = "Search images...",
+                ImageGrid(
+                    images = filteredImages,
+                    favoriteIds = state.favoriteIds,
+                    bottomPadding = state.bottomPadding,
+                    selection = selection,
+                    onImageClick = { index ->
+                        when (tapIntent(selection)) {
+                            TapIntent.OPEN_VIEWER -> onOpenViewer(index)
+                            TapIntent.TOGGLE_SELECTION -> actions.selection.toggle(filteredImages[index].id)
+                        }
+                    },
+                    onImageLongClick = { index -> actions.selection.start(filteredImages[index].id) },
                 )
-            }
-
-            if (!selection.isActive && filteredImages.isNotEmpty()) {
-                ImageListHeader(
-                    count = filteredImages.size,
-                    sortState = state.sort,
-                    onSortChange = actions.sortBy,
-                )
-            }
-
-            PullToRefreshBox(
-                isRefreshing = state.isRefreshing,
-                onRefresh = actions.refresh,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                if (filteredImages.isEmpty()) {
-                    EmptyImages(isSearching = searchQuery.isNotEmpty())
-                } else {
-                    ImageGrid(
-                        images = filteredImages,
-                        bottomPadding = state.bottomPadding,
-                        selection = selection,
-                        onImageClick = { index ->
-                            val image = filteredImages[index]
-                            when (tapIntent(selection)) {
-                                TapIntent.OPEN_VIEWER -> selectedImageIndex = index
-                                TapIntent.TOGGLE_SELECTION -> actions.selection.toggle(image.id)
-                            }
-                        },
-                        onImageLongClick = { index -> actions.selection.start(filteredImages[index].id) },
-                    )
-                }
             }
         }
     }
 }
 
 @Composable
-private fun EmptyImages(isSearching: Boolean) {
+private fun ImageFolderTopBar(
+    title: String,
+    isSearchVisible: Boolean,
+    onToggleSearch: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val primaryAccent = LocalAppTheme.current.primaryColor
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier =
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .size(40.dp),
+            ) {
+                Icon(
+                    Icons.Default.ArrowBackIosNew,
+                    contentDescription = "Back",
+                    tint = primaryAccent,
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = "Folders",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = primaryAccent,
+                )
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            IconButton(
+                onClick = onToggleSearch,
+                modifier =
+                    Modifier
+                        .background(
+                            if (isSearchVisible) MaterialTheme.colorScheme.surface else Color.Transparent,
+                            CircleShape,
+                        ).size(40.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Search,
+                    contentDescription = "Search",
+                    tint =
+                        if (isSearchVisible) {
+                            primaryAccent
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+            }
+        }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.surface,
+            thickness = 1.dp,
+        )
+    }
+}
+
+@Composable
+private fun EmptyImages(
+    isSearching: Boolean,
+    emptyMessage: String? = null,
+) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -306,9 +485,15 @@ private fun EmptyImages(isSearching: Boolean) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = if (isSearching) "No images match search" else "No images found on device",
+                text =
+                    when {
+                        isSearching -> "No images match search"
+                        emptyMessage != null -> emptyMessage
+                        else -> "No images found on device"
+                    },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -317,6 +502,7 @@ private fun EmptyImages(isSearching: Boolean) {
 @Composable
 private fun ImageGrid(
     images: List<MediaFile>,
+    favoriteIds: Set<Long>,
     bottomPadding: Dp,
     selection: ImageSelection,
     onImageClick: (Int) -> Unit,
@@ -330,13 +516,12 @@ private fun ImageGrid(
         verticalArrangement = Arrangement.spacedBy(3.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        // Keyed by id so deleting a photo removes that cell rather than shifting every image one
-        // place left and reusing the wrong bitmap for the rest of the grid.
         itemsIndexed(images, key = { _, image -> image.id }) { index, image ->
             ImageItem(
                 image = image,
                 position = index + 1,
                 total = images.size,
+                isFavorite = image.id in favoriteIds,
                 isSelectionMode = selection.isActive,
                 isSelected = selection.contains(image.id),
                 onClick = { onImageClick(index) },
@@ -346,16 +531,6 @@ private fun ImageGrid(
     }
 }
 
-/**
- * The count-and-sort strip above the grid.
- *
- * The Images tab had neither. A count is the cheapest thing a gallery can tell you about itself, and
- * the sort control is what makes a long roll navigable — every other media list in the app has had
- * one; this was the exception.
- *
- * Hidden during selection, because the strip's job is to describe the library and selection mode is
- * about a subset of it.
- */
 @Composable
 private fun ImageListHeader(
     count: Int,
@@ -376,10 +551,6 @@ private fun ImageListHeader(
             text = if (count == 1) "1 photo" else "$count photos",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            // The count yields and the sort control does not. A `Row` measures its unweighted
-            // children first, so weighting this one guarantees the control keeps its full width at
-            // any font size — losing a caption is cosmetic, losing the only way to change the sort
-            // order is not.
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
@@ -421,15 +592,6 @@ private fun ImageListHeader(
     }
 }
 
-/**
- * One grid cell.
- *
- * The description lives on the cell, not on the `AsyncImage`, so the photo and its tap target are a
- * single thing to a screen reader instead of an unlabelled button wrapped around a filename. In
- * selection mode it also reports whether the photo is selected, because the tick is otherwise a
- * purely visual signal — a screen-reader user could toggle their way through a grid with no way to
- * hear what they had chosen.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ImageItem(
@@ -440,6 +602,7 @@ fun ImageItem(
     isSelected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    isFavorite: Boolean = false,
 ) {
     val description = imageDescription(image.title, position, total)
     val stateLabel = if (isSelected) SELECTED_LABEL else NOT_SELECTED_LABEL
@@ -461,16 +624,31 @@ fun ImageItem(
     ) {
         AsyncImage(
             model = image.uri,
-            // Described by the cell above; repeating it here would have TalkBack say it twice.
             contentDescription = null,
             modifier =
                 Modifier
                     .fillMaxSize()
-                    // A selected photo shrinks rather than gaining a border, so the tick has
-                    // somewhere to sit that is not on top of the picture.
                     .padding(if (isSelected) 8.dp else 0.dp),
             contentScale = ContentScale.Crop,
         )
+
+        if (isFavorite) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(5.dp)
+                        .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+                        .padding(3.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Favorite,
+                    contentDescription = null,
+                    tint = FAVORITE_HEART_TINT,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
 
         if (isSelectionMode) {
             Icon(
@@ -487,24 +665,30 @@ fun ImageItem(
     }
 }
 
-/**
- * The bar that replaces the search box while photos are being selected.
- *
- * It replaces rather than stacks: searching and selecting are different modes, and a search box
- * sitting above a selection count invites typing into a list that is about to be deleted from.
- */
 @Composable
 private fun SelectionBar(
     count: Int,
+    allSelectedAreFavorites: Boolean,
+    isFolderView: Boolean,
     onSelectAll: () -> Unit,
+    onToggleFavoriteSelected: () -> Unit,
+    onShareSelected: () -> Unit,
     onDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Row(
-        modifier =
+    val modifier =
+        if (isFolderView) {
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        }
+    Row(
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onClose) {
@@ -514,13 +698,42 @@ private fun SelectionBar(
             text = if (count == 1) "1 selected" else "$count selected",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onSelectAll) {
             Text("Select all")
         }
-        // An empty selection is a real state — long-press then deselect — and deleting nothing is
-        // not an action, so the control says so rather than quietly doing nothing.
+        IconButton(onClick = onToggleFavoriteSelected, enabled = count > 0) {
+            Icon(
+                imageVector = if (allSelectedAreFavorites) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription =
+                    if (allSelectedAreFavorites) {
+                        "Remove selected from favorites"
+                    } else {
+                        "Favorite selected"
+                    },
+                tint =
+                    when {
+                        count == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
+                        allSelectedAreFavorites -> FAVORITE_HEART_TINT
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+            )
+        }
+        IconButton(onClick = onShareSelected, enabled = count > 0) {
+            Icon(
+                Icons.Outlined.Share,
+                contentDescription = "Share selected",
+                tint =
+                    if (count > 0) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
+        }
         IconButton(onClick = onDelete, enabled = count > 0) {
             Icon(
                 Icons.Outlined.Delete,

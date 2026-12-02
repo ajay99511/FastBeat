@@ -3,7 +3,7 @@
 
 # FastBeat feature map
 
-**26 built features** and **2 planned** across 8 areas, covering **126 source files** and **44 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**26 built features** and **2 planned** across 8 areas, covering **131 source files** and **47 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
@@ -20,8 +20,8 @@ and is left out of the arrows.
 ```mermaid
 flowchart TB
   area_video["Video<br/>4 features · 21 files"]
-  area_music["Music<br/>2 features · 16 files"]
-  area_images["Images<br/>1 feature · 13 files"]
+  area_music["Music<br/>2 features · 18 files"]
+  area_images["Images<br/>1 feature · 16 files"]
   area_insights["Me and insights<br/>3 features · 23 files"]
   area_playback["Playback<br/>5 features · 16 files"]
   area_library["Library and collections<br/>3 features + 1 planned · 21 files"]
@@ -49,8 +49,8 @@ flowchart TB
 | [Video bookmarks](#bookmarks) | Video | Video player: Bookmarks | shipped | 3 | 0 | — | [Video player](#video-player) |
 | [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 4 | 1 | [Playback engine](#playback-engine) | [Me dashboard](#me-dashboard), [Video library](#video-library) |
 | [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists) | — |
-| [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped | shipped | 4 | 0 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists) | [Music library](#music-library) |
-| [Image gallery](#image-gallery) | Images | Images tab | shipped | 13 | 7 | [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) | — |
+| [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped, Languages | shipped | 6 | 2 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists) | [Music library](#music-library) |
+| [Image gallery](#image-gallery) | Images | Images tab | shipped | 16 | 8 | [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) | — |
 | [Me dashboard](#me-dashboard) | Me and insights | Me tab | shipped | 7 | 1 | [Listening stats](#listening-stats), [Continue watching](#continue-watching), [Themes and dark mode](#theming), [Accessibility guide](#accessibility-guide), [Playback engine](#playback-engine) | — |
 | [Listening stats](#listening-stats) | Me and insights | Me tab: activity, trends, records, top lists | shipped | 14 | 8 | [Play tracking](#play-tracking) | [Me dashboard](#me-dashboard) |
 | [Play tracking](#play-tracking) | Me and insights | Invisible: runs during every playback | shipped | 3 | 2 | [Playback engine](#playback-engine) | [Backup and restore](#backup-restore), [Listening stats](#listening-stats), [Smart playlists](#smart-playlists) |
@@ -208,7 +208,7 @@ The Music tab: browsing the audio library by song, album, artist and decade.
 flowchart LR
   subgraph area_music["Music"]
     music_library["Music library<br/>12 files · 0 tests"]
-    smart_playlists["Smart playlists<br/>4 files · 0 tests"]
+    smart_playlists["Smart playlists<br/>6 files · 2 tests"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties<br/>Playlists"]
   out_playback["<b>Playback</b><br/>Playback engine<br/>Mini player"]
@@ -256,19 +256,28 @@ Artists are grouped from tag data, including split "feat." credits; decades come
 
 ### Smart playlists
 
-`smart-playlists` · **Status:** shipped · **Where:** Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped
+`smart-playlists` · **Status:** shipped · **Where:** Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped, Languages
 
-Playlists computed from play history and the library rather than curated by hand.
+Playlists computed from play history and song metadata/language rather than curated by hand.
 
 **Depends on:** [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists)  
 **Used by:** [Music library](#music-library)  
 
-<details><summary>Source (4)</summary>
+<details><summary>Source (6)</summary>
 
+- [`domain/LanguageDetector.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/LanguageDetector.kt)
+- [`domain/LanguagePlaylists.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/LanguagePlaylists.kt)
 - [`ui/screens/audio/SmartPlaylistDetailScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/audio/SmartPlaylistDetailScreen.kt)
 - [`ui/screens/playlist/PlaylistListScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/playlist/PlaylistListScreen.kt)
 - [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) — shared by 9 features
 - [`viewmodel/SmartPlaylistViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/SmartPlaylistViewModel.kt)
+
+</details>
+
+<details><summary>Tests (2)</summary>
+
+- [`domain/LanguageDetectorTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/domain/LanguageDetectorTest.kt)
+- [`domain/LanguagePlaylistsTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/domain/LanguagePlaylistsTest.kt)
 
 </details>
 
@@ -279,7 +288,7 @@ The Images tab: the photo grid and the full-screen viewer.
 ```mermaid
 flowchart LR
   subgraph area_images["Images"]
-    image_gallery["Image gallery<br/>13 files · 7 tests"]
+    image_gallery["Image gallery<br/>16 files · 8 tests"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties"]
   image_gallery --> out_library
@@ -294,20 +303,24 @@ flowchart LR
 
 `image-gallery` · **Status:** shipped · **Where:** Images tab
 
-Photo grid with search, sort, and multi-select delete; full-screen swipeable viewer with
-pinch/double-tap zoom, an info sheet, and share. Animates GIF and WebP. Deletes go to the
-system trash on API 30+. Built for screen readers.
+Photo grid, Folders view, and Favorites tab with search, sort, and multi-select favorite,
+share, or delete; full-screen swipeable viewer with Google Photos-style chrome, favorite
+toggle, pinch/double-tap zoom, info sheet, and share. Animates GIF and WebP. Deletes go to
+the system trash on API 30+. Built for screen readers.
 
 **Depends on:** [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management)  
 **Tracker:** `I-7.*`  
 
-<details><summary>Source (13)</summary>
+<details><summary>Source (16)</summary>
 
 - [`MediaPlayerApp.kt`](../../app/src/main/java/com/local/offlinemediaplayer/MediaPlayerApp.kt)
 - [`data/AppImageLoader.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/AppImageLoader.kt)
+- [`model/ImageFolder.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/ImageFolder.kt)
 - [`repository/MediaRepository.kt`](../../app/src/main/java/com/local/offlinemediaplayer/repository/MediaRepository.kt)
+- [`ui/navigation/ImageNavigationHost.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/navigation/ImageNavigationHost.kt)
 - [`ui/screens/image/ImageAccessibility.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageAccessibility.kt)
 - [`ui/screens/image/ImageDetail.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageDetail.kt)
+- [`ui/screens/image/ImageLibraryScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageLibraryScreen.kt)
 - [`ui/screens/image/ImageListScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageListScreen.kt)
 - [`ui/screens/image/ImageSelection.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageSelection.kt)
 - [`ui/screens/image/ImageSharing.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/image/ImageSharing.kt)
@@ -319,9 +332,10 @@ system trash on API 30+. Built for screen readers.
 
 </details>
 
-<details><summary>Tests (7)</summary>
+<details><summary>Tests (8)</summary>
 
 - [`data/AppImageLoaderTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/data/AppImageLoaderTest.kt)
+- [`model/ImageFoldersTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/model/ImageFoldersTest.kt)
 - [`repository/ReadImagesTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/repository/ReadImagesTest.kt)
 - [`ui/screens/image/ImageDescriptionTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/screens/image/ImageDescriptionTest.kt)
 - [`ui/screens/image/ImageDetailsTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/screens/image/ImageDetailsTest.kt)
@@ -1031,7 +1045,6 @@ Built features with no unit or instrumented test attributed to them. CI runs no 
 - [Video player](#video-player): 6 source files
 - [Video bookmarks](#bookmarks): 3 source files
 - [Music library](#music-library): 12 source files
-- [Smart playlists](#smart-playlists): 4 source files
 - [Playback engine](#playback-engine): 5 source files
 - [Equalizer](#equalizer): 2 source files
 - [Themes and dark mode](#theming): 6 source files

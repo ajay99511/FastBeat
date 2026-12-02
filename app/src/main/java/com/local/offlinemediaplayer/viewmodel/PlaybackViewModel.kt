@@ -59,25 +59,6 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 import javax.inject.Inject
 
-// Legacy combined field+direction sort enums. Superseded by SortState (see
-// Sorting.kt); retained only so persisted preference ordinals can be migrated
-// in LibraryViewModel. Do not reorder or remove entries.
-enum class SortOption {
-    TITLE_ASC,
-    TITLE_DESC,
-    DURATION_ASC,
-    DURATION_DESC,
-    DATE_ADDED_DESC,
-    MOST_PLAYED,
-}
-
-enum class AlbumSortOption {
-    NAME_ASC,
-    ARTIST_ASC,
-    YEAR_DESC,
-    SONG_COUNT_DESC,
-}
-
 enum class ResizeMode {
     FIT,
     FILL,
@@ -431,6 +412,7 @@ class PlaybackViewModel
         private fun completeImageDelete() {
             val id = pendingImageDeleteId.value ?: return
             mediaRepository.removeMediaIds(listOf(id))
+            viewModelScope.launch { appPrefs.removeFavoriteImages(listOf(id)) }
             pendingImageDeleteId.value = null
         }
 

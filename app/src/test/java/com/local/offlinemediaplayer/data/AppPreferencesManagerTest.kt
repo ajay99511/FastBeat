@@ -3,6 +3,7 @@ package com.local.offlinemediaplayer.data
 import android.content.Context
 import androidx.media3.common.Player
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -155,8 +156,10 @@ class AppPreferencesManagerTest {
             LibrarySort.entries.forEach { assertNull(prefs.getLegacySortOrdinal(it)) }
             assertTrue(prefs.getLayout(LibraryLayout.VIDEO_GRID))
             assertTrue(prefs.getLayout(LibraryLayout.FOLDER_GRID))
+            assertTrue(prefs.getLayout(LibraryLayout.IMAGE_FOLDER_GRID))
             assertTrue(prefs.getLayout(LibraryLayout.MOVIE_GRID))
             assertFalse("albums default to grid, so the list flag is off", prefs.getLayout(LibraryLayout.ALBUM_LIST))
+            assertTrue(prefs.favoriteImageIdsFlow.first().isEmpty())
         }
 
     // ------------------------------------------------------------------ round trips
@@ -242,5 +245,46 @@ class AppPreferencesManagerTest {
                 "writing the new key must not create the legacy one",
                 prefs.getLegacySortOrdinal(LibrarySort.AUDIO),
             )
+        }
+
+    // ------------------------------------------------------------------ favorite images
+
+    @Test
+    fun togglingFavoriteImageAddsAndRemovesIdAndPersists() =
+        runBlocking {
+            val prefs = manager()
+
+            val added = prefs.toggleFavoriteImage(101L)
+            assertTrue(added)
+            assertEquals(setOf(101L), prefs.favoriteImageIdsFlow.first())
+
+            val removed = prefs.toggleFavoriteImage(101L)
+            assertFalse(removed)
+            assertTrue(prefs.favoriteImageIdsFlow.first().isEmpty())
+        }
+
+    @Test
+    fun batchFavoriteAndRemovalUpdateOnlyTargetedImageIds() =
+        runBlocking {
+            val prefs = manager()
+
+            prefs.setFavoriteImages(listOf(10L, 20L, 30L), favorite = true)
+            assertEquals(setOf(10L, 20L, 30L), prefs.favoriteImageIdsFlow.first())
+
+            prefs.setFavoriteImages(listOf(20L), favorite = false)
+            assertEquals(setOf(10L, 30L), prefs.favoriteImageIdsFlow.first())
+
+            prefs.removeFavoriteImages(listOf(10L))
+            assertEquals(setOf(30L), prefs.favoriteImageIdsFlow.first())
+        }
+
+    @Test
+    fun imageFolderGridLayoutDefaultsTrueAndRoundTrips() =
+        runBlocking {
+            val prefs = manager()
+
+            assertTrue(prefs.getLayout(LibraryLayout.IMAGE_FOLDER_GRID))
+            prefs.setLayout(LibraryLayout.IMAGE_FOLDER_GRID, false)
+            assertFalse(prefs.getLayout(LibraryLayout.IMAGE_FOLDER_GRID))
         }
 }

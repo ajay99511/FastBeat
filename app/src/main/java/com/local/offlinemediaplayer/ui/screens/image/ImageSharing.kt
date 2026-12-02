@@ -21,5 +21,20 @@ internal fun shareIntentFor(image: MediaFile): Intent =
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
+/**
+ * The share intent for one or more selected photos. Uses [Intent.ACTION_SEND] for a single photo
+ * so simple receivers work, and [Intent.ACTION_SEND_MULTIPLE] for 2+.
+ */
+internal fun shareImagesIntentFor(images: List<MediaFile>): Intent {
+    if (images.size == 1) return shareIntentFor(images.first())
+    val distinctTypes = images.map { it.mimeType.ifBlank { FALLBACK_MIME_TYPE } }.distinct()
+    val sharedType = if (distinctTypes.size == 1) distinctTypes.first() else FALLBACK_MIME_TYPE
+    return Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = sharedType
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(images.map { it.uri }))
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+}
+
 /** Used when MediaStore did not report a type; every gallery and messenger accepts it. */
 internal const val FALLBACK_MIME_TYPE = "image/*"

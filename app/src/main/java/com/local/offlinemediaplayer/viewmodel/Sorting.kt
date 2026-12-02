@@ -1,5 +1,7 @@
 package com.local.offlinemediaplayer.viewmodel
 
+import com.local.offlinemediaplayer.data.AppPreferencesManager
+import com.local.offlinemediaplayer.data.LibrarySort
 import com.local.offlinemediaplayer.model.MediaFile
 
 /**
@@ -128,4 +130,66 @@ enum class VideoSortOption(
     DATE_MODIFIED("Date Modified"),
     MOST_PLAYED("Most Played"),
     LATEST("Latest"),
+}
+
+// Legacy combined field+direction sort enums. Superseded by SortState; retained only so persisted
+// preference ordinals can be migrated. Do not reorder or remove entries.
+enum class SortOption {
+    TITLE_ASC,
+    TITLE_DESC,
+    DURATION_ASC,
+    DURATION_DESC,
+    DATE_ADDED_DESC,
+    MOST_PLAYED,
+}
+
+enum class AlbumSortOption {
+    NAME_ASC,
+    ARTIST_ASC,
+    YEAR_DESC,
+    SONG_COUNT_DESC,
+}
+
+internal suspend fun AppPreferencesManager.loadMediaSortState(sort: LibrarySort): SortState<SortField> {
+    val stored = getSort(sort)
+    if (stored == null) {
+        val legacy = SortOption.entries.getOrNull(getLegacySortOrdinal(sort) ?: -1)
+        val migrated =
+            when (legacy) {
+                SortOption.TITLE_ASC -> SortState(SortField.TITLE, ascending = true)
+                SortOption.TITLE_DESC -> SortState(SortField.TITLE, ascending = false)
+                SortOption.DURATION_ASC -> SortState(SortField.DURATION, ascending = true)
+                SortOption.DURATION_DESC -> SortState(SortField.DURATION, ascending = false)
+                SortOption.MOST_PLAYED -> SortState(SortField.MOST_PLAYED)
+                SortOption.DATE_ADDED_DESC, null -> SortState(SortField.DATE_ADDED)
+            }
+        setSort(sort, migrated.field.ordinal, migrated.ascending)
+        return migrated
+    }
+    val field = SortField.entries.getOrElse(stored.fieldOrdinal) { SortField.DATE_ADDED }
+    return SortState(field, stored.ascending ?: field.defaultAscending)
+}
+
+internal suspend fun AppPreferencesManager.loadImageSortState(): SortState<ImageSortField> {
+    val stored = getSort(LibrarySort.IMAGES) ?: return SortState(ImageSortField.DATE_ADDED)
+    val field = ImageSortField.entries.getOrElse(stored.fieldOrdinal) { ImageSortField.DATE_ADDED }
+    return SortState(field, stored.ascending ?: field.defaultAscending)
+}
+
+internal suspend fun AppPreferencesManager.loadAlbumSortState(sort: LibrarySort): SortState<AlbumSortField> {
+    val stored = getSort(sort)
+    if (stored == null) {
+        val legacy = AlbumSortOption.entries.getOrNull(getLegacySortOrdinal(sort) ?: -1)
+        val migrated =
+            when (legacy) {
+                AlbumSortOption.ARTIST_ASC -> SortState(AlbumSortField.ARTIST)
+                AlbumSortOption.YEAR_DESC -> SortState(AlbumSortField.YEAR)
+                AlbumSortOption.SONG_COUNT_DESC -> SortState(AlbumSortField.SONG_COUNT)
+                AlbumSortOption.NAME_ASC, null -> SortState(AlbumSortField.NAME)
+            }
+        setSort(sort, migrated.field.ordinal, migrated.ascending)
+        return migrated
+    }
+    val field = AlbumSortField.entries.getOrElse(stored.fieldOrdinal) { AlbumSortField.NAME }
+    return SortState(field, stored.ascending ?: field.defaultAscending)
 }

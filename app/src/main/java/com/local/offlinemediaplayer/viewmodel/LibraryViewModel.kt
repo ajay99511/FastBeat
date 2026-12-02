@@ -16,9 +16,12 @@ import com.local.offlinemediaplayer.data.LibraryLayout
 import com.local.offlinemediaplayer.data.LibrarySort
 import com.local.offlinemediaplayer.data.db.MediaDao
 import com.local.offlinemediaplayer.domain.GetContinueWatchingUseCase
+import com.local.offlinemediaplayer.model.ImageFolder
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.model.UserMessage
 import com.local.offlinemediaplayer.model.VideoFolder
+import com.local.offlinemediaplayer.model.buildImageFolders
+import com.local.offlinemediaplayer.model.buildVideoFolders
 import com.local.offlinemediaplayer.repository.MediaRepository
 import com.local.offlinemediaplayer.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -75,66 +78,6 @@ class LibraryViewModel
             viewModelScope.launch { appPrefs.setSort(sort, state.field.ordinal, state.ascending) }
         }
 
-        /**
-         * Loads a media sort state, migrating once from the legacy combined-enum preference (stored
-         * under the list's own key as a [SortOption] ordinal) if the new field/direction keys have
-         * not been written yet.
-         *
-         * Suspend since P5-C.3 — DataStore has no synchronous read. Called from `init`, so the
-         * flows below hold their defaults for the few frames before the read lands.
-         */
-        private suspend fun loadMediaSortState(sort: LibrarySort): SortState<SortField> {
-            val stored = appPrefs.getSort(sort)
-            if (stored == null) {
-                val legacy = SortOption.entries.getOrNull(appPrefs.getLegacySortOrdinal(sort) ?: -1)
-                val migrated =
-                    when (legacy) {
-                        SortOption.TITLE_ASC -> SortState(SortField.TITLE, ascending = true)
-                        SortOption.TITLE_DESC -> SortState(SortField.TITLE, ascending = false)
-                        SortOption.DURATION_ASC -> SortState(SortField.DURATION, ascending = true)
-                        SortOption.DURATION_DESC -> SortState(SortField.DURATION, ascending = false)
-                        SortOption.MOST_PLAYED -> SortState(SortField.MOST_PLAYED)
-                        SortOption.DATE_ADDED_DESC, null -> SortState(SortField.DATE_ADDED)
-                    }
-                appPrefs.setSort(sort, migrated.field.ordinal, migrated.ascending)
-                return migrated
-            }
-            val field = SortField.entries.getOrElse(stored.fieldOrdinal) { SortField.DATE_ADDED }
-            return SortState(field, stored.ascending ?: field.defaultAscending)
-        }
-
-        /**
-         * Image counterpart of [loadMediaSortState], with **no migration branch**.
-         *
-         * The Images tab never had a sort, so there is no legacy preference under this key and
-         * nothing to migrate from. Writing a migration for data that cannot exist would be a branch
-         * no test could ever reach — the class of code DR-4 refused elsewhere in this plan.
-         */
-        private suspend fun loadImageSortState(): SortState<ImageSortField> {
-            val stored = appPrefs.getSort(LibrarySort.IMAGES) ?: return SortState(ImageSortField.DATE_ADDED)
-            val field = ImageSortField.entries.getOrElse(stored.fieldOrdinal) { ImageSortField.DATE_ADDED }
-            return SortState(field, stored.ascending ?: field.defaultAscending)
-        }
-
-        /** Album counterpart of [loadMediaSortState], migrating from [AlbumSortOption]. */
-        private suspend fun loadAlbumSortState(sort: LibrarySort): SortState<AlbumSortField> {
-            val stored = appPrefs.getSort(sort)
-            if (stored == null) {
-                val legacy = AlbumSortOption.entries.getOrNull(appPrefs.getLegacySortOrdinal(sort) ?: -1)
-                val migrated =
-                    when (legacy) {
-                        AlbumSortOption.ARTIST_ASC -> SortState(AlbumSortField.ARTIST)
-                        AlbumSortOption.YEAR_DESC -> SortState(AlbumSortField.YEAR)
-                        AlbumSortOption.SONG_COUNT_DESC -> SortState(AlbumSortField.SONG_COUNT)
-                        AlbumSortOption.NAME_ASC, null -> SortState(AlbumSortField.NAME)
-                    }
-                appPrefs.setSort(sort, migrated.field.ordinal, migrated.ascending)
-                return migrated
-            }
-            val field = AlbumSortField.entries.getOrElse(stored.fieldOrdinal) { AlbumSortField.NAME }
-            return SortState(field, stored.ascending ?: field.defaultAscending)
-        }
-
         val isRefreshing = mediaRepository.isRefreshing
         val videoList = mediaRepository.videoList
         val audioList = mediaRepository.audioList
@@ -158,6 +101,9 @@ class LibraryViewModel
 
         private val _folderSearchQuery = MutableStateFlow("")
         val folderSearchQuery = _folderSearchQuery.asStateFlow()
+
+        private val _imageFolderSearchQuery = MutableStateFlow("")
+        val imageFolderSearchQuery = _imageFolderSearchQuery.asStateFlow()
 
         // These four start on the same defaults the loaders fall back to, and are replaced from
         // DataStore in `init` (P5-C.3).
@@ -188,6 +134,20 @@ class LibraryViewModel
             combine(mediaRepository.imageList, _imageSortState) { images, sort ->
                 images.applyImageSort(sort)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+        val favoriteImageIds: StateFlow<Set<Long>> =
+            appPrefs.favoriteImageIdsFlow
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+        val favoriteImages: StateFlow<List<MediaFile>> =
+            combine(sortedImageList, favoriteImageIds) { images, favIds ->
+                images.filter { it.id in favIds }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+        val imageFolders: StateFlow<List<ImageFolder>> =
+            imageList
+                .map(::buildImageFolders)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         val moviesList =
             videoList
@@ -231,26 +191,10 @@ class LibraryViewModel
             }
         }
 
-        val videoFolders =
+        val videoFolders: StateFlow<List<VideoFolder>> =
             videoList
-                .map { videos ->
-                    videos
-                        .groupBy { it.bucketId }
-                        .map { (bucketId, bucketVideos) ->
-                            // Prefer a representative video that already has a cached thumbnail to avoid
-                            // decoding raw video URIs in the folder grid.
-                            val representative =
-                                bucketVideos.firstOrNull { it.thumbnailPath != null }
-                                    ?: bucketVideos.firstOrNull()
-                            VideoFolder(
-                                id = bucketId,
-                                name = bucketVideos.firstOrNull()?.bucketName ?: "Unknown",
-                                videoCount = bucketVideos.size,
-                                thumbnailUri = representative?.uri ?: android.net.Uri.EMPTY,
-                                thumbnailPath = representative?.thumbnailPath,
-                            )
-                        }.sortedBy { it.name }
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+                .map(::buildVideoFolders)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         // --- Continue Watching (resume) ---
         val continueWatching =
@@ -310,10 +254,6 @@ class LibraryViewModel
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         // --- Artists (derived from the audio library) ---
-        // A single tag can name several performers ("Dhanush, Anirudh"), so every
-        // song is fanned out into one (name, song) pair per artist it mentions.
-        // Those names are then collapsed by a normalized key (see ArtistGrouping)
-        // to merge inconsistent spellings, and a tidy label is chosen per group.
         val artists =
             audioList
                 .map { list ->
@@ -363,6 +303,24 @@ class LibraryViewModel
             _folderSearchQuery.value = query
         }
 
+        fun updateImageFolderSearchQuery(query: String) {
+            _imageFolderSearchQuery.value = query
+        }
+
+        fun toggleFavoriteImage(id: Long) {
+            viewModelScope.launch { appPrefs.toggleFavoriteImage(id) }
+        }
+
+        fun setSelectedImagesFavorite(favorite: Boolean) {
+            val ids = _selectedMediaIds.value.toList()
+            if (ids.isEmpty()) return
+            viewModelScope.launch {
+                appPrefs.setFavoriteImages(ids, favorite)
+                _selectedMediaIds.value = emptySet()
+                _isSelectionMode.value = false
+            }
+        }
+
         fun updateAudioSort(state: SortState<SortField>) {
             _audioSortState.value = state
             saveSortState(LibrarySort.AUDIO, state)
@@ -395,6 +353,9 @@ class LibraryViewModel
         private val _folderGridView = MutableStateFlow(LibraryLayout.FOLDER_GRID.default)
         val folderGridView = _folderGridView.asStateFlow()
 
+        private val _imageFolderGridView = MutableStateFlow(LibraryLayout.IMAGE_FOLDER_GRID.default)
+        val imageFolderGridView = _imageFolderGridView.asStateFlow()
+
         private val _movieGridView = MutableStateFlow(LibraryLayout.MOVIE_GRID.default)
         val movieGridView = _movieGridView.asStateFlow()
 
@@ -412,13 +373,14 @@ class LibraryViewModel
          */
         init {
             viewModelScope.launch {
-                _audioSortState.value = loadMediaSortState(LibrarySort.AUDIO)
-                _videoSortState.value = loadMediaSortState(LibrarySort.VIDEO)
-                _movieSortState.value = loadMediaSortState(LibrarySort.MOVIES)
-                _albumSortState.value = loadAlbumSortState(LibrarySort.ALBUMS)
-                _imageSortState.value = loadImageSortState()
+                _audioSortState.value = appPrefs.loadMediaSortState(LibrarySort.AUDIO)
+                _videoSortState.value = appPrefs.loadMediaSortState(LibrarySort.VIDEO)
+                _movieSortState.value = appPrefs.loadMediaSortState(LibrarySort.MOVIES)
+                _albumSortState.value = appPrefs.loadAlbumSortState(LibrarySort.ALBUMS)
+                _imageSortState.value = appPrefs.loadImageSortState()
                 _videoGridView.value = appPrefs.getLayout(LibraryLayout.VIDEO_GRID)
                 _folderGridView.value = appPrefs.getLayout(LibraryLayout.FOLDER_GRID)
+                _imageFolderGridView.value = appPrefs.getLayout(LibraryLayout.IMAGE_FOLDER_GRID)
                 _movieGridView.value = appPrefs.getLayout(LibraryLayout.MOVIE_GRID)
                 _albumListView.value = appPrefs.getLayout(LibraryLayout.ALBUM_LIST)
             }
@@ -427,6 +389,8 @@ class LibraryViewModel
         fun toggleVideoGridView() = toggleViewPref(_videoGridView, LibraryLayout.VIDEO_GRID)
 
         fun toggleFolderGridView() = toggleViewPref(_folderGridView, LibraryLayout.FOLDER_GRID)
+
+        fun toggleImageFolderGridView() = toggleViewPref(_imageFolderGridView, LibraryLayout.IMAGE_FOLDER_GRID)
 
         fun toggleMovieGridView() = toggleViewPref(_movieGridView, LibraryLayout.MOVIE_GRID)
 
@@ -630,6 +594,7 @@ class LibraryViewModel
             viewModelScope.launch {
                 mediaRepository.removeMediaIds(ids)
                 playlistRepository.cleanupDeletedMedia(ids)
+                appPrefs.removeFavoriteImages(ids)
                 _selectedMediaIds.value = emptySet()
                 _isSelectionMode.value = false
             }
@@ -838,6 +803,7 @@ class LibraryViewModel
             viewModelScope.launch {
                 mediaRepository.removeMediaIds(listOf(id))
                 playlistRepository.cleanupDeletedMedia(listOf(id))
+                appPrefs.removeFavoriteImages(listOf(id))
                 pendingImageDeleteId.value = null
             }
         }

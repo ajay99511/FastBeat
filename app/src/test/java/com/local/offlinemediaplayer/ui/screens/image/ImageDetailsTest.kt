@@ -133,4 +133,44 @@ class ImageDetailsTest {
     fun anUnknownTypeFallsBackToSomethingEveryAppAccepts() {
         assertEquals(FALLBACK_MIME_TYPE, shareIntentFor(image(mimeType = "")).type)
     }
+
+    @Test
+    fun multiShareWithOneImageDelegatesToSingleActionSend() {
+        val single = image(mimeType = "image/png")
+        val intent = shareImagesIntentFor(listOf(single))
+
+        assertEquals(Intent.ACTION_SEND, intent.action)
+        assertEquals("image/png", intent.type)
+        assertEquals(single.uri, intent.getParcelableExtra(Intent.EXTRA_STREAM))
+    }
+
+    @Test
+    fun multiShareWithMatchingTypesUsesThatSpecificMimeType() {
+        val first = image(title = "one.jpg", mimeType = "image/jpeg")
+        val second =
+            image(title = "two.jpg", mimeType = "image/jpeg")
+                .copy(id = 2, uri = Uri.parse("content://media/external/images/media/2"))
+
+        val intent = shareImagesIntentFor(listOf(first, second))
+
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, intent.action)
+        assertEquals("image/jpeg", intent.type)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+        assertEquals(listOf(first.uri, second.uri), uris)
+    }
+
+    @Test
+    fun multiShareWithMixedTypesFallsBackToImageWildcard() {
+        val jpeg = image(title = "one.jpg", mimeType = "image/jpeg")
+        val png =
+            image(title = "two.png", mimeType = "image/png")
+                .copy(id = 2, uri = Uri.parse("content://media/external/images/media/2"))
+
+        val intent = shareImagesIntentFor(listOf(jpeg, png))
+
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, intent.action)
+        assertEquals(FALLBACK_MIME_TYPE, intent.type)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
 }
