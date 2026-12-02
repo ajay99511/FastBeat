@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.Delete
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.domain.LanguagePlaylist
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
 import com.local.offlinemediaplayer.ui.components.RenamePlaylistDialog
@@ -156,6 +158,7 @@ fun PlaylistListScreen(
         // LazyColumn below, so they scroll together with the user's playlists instead of
         // occupying fixed height and squeezing the list into a tiny viewport.
         val smartPlaylists by smartPlaylistViewModel.smartPlaylists.collectAsStateWithLifecycle()
+        val languagePlaylists by smartPlaylistViewModel.languagePlaylists.collectAsStateWithLifecycle()
 
         // 2. Scrollable content: smart section + the user's playlists (or empty state) all
         //    live in one LazyColumn so the whole screen scrolls and every playlist is reachable.
@@ -168,6 +171,7 @@ fun PlaylistListScreen(
                 item(key = "smart-section") {
                     SmartPlaylistsSection(
                         smartPlaylists = smartPlaylists,
+                        languagePlaylists = languagePlaylists,
                         onClick = { typeId -> onSmartPlaylistClick?.invoke(typeId) },
                     )
                 }
@@ -427,60 +431,90 @@ private fun SmartPlaylistType.icon(): ImageVector =
 /**
  * "Made for you" grid of auto-generated playlists. Always shows all types (with their live
  * counts) for discoverability; tapping an empty one simply opens an empty detail view.
+ *
+ * Below it, "By language" lists one card per language detected in the library. Unlike the fixed
+ * types these only appear when they have songs — the set is open-ended and an empty "Swahili" card
+ * would be noise.
  */
 @Composable
 private fun SmartPlaylistsSection(
     smartPlaylists: Map<SmartPlaylistType, List<MediaFile>>,
+    languagePlaylists: List<LanguagePlaylist>,
     onClick: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "MADE FOR YOU",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-        )
+        SectionLabel("MADE FOR YOU", top = 16)
 
         // Two-column grid laid out as rows (cheap; the set is fixed at 5 items).
-        SmartPlaylistType.entries.chunked(2).forEach { rowTypes ->
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                rowTypes.forEach { type ->
-                    SmartPlaylistCard(
-                        type = type,
-                        count = smartPlaylists[type]?.size ?: 0,
-                        onClick = { onClick(type.id) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                // Keep the last odd card half-width by padding the row with empty space.
-                if (rowTypes.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
+        SmartCardGrid(SmartPlaylistType.entries) { type, modifier ->
+            SmartPlaylistCard(
+                title = type.title,
+                icon = type.icon(),
+                count = smartPlaylists[type]?.size ?: 0,
+                onClick = { onClick(type.id) },
+                modifier = modifier,
+            )
+        }
+
+        if (languagePlaylists.isNotEmpty()) {
+            SectionLabel("BY LANGUAGE", top = 20)
+            SmartCardGrid(languagePlaylists) { playlist, modifier ->
+                SmartPlaylistCard(
+                    title = playlist.title,
+                    icon = Icons.Default.Translate,
+                    count = playlist.songs.size,
+                    onClick = { onClick(playlist.id) },
+                    modifier = modifier,
+                )
             }
         }
 
-        Text(
-            text = "YOUR PLAYLISTS",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
-        )
+        SectionLabel("YOUR PLAYLISTS", top = 20, bottom = 4)
+    }
+}
+
+@Composable
+private fun SectionLabel(
+    text: String,
+    top: Int,
+    bottom: Int = 8,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = top.dp, bottom = bottom.dp),
+    )
+}
+
+/** Two-column grid laid out as rows; the last odd card stays half-width. */
+@Composable
+private fun <T> SmartCardGrid(
+    items: List<T>,
+    card: @Composable (item: T, modifier: Modifier) -> Unit,
+) {
+    items.chunked(2).forEach { row ->
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            row.forEach { item -> card(item, Modifier.weight(1f)) }
+            if (row.size == 1) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
 
 @Composable
 private fun SmartPlaylistCard(
-    type: SmartPlaylistType,
+    title: String,
+    icon: ImageVector,
     count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -512,7 +546,7 @@ private fun SmartPlaylistCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = type.icon(),
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
@@ -521,7 +555,7 @@ private fun SmartPlaylistCard(
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = type.title,
+                    text = title,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,

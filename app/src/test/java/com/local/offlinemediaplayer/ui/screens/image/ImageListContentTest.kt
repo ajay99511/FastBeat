@@ -342,14 +342,14 @@ class ImageListContentTest {
         node("portrait.jpg").click()
         composeRule.onNodeWithContentDescription("Details").click()
 
-        // Asserted on rows only the sheet can produce: the title alone appears twice, since the
-        // viewer's top bar is still behind the sheet showing the same name.
+        // Asserted on rows only the sheet can produce: both the title and folder name appear twice,
+        // since the viewer's top bar is still behind the sheet showing them.
         //
         // `assertExists` rather than `assertIsDisplayed` because the test window is shorter than a
         // real phone, so rows past the first fall outside its bounds. What is being pinned is that
         // the sheet opened with this photo's details in it, not where they landed on screen.
         composeRule.onNodeWithText("4032 × 3024 (12.2 MP)").assertExists()
-        composeRule.onNodeWithText("Camera").assertExists()
+        composeRule.onNodeWithText("Folder").assertExists()
     }
 
     @Test
@@ -466,6 +466,134 @@ class ImageListContentTest {
         composeRule.onNodeWithContentDescription("Cancel selection").performClick()
 
         assertEquals(true, cleared)
+    }
+
+    // ------------------------------------------------------------------ favorites, multi-share, folders
+
+    @Test
+    fun viewerFavoriteToggleReportsImageAndReflectsFavoriteState() {
+        var favoriteIds by mutableStateOf(emptySet<Long>())
+        val toggled = mutableListOf<MediaFile>()
+
+        composeRule.setContent {
+            OfflineMediaPlayerTheme {
+                ImageListContent(
+                    state = ImageGridState(images = threeImages, favoriteIds = favoriteIds),
+                    actions =
+                        ImageGridActions(
+                            toggleFavorite = { image ->
+                                toggled.add(image)
+                                favoriteIds =
+                                    if (image.id in favoriteIds) {
+                                        favoriteIds - image.id
+                                    } else {
+                                        favoriteIds + image.id
+                                    }
+                            },
+                        ),
+                )
+            }
+        }
+
+        node("mountain.png").click()
+        composeRule.onNodeWithContentDescription("Add to favorites").performClick()
+
+        assertEquals(listOf(threeImages[1]), toggled)
+        composeRule.onNodeWithContentDescription("Remove from favorites").assertIsDisplayed()
+    }
+
+    @Test
+    fun viewerTopBarShowsFolderSubtitleWhenPresent() {
+        val withFolder = image(10, "sunset.jpg").copy(bucketName = "Camera")
+        setContent(images = listOf(withFolder))
+
+        node("sunset.jpg").click()
+
+        composeRule.onNodeWithText("Camera").assertIsDisplayed()
+    }
+
+    @Test
+    fun selectionBarFavoritesAndSharesSelectedImages() {
+        var favoritedArg: Boolean? = null
+        var shared = false
+
+        composeRule.setContent {
+            OfflineMediaPlayerTheme {
+                ImageListContent(
+                    state =
+                        ImageGridState(
+                            images = threeImages,
+                            favoriteIds = setOf(1L),
+                            selection = ImageSelection(isActive = true, selectedIds = setOf(1L, 2L)),
+                        ),
+                    actions =
+                        ImageGridActions(
+                            selection =
+                                ImageSelectionActions(
+                                    favoriteSelected = { favoritedArg = it },
+                                    shareSelected = { shared = true },
+                                ),
+                        ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Favorite selected").performClick()
+        assertEquals(true, favoritedArg)
+
+        composeRule.onNodeWithContentDescription("Share selected").performClick()
+        assertEquals(true, shared)
+    }
+
+    @Test
+    fun selectionBarUnfavoritesWhenAllSelectedAreAlreadyFavorites() {
+        var favoritedArg: Boolean? = null
+
+        composeRule.setContent {
+            OfflineMediaPlayerTheme {
+                ImageListContent(
+                    state =
+                        ImageGridState(
+                            images = threeImages,
+                            favoriteIds = setOf(1L, 2L),
+                            selection = ImageSelection(isActive = true, selectedIds = setOf(1L, 2L)),
+                        ),
+                    actions =
+                        ImageGridActions(
+                            selection = ImageSelectionActions(favoriteSelected = { favoritedArg = it }),
+                        ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Remove selected from favorites").performClick()
+        assertEquals(false, favoritedArg)
+    }
+
+    @Test
+    fun folderViewShowsBreadcrumbAndInvokesBackAndCustomEmptyMessage() {
+        var backedOut = false
+
+        composeRule.setContent {
+            OfflineMediaPlayerTheme {
+                ImageListContent(
+                    state =
+                        ImageGridState(
+                            images = emptyList(),
+                            emptyMessage = "No favorite images yet.",
+                            folderTitle = "Camera",
+                        ),
+                    onBack = { backedOut = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Folders").assertIsDisplayed()
+        composeRule.onNodeWithText("Camera").assertIsDisplayed()
+        composeRule.onNodeWithText("No favorite images yet.").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        assertEquals(true, backedOut)
     }
 
     private companion object {

@@ -167,10 +167,12 @@ paths = [
 [feature.smart-playlists]
 name = "Smart playlists"
 area = "music"
-entry = "Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped"
-summary = "Playlists computed from play history and the library rather than curated by hand."
+entry = "Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped, Languages"
+summary = "Playlists computed from play history and song metadata/language rather than curated by hand."
 depends_on = ["play-tracking", "media-library", "playback-engine", "mini-player", "playlists"]
 paths = [
+  "domain/LanguageDetector.kt",
+  "domain/LanguagePlaylists.kt",
   "viewmodel/SmartPlaylistViewModel.kt",
   "ui/screens/audio/SmartPlaylistDetailScreen.kt",
   # Lists the smart playlists alongside the user's own; that part of the screen is this feature.
@@ -186,20 +188,23 @@ name = "Image gallery"
 area = "images"
 entry = "Images tab"
 summary = """
-Photo grid with search, sort, and multi-select delete; full-screen swipeable viewer with
-pinch/double-tap zoom, an info sheet, and share. Animates GIF and WebP. Deletes go to the
-system trash on API 30+. Built for screen readers."""
+Photo grid, Folders view, and Favorites tab with search, sort, and multi-select favorite,
+share, or delete; full-screen swipeable viewer with Google Photos-style chrome, favorite
+toggle, pinch/double-tap zoom, info sheet, and share. Animates GIF and WebP. Deletes go to
+the system trash on API 30+. Built for screen readers."""
 depends_on = ["media-library", "media-management"]
 paths = [
   "ui/screens/image/**",
+  "ui/navigation/ImageNavigationHost.kt",
   "ui/theme/Headers/ImageHeader.kt",
+  "model/ImageFolder.kt",
   "data/AppImageLoader.kt",
   "MediaPlayerApp.kt",
   "repository/MediaRepository.kt",
   "viewmodel/LibraryViewModel.kt",
   "viewmodel/PlaybackViewModel.kt",
 ]
-tests = ["viewmodel/ImageSortTest.kt", "repository/ReadImagesTest.kt"]
+tests = ["viewmodel/ImageSortTest.kt", "repository/ReadImagesTest.kt", "model/ImageFoldersTest.kt"]
 tasks = ["I-7.*"]
 
 # --------------------------------------------------------------------------- insights

@@ -57,8 +57,8 @@ import com.local.offlinemediaplayer.ui.adaptive.TwoPaneVideoNavigationHost
 import com.local.offlinemediaplayer.ui.adaptive.navigationComponentFor
 import com.local.offlinemediaplayer.ui.adaptive.showFastBeatHeader
 import com.local.offlinemediaplayer.ui.navigation.AudioNavigationHost
+import com.local.offlinemediaplayer.ui.navigation.ImageNavigationHost
 import com.local.offlinemediaplayer.ui.navigation.VideoNavigationHost
-import com.local.offlinemediaplayer.ui.screens.image.ImageListScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.AccessibilityGuideScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.PermissionRationaleScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.PermissionRequestScreen
@@ -247,18 +247,22 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
     // Hoist Navigation State
     val audioNavController = rememberNavController()
     val videoNavController = rememberNavController()
+    val imageNavController = rememberNavController()
 
     // Determine current routes for conditional UI logic
     val audioNavBackStackEntry by audioNavController.currentBackStackEntryAsState()
     val videoNavBackStackEntry by videoNavController.currentBackStackEntryAsState()
+    val imageNavBackStackEntry by imageNavController.currentBackStackEntryAsState()
 
     val currentAudioRoute = audioNavBackStackEntry?.destination?.route
     val currentVideoRoute = videoNavBackStackEntry?.destination?.route
+    val currentImageRoute = imageNavBackStackEntry?.destination?.route
 
     val isAudioDetailScreen = currentAudioRoute != "audio_library"
 
-    // Video root is either folders or list, we usually show header on root folders
+    // Video and image roots show the FastBeat header; drilled-in folder screens render their own.
     val isVideoRoot = currentVideoRoute == "video_folders"
+    val isImageRoot = currentImageRoute == "image_home"
 
     // Theme Color
     val themeColor = LocalAppTheme.current.primaryColor
@@ -271,7 +275,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
             (
                 (selectedTab == 0 && isVideoRoot) ||
                     (selectedTab == 1 && !isAudioDetailScreen) ||
-                    selectedTab == 2 ||
+                    (selectedTab == 2 && isImageRoot) ||
                     selectedTab == 3
             )
     val showHeader = showFastBeatHeader(widthClass, hasAdaptiveNav, isHeaderVisibleCond)
@@ -340,9 +344,10 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                     isSearchVisible = isSearchVisible, // Pass visibility
                                 )
                             2 ->
-                                ImageListScreen(
+                                ImageNavigationHost(
                                     viewModel = viewModel,
-                                    isSearchVisible = isSearchVisible, // Pass visibility
+                                    navController = imageNavController,
+                                    isSearchVisible = isSearchVisible,
                                 )
                             3 ->
                                 AdaptiveMeScreen(

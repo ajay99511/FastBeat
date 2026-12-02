@@ -244,7 +244,7 @@ class MediaRepository
                         MediaStore.Audio.Media.ALBUM,
                         MediaStore.Audio.Media.DATA,
                         MediaStore.Audio.Media.MIME_TYPE,
-                    )
+                    ) + audioGenreProjection()
                 }
             // Music only, and long enough not to be a notification tone or voice memo.
             val selection =
@@ -305,6 +305,19 @@ class MediaRepository
                             -1
                         }
                     val audioAlbumColumn = if (!isVideo) cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM) else -1
+                    // GENRE is a column from API 30; older releases only expose it via the Genres table.
+                    val audioGenreColumn =
+                        if (!isVideo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            cursor.getColumnIndex(MediaStore.Audio.AudioColumns.GENRE)
+                        } else {
+                            -1
+                        }
+                    val legacyGenres =
+                        if (!isVideo && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                            queryLegacyGenres()
+                        } else {
+                            emptyMap()
+                        }
 
                     // DISPLAY_NAME/DATA/MIME_TYPE share column names across audio and video.
                     val dataColumn = cursor.getColumnIndex(MediaStore.MediaColumns.DATA)
@@ -350,6 +363,7 @@ class MediaRepository
                         var dateAdded: Long = 0
                         var year: Int? = null
                         var album: String? = null
+                        var genre: String? = null
 
                         val path = if (dataColumn != -1) cursor.getString(dataColumn) ?: "" else ""
                         val mimeType = if (mimeTypeColumn != -1) cursor.getString(mimeTypeColumn) ?: "" else ""
@@ -400,6 +414,9 @@ class MediaRepository
                             displayName =
                                 if (audioDisplayNameColumn != -1) cursor.getString(audioDisplayNameColumn) ?: "" else ""
                             album = if (audioAlbumColumn != -1) cursor.getString(audioAlbumColumn) else null
+                            genre =
+                                (if (audioGenreColumn != -1) cursor.getString(audioGenreColumn) else legacyGenres[id])
+                                    ?.takeIf { it.isNotBlank() }
                             val sArtworkUri = "content://media/external/audio/albumart".toUri()
                             albumArtUri = ContentUris.withAppendedId(sArtworkUri, albumId)
                         }
@@ -426,6 +443,7 @@ class MediaRepository
                                 path = path,
                                 mimeType = mimeType,
                                 album = album,
+                                genre = genre,
                             ),
                         )
                     }
@@ -434,6 +452,66 @@ class MediaRepository
                 Log.e(TAG, "Failed to query media", e)
             }
             return mediaList
+        }
+
+        private fun audioGenreProjection(): Array<String> =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                arrayOf(MediaStore.Audio.AudioColumns.GENRE)
+            } else {
+                emptyArray()
+            }
+
+        /**
+         * Audio id -> genre name for API 26-29, where GENRE is not a column on the audio table. One
+         * query for the genre list plus one members query per genre; libraries rarely have more than
+         * a few dozen genres. Failures cost only the genre (and thus language detection), never the
+         * track list.
+         */
+        private fun queryLegacyGenres(): Map<Long, String> {
+            val result = HashMap<Long, String>()
+            try {
+                context.contentResolver
+                    .query(
+                        MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+                        arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
+                        null,
+                        null,
+                        null,
+                    )?.use { genres ->
+                        val idCol = genres.getColumnIndexOrThrow(MediaStore.Audio.Genres._ID)
+                        val nameCol = genres.getColumnIndexOrThrow(MediaStore.Audio.Genres.NAME)
+                        while (genres.moveToNext()) {
+                            val name = genres.getString(nameCol)?.takeIf { it.isNotBlank() } ?: continue
+                            queryGenreMembers(genres.getLong(idCol), name, result)
+                        }
+                    }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read legacy genres", e)
+            }
+            return result
+        }
+
+        private fun queryGenreMembers(
+            genreId: Long,
+            genreName: String,
+            result: MutableMap<Long, String>,
+        ) {
+            val membersUri =
+                MediaStore.Audio.Genres.Members
+                    .getContentUri("external", genreId)
+            context.contentResolver
+                .query(
+                    membersUri,
+                    arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
+                    null,
+                    null,
+                    null,
+                )?.use { members ->
+                    val audioIdCol = members.getColumnIndexOrThrow(MediaStore.Audio.Genres.Members.AUDIO_ID)
+                    while (members.moveToNext()) {
+                        result.putIfAbsent(members.getLong(audioIdCol), genreName)
+                    }
+                }
         }
 
         private fun queryImages(): List<MediaFile> {

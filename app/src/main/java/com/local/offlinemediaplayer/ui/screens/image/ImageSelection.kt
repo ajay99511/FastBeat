@@ -36,6 +36,8 @@ internal data class ImageSelectionActions(
     val selectAll: () -> Unit = {},
     val clear: () -> Unit = {},
     val deleteSelected: () -> Unit = {},
+    val favoriteSelected: (Boolean) -> Unit = {},
+    val shareSelected: () -> Unit = {},
 )
 
 /**
@@ -64,11 +66,14 @@ internal enum class TapIntent {
  */
 internal data class ImageGridState(
     val images: List<MediaFile> = emptyList(),
+    val favoriteIds: Set<Long> = emptySet(),
     val isRefreshing: Boolean = false,
     val isSearchVisible: Boolean = false,
     val bottomPadding: Dp = 16.dp,
     val sort: SortState<ImageSortField> = SortState(ImageSortField.DATE_ADDED),
     val selection: ImageSelection = ImageSelection(),
+    val emptyMessage: String? = null,
+    val folderTitle: String? = null,
 )
 
 /** Everything the Images grid can ask for. */
@@ -76,6 +81,7 @@ internal data class ImageGridActions(
     val refresh: () -> Unit = {},
     val delete: (MediaFile) -> Unit = {},
     val share: (MediaFile) -> Unit = {},
+    val toggleFavorite: (MediaFile) -> Unit = {},
     val sortBy: (SortState<ImageSortField>) -> Unit = {},
     val selection: ImageSelectionActions = ImageSelectionActions(),
 )

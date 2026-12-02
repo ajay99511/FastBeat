@@ -10,10 +10,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.media3.common.Player
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,6 +49,7 @@ enum class LibraryLayout(
 ) {
     VIDEO_GRID("view_video_grid", default = true),
     FOLDER_GRID("view_folder_grid", default = true),
+    IMAGE_FOLDER_GRID("view_image_folder_grid", default = true),
     MOVIE_GRID("view_movie_grid", default = true),
 
     /** Inverted sense: this one records *list* view, and so defaults to off. */
@@ -172,6 +176,50 @@ class AppPreferencesManager
             value: Boolean,
         ) = write(booleanPreferencesKey(layout.key), value)
 
+        // ------------------------------------------------------------------ favorite images
+
+        val favoriteImageIdsFlow: Flow<Set<Long>> =
+            dataStore.data.map { prefs ->
+                prefs[KEY_FAVORITE_IMAGE_IDS]
+                    ?.mapNotNull { it.toLongOrNull() }
+                    ?.toSet()
+                    ?: emptySet()
+            }
+
+        suspend fun toggleFavoriteImage(id: Long): Boolean {
+            var isNowFavorite = false
+            dataStore.edit { prefs ->
+                val current = prefs[KEY_FAVORITE_IMAGE_IDS]?.toMutableSet() ?: mutableSetOf()
+                val key = id.toString()
+                if (current.contains(key)) {
+                    current.remove(key)
+                    isNowFavorite = false
+                } else {
+                    current.add(key)
+                    isNowFavorite = true
+                }
+                prefs[KEY_FAVORITE_IMAGE_IDS] = current
+            }
+            return isNowFavorite
+        }
+
+        suspend fun setFavoriteImages(
+            ids: Collection<Long>,
+            favorite: Boolean,
+        ) {
+            if (ids.isEmpty()) return
+            dataStore.edit { prefs ->
+                val current = prefs[KEY_FAVORITE_IMAGE_IDS]?.toMutableSet() ?: mutableSetOf()
+                val stringIds = ids.map { it.toString() }
+                if (favorite) current.addAll(stringIds) else current.removeAll(stringIds.toSet())
+                prefs[KEY_FAVORITE_IMAGE_IDS] = current
+            }
+        }
+
+        suspend fun removeFavoriteImages(ids: Collection<Long>) {
+            setFavoriteImages(ids, favorite = false)
+        }
+
         // ------------------------------------------------------------------ plumbing
 
         private suspend fun <T> read(
@@ -208,6 +256,7 @@ class AppPreferencesManager
             private val KEY_DARK_MODE = booleanPreferencesKey("is_dark_mode")
             private val KEY_THEME_ID = stringPreferencesKey("current_theme_id")
             private val KEY_BRIGHTNESS = floatPreferencesKey("video_brightness")
+            private val KEY_FAVORITE_IMAGE_IDS = stringSetPreferencesKey("favorite_image_ids")
 
             private val LibrarySort.fieldKey get() = prefix + "_field"
 

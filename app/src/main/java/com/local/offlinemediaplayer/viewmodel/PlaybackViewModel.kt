@@ -18,6 +18,7 @@ import com.local.offlinemediaplayer.data.ThumbnailManager
 import com.local.offlinemediaplayer.data.db.MediaDao
 import com.local.offlinemediaplayer.data.db.PlaybackHistory
 import com.local.offlinemediaplayer.data.db.QueueItemEntity
+import com.local.offlinemediaplayer.domain.LanguagePlaylist
 import com.local.offlinemediaplayer.model.Album
 import com.local.offlinemediaplayer.model.AppError
 import com.local.offlinemediaplayer.model.AudioPlayerState
@@ -57,25 +58,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 import javax.inject.Inject
-
-// Legacy combined field+direction sort enums. Superseded by SortState (see
-// Sorting.kt); retained only so persisted preference ordinals can be migrated
-// in LibraryViewModel. Do not reorder or remove entries.
-enum class SortOption {
-    TITLE_ASC,
-    TITLE_DESC,
-    DURATION_ASC,
-    DURATION_DESC,
-    DATE_ADDED_DESC,
-    MOST_PLAYED,
-}
-
-enum class AlbumSortOption {
-    NAME_ASC,
-    ARTIST_ASC,
-    YEAR_DESC,
-    SONG_COUNT_DESC,
-}
 
 enum class ResizeMode {
     FIT,
@@ -335,9 +317,12 @@ class PlaybackViewModel
                         albumList.find { it.id == albumId }?.name ?: "Album"
                     }
                     context.startsWith("ARTIST_") -> context.removePrefix("ARTIST_")
-                    context.startsWith("SMART_") ->
-                        SmartPlaylistType.fromId(context.removePrefix("SMART_"))?.title
+                    context.startsWith("SMART_") -> {
+                        val smartId = context.removePrefix("SMART_")
+                        SmartPlaylistType.fromId(smartId)?.title
+                            ?: LanguagePlaylist.titleForId(smartId)
                             ?: "Smart Playlist"
+                    }
                     else -> allPlaylists.find { it.id == context }?.name ?: "Playlist"
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "Library")
@@ -427,6 +412,7 @@ class PlaybackViewModel
         private fun completeImageDelete() {
             val id = pendingImageDeleteId.value ?: return
             mediaRepository.removeMediaIds(listOf(id))
+            viewModelScope.launch { appPrefs.removeFavoriteImages(listOf(id)) }
             pendingImageDeleteId.value = null
         }
 
