@@ -3,7 +3,7 @@
 
 # FastBeat feature map
 
-**26 built features** and **2 planned** across 8 areas, covering **131 source files** and **47 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**27 built features** and **2 planned** across 8 areas, covering **148 source files** and **52 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
@@ -20,7 +20,7 @@ and is left out of the arrows.
 ```mermaid
 flowchart TB
   area_video["Video<br/>4 features · 21 files"]
-  area_music["Music<br/>2 features · 18 files"]
+  area_music["Music<br/>3 features · 35 files"]
   area_images["Images<br/>1 feature · 16 files"]
   area_insights["Me and insights<br/>3 features · 23 files"]
   area_playback["Playback<br/>5 features · 16 files"]
@@ -48,8 +48,9 @@ flowchart TB
 | [Video player](#video-player) | Video | Tap any video | shipped | 6 | 0 | [Playback engine](#playback-engine), [Video bookmarks](#bookmarks), [Playlists](#playlists) | [Video library](#video-library) |
 | [Video bookmarks](#bookmarks) | Video | Video player: Bookmarks | shipped | 3 | 0 | — | [Video player](#video-player) |
 | [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 4 | 1 | [Playback engine](#playback-engine) | [Me dashboard](#me-dashboard), [Video library](#video-library) |
-| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists) | — |
+| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Shrink-it (ringtone maker)](#shrink-it) | — |
 | [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped, Languages | shipped | 6 | 2 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists) | [Music library](#music-library) |
+| [Shrink-it (ringtone maker)](#shrink-it) | Music | Music tab: SHRINK-IT | shipped | 17 | 5 | — | [Music library](#music-library) |
 | [Image gallery](#image-gallery) | Images | Images tab | shipped | 16 | 8 | [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) | — |
 | [Me dashboard](#me-dashboard) | Me and insights | Me tab | shipped | 7 | 1 | [Listening stats](#listening-stats), [Continue watching](#continue-watching), [Themes and dark mode](#theming), [Accessibility guide](#accessibility-guide), [Playback engine](#playback-engine) | — |
 | [Listening stats](#listening-stats) | Me and insights | Me tab: activity, trends, records, top lists | shipped | 14 | 8 | [Play tracking](#play-tracking) | [Me dashboard](#me-dashboard) |
@@ -209,6 +210,7 @@ flowchart LR
   subgraph area_music["Music"]
     music_library["Music library<br/>12 files · 0 tests"]
     smart_playlists["Smart playlists<br/>6 files · 2 tests"]
+    shrink_it["Shrink-it (ringtone maker)<br/>17 files · 5 tests"]
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties<br/>Playlists"]
   out_playback["<b>Playback</b><br/>Playback engine<br/>Mini player"]
@@ -216,6 +218,7 @@ flowchart LR
   music_library --> out_library
   music_library --> out_playback
   music_library --> smart_playlists
+  music_library --> shrink_it
   smart_playlists --> out_insights
   smart_playlists --> out_library
   smart_playlists --> out_playback
@@ -233,7 +236,7 @@ flowchart LR
 The audio library browsed four ways, with search, sort, list/grid layouts and multi-select.
 Artists are grouped from tag data, including split "feat." credits; decades come from the year tag.
 
-**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists)  
+**Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Shrink-it (ringtone maker)](#shrink-it)  
 
 <details><summary>Source (12)</summary>
 
@@ -278,6 +281,50 @@ Playlists computed from play history and song metadata/language rather than cura
 
 - [`domain/LanguageDetectorTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/domain/LanguageDetectorTest.kt)
 - [`domain/LanguagePlaylistsTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/domain/LanguagePlaylistsTest.kt)
+
+</details>
+
+<a id="shrink-it"></a>
+
+### Shrink-it (ringtone maker)
+
+`shrink-it` · **Status:** shipped · **Where:** Music tab: SHRINK-IT
+
+Cut one or more parts out of any song, preview exactly what will be saved, and save them joined into
+one M4A in Ringtones/FastBeat, optionally set straight away as the ringtone, notification or alarm
+sound. The tab lists all device audio split into ringtones (under a minute) and songs.
+
+**Used by:** [Music library](#music-library)  
+
+<details><summary>Source (17)</summary>
+
+- [`shrinkit/AudioClip.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/AudioClip.kt)
+- [`shrinkit/ClipExporter.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/ClipExporter.kt)
+- [`shrinkit/ClipFileNames.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/ClipFileNames.kt)
+- [`shrinkit/ClipStore.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/ClipStore.kt)
+- [`shrinkit/FadeAudioProcessor.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/FadeAudioProcessor.kt)
+- [`shrinkit/SystemSoundSetter.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/SystemSoundSetter.kt)
+- [`shrinkit/TrimSelection.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/TrimSelection.kt)
+- [`shrinkit/WaveformExtractor.kt`](../../app/src/main/java/com/local/offlinemediaplayer/shrinkit/WaveformExtractor.kt)
+- [`ui/screens/shrinkit/ShrinkItEffects.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/ShrinkItEffects.kt)
+- [`ui/screens/shrinkit/ShrinkItFormat.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/ShrinkItFormat.kt)
+- [`ui/screens/shrinkit/ShrinkItScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/ShrinkItScreen.kt)
+- [`ui/screens/shrinkit/TimelineEdit.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/TimelineEdit.kt)
+- [`ui/screens/shrinkit/TrimEditorDialogs.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/TrimEditorDialogs.kt)
+- [`ui/screens/shrinkit/TrimEditorScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/TrimEditorScreen.kt)
+- [`ui/screens/shrinkit/WaveformTimeline.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/shrinkit/WaveformTimeline.kt)
+- [`viewmodel/ShrinkItViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/ShrinkItViewModel.kt)
+- [`viewmodel/TrimEditorViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/TrimEditorViewModel.kt)
+
+</details>
+
+<details><summary>Tests (5)</summary>
+
+- [`shrinkit/AudioClipTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/shrinkit/AudioClipTest.kt)
+- [`shrinkit/ClipFileNamesTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/shrinkit/ClipFileNamesTest.kt)
+- [`shrinkit/FadeAudioProcessorTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/shrinkit/FadeAudioProcessorTest.kt)
+- [`shrinkit/PeakAccumulatorTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/shrinkit/PeakAccumulatorTest.kt)
+- [`shrinkit/TrimSelectionTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/shrinkit/TrimSelectionTest.kt)
 
 </details>
 

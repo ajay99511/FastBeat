@@ -15,6 +15,7 @@ import com.local.offlinemediaplayer.ui.screens.audio.AudioLibraryScreen
 import com.local.offlinemediaplayer.ui.screens.audio.DecadeDetailScreen
 import com.local.offlinemediaplayer.ui.screens.audio.SmartPlaylistDetailScreen
 import com.local.offlinemediaplayer.ui.screens.playlist.PlaylistDetailScreen
+import com.local.offlinemediaplayer.ui.screens.shrinkit.TrimEditorScreen
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 
 @Composable
@@ -75,8 +76,13 @@ fun AudioNavigationHost(
                 onNavigateToDecade = { decadeStart ->
                     navController.navigate("decade_detail/$decadeStart")
                 },
+                onNavigateToShrinkIt = { audioId -> navController.navigate("shrink_it/$audioId") },
                 isSearchVisible = isSearchVisible,
             )
+        }
+        // The argument name must match TrimEditorViewModel's SavedStateHandle key.
+        composable("shrink_it/{audioId}") {
+            TrimEditorScreen(onBack = { navController.popBackStack() })
         }
         composable("decade_detail/{decadeStart}") { backStackEntry ->
             val decadeStart =

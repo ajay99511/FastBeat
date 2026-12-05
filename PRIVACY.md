@@ -46,6 +46,8 @@ The app requests these permissions, and nothing it reads through them leaves the
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keep playback running when the app is in the background. | Run when you are not playing anything. |
 | `WAKE_LOCK` | Stop the device sleeping mid-playback. | Hold the device awake outside playback. |
 | `POST_NOTIFICATIONS` | Show the playback notification and its controls. | Send promotional or any other notification. |
+| `WRITE_SETTINGS` | Set a Shrink-it clip as your ringtone, notification or alarm sound. Off until you switch on "Modify system settings" for FastBeat, which the app only asks for when you choose to set a sound. | Change any other system setting. |
+| `WRITE_EXTERNAL_STORAGE` (Android 9 and below only) | Save Shrink-it clips into the shared Ringtones folder. Capped with `maxSdkVersion="28"`; newer Android needs no permission for this. | Apply on Android 10 and later, or write anywhere other than `Ringtones/FastBeat/`. |
 | `ACCESS_NETWORK_STATE` *(arrives transitively from Coil)* | Nothing, in practice. | Enable network access — without `INTERNET` it can observe connectivity and nothing else. |
 
 You can revoke media access at any time in **Settings → Apps → FastBeat → Permissions**. The app will

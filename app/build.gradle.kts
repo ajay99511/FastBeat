@@ -339,6 +339,8 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
     implementation(libs.media3.ui)
+    // Shrink-it export: trims and joins segments into one AAC/M4A file, on-device, no FFmpeg.
+    implementation(libs.media3.transformer)
 
     // Coil for loading album art
     implementation(libs.coil.compose)

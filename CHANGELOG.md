@@ -21,8 +21,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-Nothing yet. Add entries here as you merge, under the headings
-*Added · Changed · Deprecated · Removed · Fixed · Security*.
+### Added
+
+- **Shrink-it** (Music → SHRINK-IT): cut one or more parts out of any song on a waveform timeline,
+  preview exactly what will be saved, and save them joined into one M4A in `Ringtones/FastBeat/`.
+  Joins are smoothed against clicks, with an optional fade in and out. A clip can be set as the
+  ringtone, notification or alarm sound right after saving or later from the list, which shows all
+  device audio split into ringtones (under a minute) and songs.
+  - New permission `WRITE_SETTINGS`, used only when the user asks to change a system sound and granted
+    by them from the "Modify system settings" screen. New dependency `media3-transformer` (same 1.6.0
+    as the other Media3 modules) does the cutting and encoding on the device.
+  - On Android 8–9 only, saving asks for `WRITE_EXTERNAL_STORAGE` (declared with `maxSdkVersion=28`).
 
 ---
 
