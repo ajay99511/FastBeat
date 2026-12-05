@@ -16,6 +16,26 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!--
+      Shrink-it (Music > SHRINK-IT).
+
+      WRITE_SETTINGS is what RingtoneManager.setActualDefaultRingtoneUri needs to change the phone's
+      default ringtone / notification / alarm sound. It is a special permission: never granted at
+      install and never shown as a runtime dialog. The user turns on "Modify system settings" for the
+      app from a Settings screen that SystemSoundSetter opens, and only when they ask to set a sound.
+      Lint flags it as ProtectedPermissions because it cannot be granted the normal way, which is
+      exactly how it is used here.
+
+      WRITE_EXTERNAL_STORAGE is only for Android 8-9, where saving into the public Ringtones folder
+      needs it. From Android 10 a clip is published through MediaStore and needs no permission at all.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!--
       NETWORK ACCESS IS DELIBERATELY IMPOSSIBLE.
 
       README.md, SECURITY.md and the in-app Accessibility Guide all promise that nothing leaves the

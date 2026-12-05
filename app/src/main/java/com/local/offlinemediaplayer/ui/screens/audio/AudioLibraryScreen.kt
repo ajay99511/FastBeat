@@ -30,6 +30,7 @@ import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
 import com.local.offlinemediaplayer.ui.components.MiniPlayer
 import com.local.offlinemediaplayer.ui.screens.playlist.PlaylistListScreen
+import com.local.offlinemediaplayer.ui.screens.shrinkit.ShrinkItScreen
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
@@ -47,12 +48,13 @@ fun AudioLibraryScreen(
     onNavigateToArtist: (String) -> Unit,
     onNavigateToSmartPlaylist: (String) -> Unit,
     onNavigateToDecade: (Int) -> Unit,
+    onNavigateToShrinkIt: (Long) -> Unit,
     isSearchVisible: Boolean,
 ) {
-    // 0 = Tracks, 1 = Albums, 2 = Playlists, 3 = Artists, 4 = Decades
+    // 0 = Tracks, 1 = Albums, 2 = Playlists, 3 = Artists, 4 = Decades, 5 = Shrink-it
     val pagerState =
         androidx.compose.foundation.pager
-            .rememberPagerState(pageCount = { 5 })
+            .rememberPagerState(pageCount = { 6 })
     val coroutineScope = rememberCoroutineScope()
 
     // Lifted state observation
@@ -106,7 +108,7 @@ fun AudioLibraryScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val tabs = listOf("TRACKS", "ALBUMS", "PLAYLISTS", "ARTISTS", "DECADES")
+                val tabs = listOf("TRACKS", "ALBUMS", "PLAYLISTS", "ARTISTS", "DECADES", "SHRINK-IT")
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = pagerState.currentPage == index,
@@ -200,6 +202,15 @@ fun AudioLibraryScreen(
                             viewModel = viewModel,
                             libraryViewModel = libraryViewModel,
                             onDecadeClick = onNavigateToDecade,
+                        )
+                    }
+                    5 -> {
+                        // SHRINK-IT: cut ringtones out of songs
+                        val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
+                        val miniPlayerVisible = currentTrack?.isVideo == false
+                        ShrinkItScreen(
+                            onOpenEditor = onNavigateToShrinkIt,
+                            bottomPadding = if (miniPlayerVisible) 100.dp else 16.dp,
                         )
                     }
                 }
