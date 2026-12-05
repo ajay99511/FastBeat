@@ -148,7 +148,7 @@ entry = "Music tab: Songs, Albums, Artists, Decades"
 summary = """
 The audio library browsed four ways, with search, sort, list/grid layouts and multi-select.
 Artists are grouped from tag data, including split "feat." credits; decades come from the year tag."""
-depends_on = ["media-library", "playback-engine", "mini-player", "media-management", "playlists", "smart-playlists"]
+depends_on = ["media-library", "playback-engine", "mini-player", "media-management", "playlists", "smart-playlists", "shrink-it"]
 paths = [
   "ui/screens/audio/AudioLibraryScreen.kt",
   "ui/screens/audio/AudioListScreen.kt",
@@ -179,6 +179,21 @@ paths = [
   "ui/screens/playlist/PlaylistListScreen.kt",
   # playSmartPlaylist / playFromSmartPlaylist: the queue semantics of a smart playlist live here.
   "viewmodel/PlaybackViewModel.kt",
+]
+
+[feature.shrink-it]
+name = "Shrink-it (ringtone maker)"
+area = "music"
+entry = "Music tab: SHRINK-IT"
+summary = """
+Cut one or more parts out of any song, preview exactly what will be saved, and save them joined into
+one M4A in Ringtones/FastBeat, optionally set straight away as the ringtone, notification or alarm
+sound. The tab lists all device audio split into ringtones (under a minute) and songs."""
+paths = [
+  "shrinkit/**",
+  "ui/screens/shrinkit/**",
+  "viewmodel/ShrinkItViewModel.kt",
+  "viewmodel/TrimEditorViewModel.kt",
 ]
 
 # --------------------------------------------------------------------------- images

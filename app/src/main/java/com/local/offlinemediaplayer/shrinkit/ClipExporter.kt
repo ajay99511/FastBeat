@@ -74,10 +74,13 @@ class ClipExporter
             onProgress: (Int) -> Unit,
         ): File {
             require(!selection.isEmpty) { "Nothing selected" }
-            val dir = File(context.cacheDir, "shrinkit").apply { mkdirs() }
-            // Leftovers from a process killed mid-export are never reused, so sweep them first.
-            dir.listFiles()?.forEach { it.delete() }
-            val output = File(dir, "export-${System.currentTimeMillis()}.${ClipFileNames.EXTENSION}")
+            val output =
+                withContext(Dispatchers.IO) {
+                    val dir = File(context.cacheDir, "shrinkit").apply { mkdirs() }
+                    // Leftovers from a process killed mid-export are never reused, so sweep them first.
+                    dir.listFiles()?.forEach { it.delete() }
+                    File(dir, "export-${System.currentTimeMillis()}.${ClipFileNames.EXTENSION}")
+                }
             val composition = buildComposition(source, selection, options)
 
             // Transformer must be built, started, polled and cancelled on one Looper thread.

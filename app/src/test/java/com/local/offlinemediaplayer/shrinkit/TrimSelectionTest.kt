@@ -61,6 +61,25 @@ class TrimSelectionTest {
     }
 
     @Test
+    fun `add with the playhead at the song end uses the last free gap before it`() {
+        // Last part runs to the end of the song; free space is only earlier.
+        val base = TrimSelection(100_000).add(80_000, 20_000).first
+        val (sel, index) = base.add(100_000)
+        assertEquals(0, index)
+        assertEquals(Segment(70_000, 80_000), sel.segments.first()) // butts up against the existing part
+        assertInvariants(sel)
+    }
+
+    @Test
+    fun `fallback gap shorter than the requested length is filled, not overrun`() {
+        val base = TrimSelection(100_000).add(0, 96_000).first // only 96s..100s is free
+        val (sel, index) = base.add(100_000) // wants 10s, only 4s exist
+        assertEquals(1, index)
+        assertEquals(Segment(96_000, 100_000), sel.segments.last())
+        assertInvariants(sel)
+    }
+
+    @Test
     fun `add reports no room when the whole track is selected`() {
         val full = TrimSelection(5_000).add(0, 5_000).first
         val (same, index) = full.add(1_000)

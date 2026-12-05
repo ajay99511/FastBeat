@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import com.local.offlinemediaplayer.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -39,7 +40,7 @@ class SystemSoundSetter
         fun canWrite(): Boolean = Settings.System.canWrite(context)
 
         fun permissionIntent(): Intent =
-            Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}"))
+            Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, "package:${context.packageName}".toUri())
 
         /** Returns false when the permission is missing or the platform refused the change. */
         fun set(

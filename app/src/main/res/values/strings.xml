@@ -190,5 +190,6 @@
     <string name="shrinkit_no_room">No free space left on the timeline for another part</string>
     <string name="shrinkit_save_failed">Couldn\'t save the clip. Try a different song or shorter parts.</string>
     <string name="shrinkit_deleted">Clip deleted</string>
+    <string name="shrinkit_preview_failed">This file can\'t be played</string>
     <string name="shrinkit_delete_failed">Couldn\'t delete this clip</string>
 </resources>

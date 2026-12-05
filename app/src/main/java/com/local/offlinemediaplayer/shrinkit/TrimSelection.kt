@@ -41,16 +41,26 @@ data class TrimSelection(
 
     /**
      * Adds a segment of [lengthMs] starting at [atMs], fitted into the free gap that contains
-     * [atMs] (or the nearest one after it). Returns this unchanged, with index -1, when no gap of
-     * at least [MIN_SEGMENT_MS] exists. The second value is the index of the new segment.
+     * [atMs] (or the nearest one after it). When nothing after [atMs] has room (the playhead is at
+     * the end of the song, say) the segment goes at the end of the last gap before it that does.
+     * Returns this unchanged, with index -1, only when no gap of at least [MIN_SEGMENT_MS] exists
+     * anywhere. The second value is the index of the new segment.
      */
     fun add(
         atMs: Long,
         lengthMs: Long = DEFAULT_SEGMENT_MS,
     ): Pair<TrimSelection, Int> {
-        val gap = freeGaps().firstOrNull { atMs < it.endMs && it.lengthMs >= MIN_SEGMENT_MS } ?: return this to -1
-        val start = atMs.coerceIn(gap.startMs, gap.endMs - MIN_SEGMENT_MS)
-        val end = (start + lengthMs.coerceAtLeast(MIN_SEGMENT_MS)).coerceAtMost(gap.endMs)
+        val length = lengthMs.coerceAtLeast(MIN_SEGMENT_MS)
+        val roomy = freeGaps().filter { it.lengthMs >= MIN_SEGMENT_MS }
+        val ahead = roomy.firstOrNull { atMs < it.endMs }
+        val gap = ahead ?: roomy.lastOrNull() ?: return this to -1
+        val start =
+            if (ahead != null) {
+                atMs.coerceIn(gap.startMs, gap.endMs - MIN_SEGMENT_MS)
+            } else {
+                (gap.endMs - length).coerceAtLeast(gap.startMs)
+            }
+        val end = (start + length).coerceAtMost(gap.endMs)
         val added = Segment(start, end)
         val list = (segments + added).sortedBy { it.startMs }
         return copy(segments = list) to list.indexOf(added)

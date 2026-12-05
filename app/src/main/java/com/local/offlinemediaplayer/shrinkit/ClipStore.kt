@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.annotation.RequiresApi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -158,6 +159,7 @@ class ClipStore
                 }
             }
 
+        @RequiresApi(Build.VERSION_CODES.Q)
         private fun saveScoped(
             source: File,
             baseName: String,

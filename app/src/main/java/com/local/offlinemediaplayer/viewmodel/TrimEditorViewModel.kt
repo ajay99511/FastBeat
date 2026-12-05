@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.local.offlinemediaplayer.R
@@ -26,6 +27,7 @@ import com.local.offlinemediaplayer.shrinkit.WaveformExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** One-off requests from a Shrink-it ViewModel that only the UI can carry out. */
@@ -160,6 +163,11 @@ class TrimEditorViewModel
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         if (playbackState == Player.STATE_ENDED) syncPosition()
+                    }
+
+                    override fun onPlayerError(error: PlaybackException) {
+                        Log.e(TAG, "Preview failed", error)
+                        _events.tryEmit(ShrinkItEvent.Message(UserMessage.of(R.string.shrinkit_preview_failed)))
                     }
                 },
             )
@@ -395,7 +403,10 @@ class TrimEditorViewModel
                                     }
                                 }
                             }
-                        val uri = store.save(file, baseName, title = baseName)
+                        // Once the export exists, publishing it must finish: a cancel landing here
+                        // would otherwise leave a saved clip behind a "cancelled" screen, and a retry
+                        // would create a duplicate.
+                        val uri = withContext(NonCancellable) { store.save(file, baseName, title = baseName) }
                         _state.update { it.copy(export = ExportState.Saved(uri, ClipFileNames.displayName(baseName))) }
                         if (thenSetAs != null) setAs(thenSetAs, uri)
                     } catch (e: CancellationException) {

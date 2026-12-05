@@ -43,8 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,7 +74,6 @@ fun ShrinkItScreen(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<AudioClip?>(null) }
 
     // Re-read on every return to the tab: the editor may just have saved a clip.
@@ -163,7 +162,6 @@ private fun ClipRow(
     onDelete: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val context = LocalContext.current
     Surface(
         shape = RoundedCornerShape(12.dp),
         tonalElevation = 1.dp,
@@ -207,7 +205,7 @@ private fun ClipRow(
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     SoundSlot.entries.forEach { slot ->
                         DropdownMenuItem(
-                            text = { Text("Set as ${context.getString(slot.labelRes)}") },
+                            text = { Text("Set as ${stringResource(slot.labelRes)}") },
                             onClick = {
                                 menuOpen = false
                                 onSetAs(slot)
