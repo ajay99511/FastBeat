@@ -120,15 +120,15 @@ Whether you're watching high-definition movies with advanced gesture controls an
 
 Ensure you have the following installed:
 
-- **Android Studio** (Iguana / Jellyfish or newer)
-- **JDK 11+**
+- **Android Studio**: a recent release that supports AGP 9.3
+- **JDK 17+** to launch Gradle (CI uses Temurin 17). The Gradle daemon toolchain (JetBrains JDK 21) is auto-provisioned from `gradle/gradle-daemon-jvm.properties`. The app compiles to Java 11 bytecode.
 - **Android SDK 35** (Target API 35)
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/FastBeat.git
+   git clone https://github.com/ajay99511/FastBeat.git
    cd FastBeat
    ```
 
@@ -197,21 +197,16 @@ FastBeat follows the **MVVM (Model-View-ViewModel)** architectural pattern with 
 | Technology | Version | Purpose |
 |------------|---------|---------|
 | **Kotlin** | 2.2.10 | Core programming language. |
-| **Jetpack Compose** | 1.7.x | Declarative UI framework. |
-| **AndroidX Media3** | 1.2.1 | Playback engine and media session management. |
-| **Room** | 2.7.0-alpha11 | Local database for offline storage. |
-| **Dagger Hilt** | 2.58 | Dependency injection framework. |
+| **Jetpack Compose** | BOM 2024.09.00 | Declarative UI framework (Material 3, adaptive layouts). |
+| **AndroidX Media3** | 1.6.0 | ExoPlayer, MediaSession and Transformer (Shrink-it). |
+| **Room** | 2.7.2 | Local database for playlists, history, stats, bookmarks and queue. |
+| **Dagger Hilt** | 2.60.1 | Dependency injection framework. |
+| **DataStore** | 1.2.1 | User preferences and saved audio session. |
+| **kotlinx.serialization** | 1.9.0 | JSON persistence (replaced Gson). |
+| **Coil** | 2.6.0 | Image and GIF loading. |
 
-### Key Packages
-
-```toml
-[libraries]
-androidx-media3-exoplayer = "1.2.1"
-androidx-room-runtime = "2.7.0-alpha11"
-hilt-android = "2.58"
-coil-compose = "2.6.0"  # Image Loading
-gson = "2.10.1"        # JSON Persistence
-```
+> **Source of truth:** [`gradle/libs.versions.toml`](gradle/libs.versions.toml). This table is a
+> snapshot. When the catalog changes, update the table in the same PR, or delete the version column.
 
 ---
 
@@ -490,6 +485,6 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 **Made with ❤️ using Jetpack Compose**
 
-[Report Bug](https://github.com/yourusername/FastBeat/issues) • [Request Feature](https://github.com/yourusername/FastBeat/issues)
+[Report Bug](https://github.com/ajay99511/FastBeat/issues) • [Request Feature](https://github.com/ajay99511/FastBeat/issues)
 
 </div>

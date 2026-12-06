@@ -125,7 +125,7 @@ Choose the look that fits your vibe:
 
 ## 🙋 Feature Requests
 Have an idea for a feature? We value your feedback!
-1. Check the [Issues Page](https://github.com/yourusername/FastBeat/issues).
+1. Check the [Issues Page](https://github.com/ajay99511/FastBeat/issues).
 2. If it's new, click **New Issue** and select **Feature Request**.
 
 ---
