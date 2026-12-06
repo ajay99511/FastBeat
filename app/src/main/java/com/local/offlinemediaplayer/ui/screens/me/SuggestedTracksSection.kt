@@ -109,7 +109,7 @@ internal fun SuggestedTracksSection(
         if (tracks.isEmpty()) {
             Text(
                 "No matches found.",
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
         } else {
@@ -276,12 +276,12 @@ private fun PlayActionsRow(
             Icon(
                 Icons.Default.PlayArrow,
                 null,
-                tint = Color.Black,
+                tint = MaterialTheme.colorScheme.onPrimary,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 "PLAY ALL",
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
             )
         }

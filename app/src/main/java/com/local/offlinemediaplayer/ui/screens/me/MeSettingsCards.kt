@@ -90,7 +90,7 @@ internal fun DarkModeToggleCard(
                             primaryColor.copy(
                                 alpha = 0.3f,
                             ),
-                        uncheckedThumbColor = Color.Gray,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.outline,
                         uncheckedTrackColor = Color.Transparent,
                     ),
             )

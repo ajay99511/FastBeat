@@ -520,12 +520,15 @@ name = "Design system"
 area = "foundation"
 summary = """
 Colours, typography and the theme wrapper every screen draws with. The user-facing choice of
-theme is Themes and dark mode, which co-owns these files."""
+theme is Themes and dark mode, which co-owns these files. In light mode the bright brand accents
+are darkened just enough to pass WCAG AA as text (AccentContrast)."""
 paths = [
   "ui/theme/Theme.kt",
   "ui/theme/Color.kt",
   "ui/theme/Type.kt",
+  "ui/theme/AccentContrast.kt",
 ]
+tests = ["ui/theme/AccentContrastTest.kt"]
 
 [feature.ui-kit]
 name = "Shared UI and errors"

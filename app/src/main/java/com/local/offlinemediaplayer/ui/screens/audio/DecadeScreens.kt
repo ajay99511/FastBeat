@@ -161,7 +161,7 @@ private fun DecadeCard(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(Color.DarkGray),
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop,
                 )
                 // Dark scrim + decade label so the era reads clearly over any art.
@@ -369,7 +369,7 @@ fun DecadeDetailScreen(
                                 Icon(
                                     Icons.Default.Close,
                                     contentDescription = "Clear",
-                                    tint = Color.Gray,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
@@ -536,7 +536,7 @@ fun DecadeDetailScreen(
                         colors =
                             IconButtonDefaults.filledIconButtonColors(
                                 containerColor = primaryAccent,
-                                contentColor = Color.White,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                     ) {
                         Icon(

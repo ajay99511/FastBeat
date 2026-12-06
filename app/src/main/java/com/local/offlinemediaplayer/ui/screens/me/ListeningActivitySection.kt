@@ -44,6 +44,7 @@ import com.local.offlinemediaplayer.domain.ListeningRecords
 import com.local.offlinemediaplayer.domain.PeriodChange
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
+import com.local.offlinemediaplayer.ui.theme.legibleOnSurface
 import com.local.offlinemediaplayer.viewmodel.ListeningTotals
 import com.local.offlinemediaplayer.viewmodel.RealtimeAnalytics
 import kotlinx.coroutines.flow.StateFlow
@@ -275,7 +276,7 @@ private fun TrendChip(change: PeriodChange) {
     val tint =
         when {
             change.percent == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
-            isUp -> Color(0xFF22C55E) // Green, matching the card's own accent
+            isUp -> Color(0xFF22C55E).legibleOnSurface() // Green, matching the card's own accent
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
 
@@ -388,7 +389,7 @@ private fun FavoriteTrackRow(
             Icon(
                 icon,
                 null,
-                tint = accentColor,
+                tint = accentColor.legibleOnSurface(),
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -419,7 +420,7 @@ private fun FavoriteTrackRow(
             Text(
                 text = "$playCount plays",
                 style = MaterialTheme.typography.labelMedium,
-                color = accentColor,
+                color = accentColor.legibleOnSurface(),
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -462,7 +463,7 @@ internal fun AnalyticsCard(
                     Icon(
                         icon,
                         null,
-                        tint = iconColor,
+                        tint = iconColor.legibleOnSurface(),
                         modifier = Modifier.size(18.dp),
                     )
                 }
