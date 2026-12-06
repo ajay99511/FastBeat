@@ -403,7 +403,7 @@ fun AlbumListItem(
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
                     contentDescription = "Play Album",
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(14.dp),
                 )
             }
@@ -500,7 +500,7 @@ fun AlbumItemStyled(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(Color.DarkGray),
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop,
                 )
 

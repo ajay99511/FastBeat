@@ -224,7 +224,7 @@ fun PlaylistDetailScreen(
                                 Icon(
                                     Icons.Default.Close,
                                     contentDescription = "Clear",
-                                    tint = Color.Gray,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
@@ -474,7 +474,7 @@ fun PlaylistDetailScreen(
                         colors =
                             IconButtonDefaults.filledIconButtonColors(
                                 containerColor = primaryAccent,
-                                contentColor = Color.White,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                     ) {
                         Icon(
@@ -533,9 +533,9 @@ fun PlaylistDetailScreen(
                                 onClick = { showAddSongsDialog = true },
                                 colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+                                Icon(Icons.Default.Add, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Add songs", color = Color.White)
+                                Text("Add songs")
                             }
                         }
                     }

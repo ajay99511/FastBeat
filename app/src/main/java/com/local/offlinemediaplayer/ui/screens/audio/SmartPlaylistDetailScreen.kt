@@ -264,7 +264,7 @@ private fun SmartPlaylistTopBar(
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "Clear",
-                            tint = Color.Gray,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -330,7 +330,7 @@ private fun SmartPlaylistHeader(
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = primaryAccent,
-                        contentColor = Color.White,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
             ) {
                 Icon(

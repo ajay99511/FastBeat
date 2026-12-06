@@ -105,7 +105,7 @@ internal fun VideoListItem(
                     if (isSelected) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        Color.Gray
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
                 modifier = Modifier.padding(end = 16.dp).size(24.dp),
             )
@@ -457,7 +457,7 @@ internal fun VideoCardItem(
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = "Options",
-                            tint = Color.Gray,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
 

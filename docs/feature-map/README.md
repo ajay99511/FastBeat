@@ -3,7 +3,7 @@
 
 # FastBeat feature map
 
-**27 built features** and **2 planned** across 8 areas, covering **148 source files** and **52 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**27 built features** and **2 planned** across 8 areas, covering **149 source files** and **53 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
@@ -71,7 +71,7 @@ flowchart TB
 | [App shell and navigation](#app-shell) | Foundation | Launch; bottom bar, rail or drawer depending on width | shipped | 11 | 5 | — | — |
 | [Database](#persistence) | Foundation | — | shipped | 5 | 3 | — | — |
 | [Preferences](#preferences) | Foundation | — | shipped | 2 | 2 | — | — |
-| [Design system](#design-system) | Foundation | — | shipped | 3 | 0 | — | — |
+| [Design system](#design-system) | Foundation | — | shipped | 4 | 1 | — | — |
 | [Shared UI and errors](#ui-kit) | Foundation | — | shipped | 4 | 3 | — | — |
 
 ## Video
@@ -1032,14 +1032,22 @@ DataStore-backed settings: theme, layouts, per-list sort, and the sort-preferenc
 `design-system` · **Status:** shipped
 
 Colours, typography and the theme wrapper every screen draws with. The user-facing choice of
-theme is Themes and dark mode, which co-owns these files.
+theme is Themes and dark mode, which co-owns these files. In light mode the bright brand accents
+are darkened just enough to pass WCAG AA as text (AccentContrast).
 
 
-<details><summary>Source (3)</summary>
+<details><summary>Source (4)</summary>
 
+- [`ui/theme/AccentContrast.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/AccentContrast.kt)
 - [`ui/theme/Color.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Color.kt)
 - [`ui/theme/Theme.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Theme.kt)
 - [`ui/theme/Type.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Type.kt)
+
+</details>
+
+<details><summary>Tests (1)</summary>
+
+- [`ui/theme/AccentContrastTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/theme/AccentContrastTest.kt)
 
 </details>
 
@@ -1096,4 +1104,3 @@ Built features with no unit or instrumented test attributed to them. CI runs no 
 - [Equalizer](#equalizer): 2 source files
 - [Themes and dark mode](#theming): 6 source files
 - [Accessibility guide](#accessibility-guide): 2 source files
-- [Design system](#design-system): 3 source files

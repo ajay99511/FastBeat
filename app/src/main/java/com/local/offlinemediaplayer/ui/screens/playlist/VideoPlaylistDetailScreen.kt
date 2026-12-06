@@ -146,8 +146,8 @@ fun VideoPlaylistDetailScreen(
                         Brush.verticalGradient(
                             colors =
                                 listOf(
-                                    Color(0xFF3D1E0C),
-                                    Color(0xFF2A1408),
+                                    primaryAccent.copy(alpha = 0.28f),
+                                    primaryAccent.copy(alpha = 0.08f),
                                     MaterialTheme.colorScheme.background,
                                 ),
                         ),
@@ -192,7 +192,7 @@ fun VideoPlaylistDetailScreen(
                     placeholder = {
                         Text(
                             "Search ${playlist.name}...",
-                            color = Color(0xFF7A7A7A),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     },
@@ -200,7 +200,7 @@ fun VideoPlaylistDetailScreen(
                         Icon(
                             Icons.Default.Search,
                             contentDescription = null,
-                            tint = Color(0xFF7A7A7A),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
                     },
@@ -210,7 +210,7 @@ fun VideoPlaylistDetailScreen(
                                 Icon(
                                     Icons.Default.Close,
                                     contentDescription = "Clear",
-                                    tint = Color.Gray,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
