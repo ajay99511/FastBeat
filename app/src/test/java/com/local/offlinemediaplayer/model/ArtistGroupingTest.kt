@@ -63,7 +63,9 @@ class ArtistGroupingTest {
 
     @Test
     fun watermarksBitratesTrackNumbersAndBracketsAreStrippedWhileUnwrappingFeaturedArtists() {
-        val raw = "02. Anirudh Ravichander (feat. Jonita Gandhi) [320kbps] (From \"Beast\") - MassTamilan.dev.mp3"
+        val raw =
+            "02. Anirudh Ravichander (feat. Jonita Gandhi) [320kbps] {Official Audio} <HQ> " +
+                "(From \"Beast\") - MassTamilan.dev.mp3"
 
         assertEquals(
             listOf("Anirudh Ravichander", "Jonita Gandhi"),

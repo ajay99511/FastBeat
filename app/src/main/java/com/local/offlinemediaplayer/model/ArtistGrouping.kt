@@ -33,9 +33,13 @@ object ArtistGrouping {
     private val BRACKETED_FEAT =
         Regex("(?i)[(\\[{]\\s*(?:feat\\.?|ft\\.?|featuring|with)\\s+([^)\\]}]+)[)\\]}]")
 
-    /** Strips remaining `[...]`, `{...}`, `<...>`, and `(...)` metadata tags. */
+    /**
+     * Strips remaining `[...]`, `{...}`, `<...>`, and `(...)` metadata tags.
+     * Closing `\]` and `\}` must remain escaped for Android's ICU regex engine.
+     */
+    @Suppress("RegExpRedundantEscape")
     private val BRACKETED_NOISE =
-        Regex("\\[[^\\]]*]|\\{[^}]*}|<[^>]*>|\\([^)]*\\)")
+        Regex("\\[[^\\]]*\\]|\\{[^}]*\\}|<[^>]*>|\\([^)]*\\)")
 
     /** Strips leaked audio file extensions and bitrate/encoding markers (`320kbps`, `.mp3`). */
     private val AUDIO_TECH_NOISE =
