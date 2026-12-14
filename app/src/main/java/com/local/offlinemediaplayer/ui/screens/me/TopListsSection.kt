@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.local.offlinemediaplayer.FeatureFlags
 import com.local.offlinemediaplayer.domain.StatsRange
 import com.local.offlinemediaplayer.domain.TopEntry
 import com.local.offlinemediaplayer.domain.TopListsSnapshot
@@ -48,6 +50,12 @@ private enum class TopListTab(
     ARTISTS("Artists"),
     ALBUMS("Albums"),
 }
+
+private fun visibleTopTabs(enableArtists: Boolean = FeatureFlags.ENABLE_TOP_ARTISTS_STATS): List<TopListTab> =
+    TopListTab.entries.filter { candidate -> candidate != TopListTab.ARTISTS || enableArtists }
+
+internal fun visibleTopListTabLabels(enableArtists: Boolean = FeatureFlags.ENABLE_TOP_ARTISTS_STATS): List<String> =
+    visibleTopTabs(enableArtists).map { it.label }
 
 /**
  * "TOP THIS WEEK / MONTH / YEAR" — the three rankings, one at a time.
@@ -70,10 +78,12 @@ internal fun TopListsSection(
     primaryColor: Color,
     onPlayMedia: (MediaFile) -> Unit,
 ) {
+    val visibleTabs = remember { visibleTopTabs() }
     var tab by rememberSaveable { mutableStateOf(TopListTab.TRACKS) }
+    val activeTab = if (tab in visibleTabs) tab else visibleTabs.first()
 
     val entries =
-        when (tab) {
+        when (activeTab) {
             TopListTab.TRACKS -> lists.tracks
             TopListTab.ARTISTS -> lists.artists
             TopListTab.ALBUMS -> lists.albums
@@ -99,10 +109,10 @@ internal fun TopListsSection(
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TopListTab.entries.forEach { candidate ->
+            visibleTabs.forEach { candidate ->
                 TabChip(
                     label = candidate.label,
-                    isSelected = candidate == tab,
+                    isSelected = candidate == activeTab,
                     primaryColor = primaryColor,
                     onClick = { tab = candidate },
                 )

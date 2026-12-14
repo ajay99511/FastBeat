@@ -40,4 +40,6 @@ data class MediaFile(
      */
     val width: Int = 0,
     val height: Int = 0,
+    /** Album-level artist tag (MediaStore ALBUM_ARTIST), null when untagged. Audio only. */
+    val albumArtist: String? = null,
 )

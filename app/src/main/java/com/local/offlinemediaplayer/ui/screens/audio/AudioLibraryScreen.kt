@@ -1,4 +1,3 @@
-
 package com.local.offlinemediaplayer.ui.screens.audio
 
 import androidx.compose.foundation.background
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.FeatureFlags
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
@@ -35,6 +35,23 @@ import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
 import kotlinx.coroutines.launch
+
+private enum class AudioLibraryTab(
+    val title: String,
+) {
+    TRACKS("TRACKS"),
+    ALBUMS("ALBUMS"),
+    PLAYLISTS("PLAYLISTS"),
+    ARTISTS("ARTISTS"),
+    DECADES("DECADES"),
+    SHRINK_IT("SHRINK-IT"),
+}
+
+private fun visibleAudioTabs(enableArtists: Boolean = FeatureFlags.ENABLE_ARTISTS_TAB): List<AudioLibraryTab> =
+    AudioLibraryTab.entries.filter { tab -> tab != AudioLibraryTab.ARTISTS || enableArtists }
+
+internal fun visibleAudioLibraryTabTitles(enableArtists: Boolean = FeatureFlags.ENABLE_ARTISTS_TAB): List<String> =
+    visibleAudioTabs(enableArtists).map { it.title }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -51,10 +68,10 @@ fun AudioLibraryScreen(
     onNavigateToShrinkIt: (Long) -> Unit,
     isSearchVisible: Boolean,
 ) {
-    // 0 = Tracks, 1 = Albums, 2 = Playlists, 3 = Artists, 4 = Decades, 5 = Shrink-it
+    val tabs = remember { visibleAudioTabs() }
     val pagerState =
         androidx.compose.foundation.pager
-            .rememberPagerState(pageCount = { 6 })
+            .rememberPagerState(pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
 
     // Lifted state observation
@@ -62,11 +79,12 @@ fun AudioLibraryScreen(
     val isAlbumSelectionMode by libraryViewModel.isAlbumSelectionMode.collectAsStateWithLifecycle()
 
     // Reset selection mode when swiping away from the relevant tab
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != 0 && isSelectionMode) {
+    LaunchedEffect(pagerState.currentPage, tabs) {
+        val currentTab = tabs.getOrNull(pagerState.currentPage)
+        if (currentTab != AudioLibraryTab.TRACKS && isSelectionMode) {
             libraryViewModel.toggleSelectionMode(false)
         }
-        if (pagerState.currentPage != 1 && isAlbumSelectionMode) {
+        if (currentTab != AudioLibraryTab.ALBUMS && isAlbumSelectionMode) {
             libraryViewModel.toggleAlbumSelectionMode(false)
         }
     }
@@ -81,19 +99,21 @@ fun AudioLibraryScreen(
     // App Theme Colors
     val primaryAccent = MaterialTheme.colorScheme.primary
     val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val selectedTabIndex = pagerState.currentPage.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column {
             // Styled Tab Row
             ScrollableTabRow(
-                selectedTabIndex = pagerState.currentPage,
+                selectedTabIndex = selectedTabIndex,
                 containerColor = Color.Transparent, // Transparent to show background
                 contentColor = MaterialTheme.colorScheme.onBackground,
                 edgePadding = 0.dp,
                 indicator = { tabPositions ->
+                    val safeIndex = selectedTabIndex.coerceIn(0, (tabPositions.size - 1).coerceAtLeast(0))
                     Box(
                         Modifier
-                            .tabIndicatorOffset(tabPositions[pagerState.currentPage])
+                            .tabIndicatorOffset(tabPositions[safeIndex])
                             .height(3.dp)
                             .padding(horizontal = 24.dp)
                             .background(primaryAccent, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
@@ -108,10 +128,9 @@ fun AudioLibraryScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val tabs = listOf("TRACKS", "ALBUMS", "PLAYLISTS", "ARTISTS", "DECADES", "SHRINK-IT")
-                tabs.forEachIndexed { index, title ->
+                tabs.forEachIndexed { index, tab ->
                     Tab(
-                        selected = pagerState.currentPage == index,
+                        selected = selectedTabIndex == index,
                         onClick = {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(index)
@@ -119,17 +138,10 @@ fun AudioLibraryScreen(
                         },
                         text = {
                             Text(
-                                text = title,
-                                fontWeight =
-                                    if (pagerState.currentPage ==
-                                        index
-                                    ) {
-                                        FontWeight.Bold
-                                    } else {
-                                        FontWeight.Normal
-                                    },
+                                text = tab.title,
+                                fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal,
                                 letterSpacing = 1.sp,
-                                color = if (pagerState.currentPage == index) primaryAccent else inactiveColor,
+                                color = if (selectedTabIndex == index) primaryAccent else inactiveColor,
                             )
                         },
                     )
@@ -141,9 +153,8 @@ fun AudioLibraryScreen(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
             ) { page ->
-                when (page) {
-                    0 -> {
-                        // TRACKS VIEW
+                when (tabs[page]) {
+                    AudioLibraryTab.TRACKS -> {
                         AudioListScreen(
                             viewModel = viewModel,
                             libraryViewModel = libraryViewModel,
@@ -161,8 +172,7 @@ fun AudioLibraryScreen(
                             isSearchVisible = isSearchVisible,
                         )
                     }
-                    1 -> {
-                        // ALBUMS VIEW
+                    AudioLibraryTab.ALBUMS -> {
                         AlbumListScreen(
                             viewModel = viewModel,
                             libraryViewModel = libraryViewModel,
@@ -174,8 +184,7 @@ fun AudioLibraryScreen(
                             isSearchVisible = isSearchVisible,
                         )
                     }
-                    2 -> {
-                        // PLAYLISTS VIEW
+                    AudioLibraryTab.PLAYLISTS -> {
                         PlaylistListScreen(
                             viewModel = viewModel,
                             playlistViewModel = playlistViewModel,
@@ -187,8 +196,7 @@ fun AudioLibraryScreen(
                             onSmartPlaylistClick = onNavigateToSmartPlaylist,
                         )
                     }
-                    3 -> {
-                        // ARTISTS VIEW
+                    AudioLibraryTab.ARTISTS -> {
                         ArtistListScreen(
                             viewModel = viewModel,
                             libraryViewModel = libraryViewModel,
@@ -196,16 +204,14 @@ fun AudioLibraryScreen(
                             isSearchVisible = isSearchVisible,
                         )
                     }
-                    4 -> {
-                        // DECADES VIEW
+                    AudioLibraryTab.DECADES -> {
                         DecadeListScreen(
                             viewModel = viewModel,
                             libraryViewModel = libraryViewModel,
                             onDecadeClick = onNavigateToDecade,
                         )
                     }
-                    5 -> {
-                        // SHRINK-IT: cut ringtones out of songs
+                    AudioLibraryTab.SHRINK_IT -> {
                         val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
                         val miniPlayerVisible = currentTrack?.isVideo == false
                         ShrinkItScreen(
