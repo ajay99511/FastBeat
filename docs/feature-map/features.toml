@@ -31,8 +31,8 @@
 package = "com/local/offlinemediaplayer"
 main = ["app/src/main/java"]
 tests = ["app/src/test/java", "app/src/androidTest/java"]
-# Template leftovers from the Android Studio wizard; they test nothing of FastBeat's.
-ignore = ["ExampleUnitTest.kt", "ExampleInstrumentedTest.kt"]
+# Template leftovers from the Android Studio wizard + Play Store marketing snapshot generator.
+ignore = ["ExampleUnitTest.kt", "ExampleInstrumentedTest.kt", "**/snapshots/**"]
 hub_threshold = 3
 # Features that wire every other feature together by design (Activity, tab scaffold). `deps`
 # does not ask them to declare what they assemble.
