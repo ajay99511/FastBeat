@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.local.offlinemediaplayer.FeatureFlags
 import com.local.offlinemediaplayer.ui.screens.audio.AlbumDetailScreen
 import com.local.offlinemediaplayer.ui.screens.audio.ArtistDetailScreen
 import com.local.offlinemediaplayer.ui.screens.audio.AudioLibraryScreen
@@ -37,28 +38,16 @@ fun AudioNavigationHost(
         navController = navController,
         startDestination = "audio_library",
         enterTransition = {
-            slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(300),
-            )
+            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
         },
         exitTransition = {
-            slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(300),
-            )
+            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
         },
         popEnterTransition = {
-            slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(300),
-            )
+            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
         },
         popExitTransition = {
-            slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(300),
-            )
+            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
         },
     ) {
         composable("audio_library") {
@@ -68,7 +57,9 @@ fun AudioNavigationHost(
                 onNavigateToPlaylist = { id -> navController.navigate("playlist_detail/$id") },
                 onNavigateToAlbum = { id -> navController.navigate("album_detail/$id") },
                 onNavigateToArtist = { name ->
-                    navController.navigate("artist_detail/${android.net.Uri.encode(name)}")
+                    if (FeatureFlags.ENABLE_ARTISTS_TAB) {
+                        navController.navigate("artist_detail/${android.net.Uri.encode(name)}")
+                    }
                 },
                 onNavigateToSmartPlaylist = { typeId ->
                     navController.navigate("smart_playlist_detail/$typeId")
@@ -129,16 +120,18 @@ fun AudioNavigationHost(
                 onNavigateToPlayer = { navController.navigate("now_playing") },
             )
         }
-        composable("artist_detail/{artistName}") { backStackEntry ->
-            val artistName =
-                backStackEntry.arguments?.getString("artistName")?.let { android.net.Uri.decode(it) }
-                    ?: return@composable
-            ArtistDetailScreen(
-                artistName = artistName,
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onNavigateToPlayer = { navController.navigate("now_playing") },
-            )
+        if (FeatureFlags.ENABLE_ARTISTS_TAB) {
+            composable("artist_detail/{artistName}") { backStackEntry ->
+                val artistName =
+                    backStackEntry.arguments?.getString("artistName")?.let { android.net.Uri.decode(it) }
+                        ?: return@composable
+                ArtistDetailScreen(
+                    artistName = artistName,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onNavigateToPlayer = { navController.navigate("now_playing") },
+                )
+            }
         }
     }
 }
