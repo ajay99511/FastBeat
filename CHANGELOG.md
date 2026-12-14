@@ -33,6 +33,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
     as the other Media3 modules) does the cutting and encoding on the device.
   - On Android 8–9 only, saving asks for `WRITE_EXTERNAL_STORAGE` (declared with `maxSdkVersion=28`).
 
+### Changed
+
+- Target Android 16 (API level 36) across `:app` and `:baselineprofile`, and keep edge-to-edge
+  window insets active after leaving the fullscreen video player.
+
 ---
 
 ## [1.4.0] — 2026-10-08

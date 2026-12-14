@@ -12,7 +12,7 @@ This guide will help you set up your development environment and start contribut
 |----------|---------|---------|----------|
 | **Android Studio** | Supports AGP 9.3 | Primary IDE for development | [Download](https://developer.android.com/studio) |
 | **JDK** | 17+ | Launches Gradle (CI: Temurin 17). Daemon toolchain JDK 21 is auto-provisioned | [Download](https://adoptium.net/) |
-| **Android SDK** | API 35 | Target SDK for the application | Install via SDK Manager |
+| **Android SDK** | API 36 | Target SDK for the application | Install via SDK Manager |
 | **Git** | Latest | Version control | [Download](https://git-scm.com/) |
 
 ### Platform-Specific Requirements

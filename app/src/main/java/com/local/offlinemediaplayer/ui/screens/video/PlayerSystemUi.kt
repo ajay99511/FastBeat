@@ -28,7 +28,9 @@ internal fun hideSystemBars(activity: Activity?) {
 
 internal fun showSystemBars(activity: Activity?) {
     activity?.window?.let { window ->
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // Keep decorFitsSystemWindows = false to match MainActivity's enableEdgeToEdge() and
+        // Android 16 (API 36) mandatory edge-to-edge enforcement.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView)
             .show(
                 androidx.core.view.WindowInsetsCompat.Type

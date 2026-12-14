@@ -122,7 +122,7 @@ Ensure you have the following installed:
 
 - **Android Studio**: a recent release that supports AGP 9.3
 - **JDK 17+** to launch Gradle (CI uses Temurin 17). The Gradle daemon toolchain (JetBrains JDK 21) is auto-provisioned from `gradle/gradle-daemon-jvm.properties`. The app compiles to Java 11 bytecode.
-- **Android SDK 35** (Target API 35)
+- **Android SDK 36** (Target API 36)
 
 ### Installation
 

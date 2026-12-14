@@ -38,7 +38,7 @@ android {
         // Macrobenchmark drives a real, non-debuggable build of the app, so it cannot use
         // Robolectric or a JVM runner: minSdk 28 is the floor for profile generation.
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
