@@ -41,8 +41,11 @@ plugins {
 // Last hand-managed values, kept as the floor for git-less builds (source zip, shallow CI clone,
 // a fresh clone with no `v*` tag yet). release.yml parses fallbackVersionName to seed the first
 // tag, so these two names are referenced from outside this file -- do not rename them casually.
-val fallbackVersionCode = 2
+// Version code 264 was consumed in Google Play Console at commit 264; versionCodeOffset = 1 keeps
+// both uncommitted local builds (265) and the next commit (266+) strictly above 264.
+val fallbackVersionCode = 265
 val fallbackVersionName = "1.0.1"
+val versionCodeOffset = 1
 
 fun git(vararg args: String): String? =
     runCatching {
@@ -66,10 +69,11 @@ val derivedVersionName: String =
         ?.removePrefix("v")
         ?: fallbackVersionName
 
+val commitCount: Int? = git("rev-list", "--count", "HEAD")?.toIntOrNull()
 val derivedVersionCode: Int =
-    git("rev-list", "--count", "HEAD")
-        ?.toIntOrNull()
-        ?.takeIf { it > fallbackVersionCode }
+    commitCount
+        ?.takeIf { it > 1 }
+        ?.let { maxOf(it + versionCodeOffset, fallbackVersionCode) }
         ?: fallbackVersionCode
 
 // ---------------------------------------------------------------------------------------------
@@ -143,7 +147,7 @@ android {
     defaultConfig {
         applicationId = "com.local.offlinemediaplayer"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = derivedVersionCode
         versionName = derivedVersionName
 

@@ -402,7 +402,7 @@ Or run everything in a single command:
 
 #### What CI Runs (for reference)
 
-The [`build.yml`](.github/workflows/build.yml) GitHub Actions workflow runs on every push and PR to `master`:
+The [`build.yml`](.github/workflows/build.yml) GitHub Actions workflow runs on every PR to `master`, and is reused by [`release.yml`](.github/workflows/release.yml) as the gate on every push to `master` (a green gate plus a `feat`/`fix`/`perf` commit then tags `vX.Y.Z` and publishes a signed AAB + APK to GitHub Releases, optionally Google Play):
 
 | Step | Gradle Task(s) | Fails On |
 |------|----------------|----------|

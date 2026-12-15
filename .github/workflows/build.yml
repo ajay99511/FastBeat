@@ -11,9 +11,12 @@
 name: Build
 
 on:
+  # `master` is deliberately NOT a push trigger here. release.yml calls this workflow as its
+  # Job 1 gate on every push to master, so listing master here too would build every merge
+  # twice. The post-merge build of master therefore shows up under the "Release" workflow.
+  # PRs into master are still gated by the pull_request trigger below.
   push:
     branches:
-      - master
       - "feature/**"
       - "fix/**"
       - "refactor/**"
@@ -24,6 +27,10 @@ on:
     branches:
       - master
   workflow_dispatch:
+  # Lets release.yml run this exact gate as its first job, so "release only if 100% green"
+  # cannot drift from what PRs are held to. No secrets are passed in: the gate always builds an
+  # UNSIGNED release, and signing keys are only ever exposed to release.yml's publish job.
+  workflow_call:
 
 # A newer push to the same branch makes the in-flight run obsolete.
 concurrency:

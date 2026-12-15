@@ -41,8 +41,10 @@ git checkout -b feature/your-feature-name
 ```
 
 > **Use one of these prefixes:** `feature/`, `fix/` or `refactor/`. This is not cosmetic —
-> [`build.yml`](.github/workflows/build.yml) only triggers on pushes to `master` and to those three
-> prefixes, so a branch named anything else gets **no CI run at all** until you open the PR.
+> [`build.yml`](.github/workflows/build.yml) only triggers on pushes to those three prefixes (and on
+> PRs into `master`), so a branch named anything else gets **no CI run at all** until you open the
+> PR. Pushes to `master` are built by [`release.yml`](.github/workflows/release.yml), which runs
+> the same gate before deciding whether to tag and publish a release.
 
 ### 3. Make Your Changes
 - Ensure your code follows the existing style and architecture (MVVM).
