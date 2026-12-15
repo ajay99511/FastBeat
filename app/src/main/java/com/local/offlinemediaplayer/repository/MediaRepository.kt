@@ -112,6 +112,17 @@ private fun Cursor.intOr(column: Int): Int = if (column != -1 && !isNull(column)
 
 private fun Cursor.stringOr(column: Int): String = if (column != -1 && !isNull(column)) getString(column) ?: "" else ""
 
+/**
+ * Cleans a raw MediaStore artist string, filtering blank values and Android's `<unknown>`
+ * sentinel ([MediaStore.UNKNOWN_STRING]).
+ */
+internal fun sanitizeMediaStoreArtist(raw: String?): String? =
+    raw?.trim()?.takeUnless {
+        it.isEmpty() ||
+            it.equals(MediaStore.UNKNOWN_STRING, ignoreCase = true) ||
+            it.equals("<unknown>", ignoreCase = true)
+    }
+
 @Singleton
 class MediaRepository
     @Inject
@@ -305,10 +316,16 @@ class MediaRepository
                             -1
                         }
                     val audioAlbumColumn = if (!isVideo) cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM) else -1
-                    // GENRE is a column from API 30; older releases only expose it via the Genres table.
+                    // GENRE and ALBUM_ARTIST are public audio columns from API 30.
                     val audioGenreColumn =
                         if (!isVideo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             cursor.getColumnIndex(MediaStore.Audio.AudioColumns.GENRE)
+                        } else {
+                            -1
+                        }
+                    val audioAlbumArtistColumn =
+                        if (!isVideo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            cursor.getColumnIndex(MediaStore.Audio.AudioColumns.ALBUM_ARTIST)
                         } else {
                             -1
                         }
@@ -364,6 +381,7 @@ class MediaRepository
                         var year: Int? = null
                         var album: String? = null
                         var genre: String? = null
+                        var albumArtist: String? = null
 
                         val path = if (dataColumn != -1) cursor.getString(dataColumn) ?: "" else ""
                         val mimeType = if (mimeTypeColumn != -1) cursor.getString(mimeTypeColumn) ?: "" else ""
@@ -402,7 +420,9 @@ class MediaRepository
                                     ""
                                 }
                         } else {
-                            artist = cursor.getString(artistColumn) ?: "Unknown Artist"
+                            val cleanPrimaryArtist = sanitizeMediaStoreArtist(cursor.getString(artistColumn))
+                            albumArtist = sanitizeMediaStoreArtist(cursor.stringOr(audioAlbumArtistColumn))
+                            artist = cleanPrimaryArtist ?: albumArtist ?: "Unknown Artist"
                             albumId = cursor.getLong(albumIdColumn)
                             size = if (audioSizeColumn != -1) cursor.getLong(audioSizeColumn) else 0
                             dateModified =
@@ -444,6 +464,7 @@ class MediaRepository
                                 mimeType = mimeType,
                                 album = album,
                                 genre = genre,
+                                albumArtist = albumArtist,
                             ),
                         )
                     }
@@ -456,7 +477,10 @@ class MediaRepository
 
         private fun audioGenreProjection(): Array<String> =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                arrayOf(MediaStore.Audio.AudioColumns.GENRE)
+                arrayOf(
+                    MediaStore.Audio.AudioColumns.GENRE,
+                    MediaStore.Audio.AudioColumns.ALBUM_ARTIST,
+                )
             } else {
                 emptyArray()
             }
@@ -562,7 +586,7 @@ class MediaRepository
                     while (cursor.moveToNext()) {
                         val id = cursor.getLong(idColumn)
                         val name = cursor.getString(albumColumn) ?: "Unknown Album"
-                        val artist = cursor.getString(artistColumn) ?: "Unknown Artist"
+                        val artist = sanitizeMediaStoreArtist(cursor.getString(artistColumn)) ?: "Unknown Artist"
                         val count = cursor.getInt(countColumn)
                         val year = if (yearColumn != -1) cursor.getInt(yearColumn) else null
                         val finalYear = if (year != null && year > 1900) year else null

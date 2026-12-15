@@ -253,29 +253,12 @@ class LibraryViewModel
                         .sortedByDescending { it.startYear }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-        // --- Artists (derived from the audio library) ---
+        // --- Artists (derived from the audio library, gated by FeatureFlags.ENABLE_ARTISTS_TAB) ---
         val artists =
             audioList
                 .map { list ->
-                    list
-                        .flatMap { song ->
-                            com.local.offlinemediaplayer.model.ArtistGrouping
-                                .splitTokens(song.artist)
-                                .map { name -> name to song }
-                        }.groupBy { (name, _) ->
-                            com.local.offlinemediaplayer.model.ArtistGrouping
-                                .key(name)
-                        }.map { (_, pairs) ->
-                            val songs = pairs.map { it.second }.distinctBy { it.id }
-                            com.local.offlinemediaplayer.model.Artist(
-                                name =
-                                    com.local.offlinemediaplayer.model.ArtistGrouping
-                                        .displayName(pairs.map { it.first }),
-                                songCount = songs.size,
-                                albumCount = songs.mapNotNull { it.albumId.takeIf { id -> id > 0 } }.distinct().size,
-                                albumArtUri = songs.firstOrNull { it.albumArtUri != null }?.albumArtUri,
-                            )
-                        }.sortedBy { it.name.lowercase() }
+                    com.local.offlinemediaplayer.model.ArtistGrouping
+                        .buildArtists(list)
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         val filteredArtists =

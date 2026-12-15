@@ -196,21 +196,13 @@ fun ArtistDetailScreen(
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 100.dp else 16.dp
 
-    // Match by the same normalized key used to build the artist list. A song's
-    // tag may list several artists ("Dhanush, Anirudh"), so it belongs here if
-    // ANY of its names resolves to this artist's key.
+    // Match using the exact same song-aware extraction pipeline used to build the artist list so
+    // the detail screen song count always matches the list row.
     val artistSongs =
         remember(allAudio, artistName) {
-            val targetKey =
-                com.local.offlinemediaplayer.model.ArtistGrouping
-                    .key(artistName)
             allAudio.filter { song ->
                 com.local.offlinemediaplayer.model.ArtistGrouping
-                    .splitTokens(song.artist)
-                    .any { name ->
-                        com.local.offlinemediaplayer.model.ArtistGrouping
-                            .key(name) == targetKey
-                    }
+                    .matchesArtist(song, artistName)
             }
         }
     val albumArtUri = remember(artistSongs) { artistSongs.firstOrNull { it.albumArtUri != null }?.albumArtUri }

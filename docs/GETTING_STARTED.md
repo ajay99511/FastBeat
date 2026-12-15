@@ -10,9 +10,9 @@ This guide will help you set up your development environment and start contribut
 
 | Software | Version | Purpose | Download |
 |----------|---------|---------|----------|
-| **Android Studio** | Iguana+ | Primary IDE for development | [Download](https://developer.android.com/studio) |
-| **JDK** | 11 or 17 | Java Development Kit for builds | [Download](https://adoptium.net/) |
-| **Android SDK** | API 35 | Target SDK for the application | Install via SDK Manager |
+| **Android Studio** | Supports AGP 9.3 | Primary IDE for development | [Download](https://developer.android.com/studio) |
+| **JDK** | 17+ | Launches Gradle (CI: Temurin 17). Daemon toolchain JDK 21 is auto-provisioned | [Download](https://adoptium.net/) |
+| **Android SDK** | API 36 | Target SDK for the application | Install via SDK Manager |
 | **Git** | Latest | Version control | [Download](https://git-scm.com/) |
 
 ### Platform-Specific Requirements
@@ -43,7 +43,7 @@ java -version
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/FastBeat.git
+git clone https://github.com/ajay99511/FastBeat.git
 cd FastBeat
 ```
 
