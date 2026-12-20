@@ -2,7 +2,7 @@
 
 **FastBeat (Offline Media Player)** — application ID `com.local.offlinemediaplayer`
 
-**Effective:** 2026-10-08 · **Last updated:** 2026-10-08
+**Effective:** 2026-10-08 · **Last updated:** 2026-12-19
 **Contact:** Ajay Elika — ajayelika99511@gmail.com
 
 > **Why this file exists in the repository rather than only on a website.** Google Play requires a
@@ -77,22 +77,45 @@ delete is permanent and immediate. The app tells you which one happened.
 
 ---
 
-## The one thing that is not under the app's control
+## Backups: files you make, and nothing else
 
-`android:allowBackup="true"` is set, which means **Android's own Auto Backup may copy the app's data
-(your statistics, playlists and preferences) to your personal Google account** as part of the system
-device backup. This is Android doing it, not FastBeat: the data goes to *your* Google Drive quota
-under *your* Google account, is covered by Google's privacy terms, and is never visible to the
-developer of this app or to anyone else.
+**Android's cloud Auto Backup is switched off** (`android:allowBackup="false"`, with explicit
+exclusions in [`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml)). Earlier
+versions left it on, which meant Android could copy the app's database to your Google account; that
+no longer happens.
 
-Your media files themselves are not included in this — only the app's own small database.
+What replaces it is under your control:
 
-To switch it off entirely, disable **Settings → Google → Backup** on your device, or turn off backup
-for this app where your device offers per-app control.
+- **Me → Backup & restore → Export backup** writes one `.json` file to a place you pick with the
+  system file picker. It holds your playlists, play counts, listening history, bookmarks, resume
+  positions and a few display settings, plus the **file names, sizes and durations** of the media
+  those refer to (that is how a restore finds the same songs on another phone). It never contains
+  your media files, and it contains no absolute paths and no device identifiers.
+- **Automatic backup** is off until you pick a folder. Then FastBeat writes the same kind of file
+  into that folder when you leave the app, at most twice a day, and keeps the newest five. You can
+  turn it off on the same screen, which also gives the folder permission back to Android.
+- **Import** reads a file you pick and merges it into the app's database. It never uploads anything.
 
-*This is disclosed rather than quietly omitted because it is the single way any FastBeat-related data
-can end up off your device, and a privacy policy that said "nothing ever leaves" without mentioning
-it would be false.*
+Where those files go next is up to you. If you pick a folder that your phone syncs to a cloud
+service, that service will receive the file — that is your phone's sync doing it, not FastBeat, which
+has no network access at all.
+
+**Setting up a new phone from the old one** (by cable or direct Wi-Fi, Android 12+) can carry the
+app's database and settings across. That is a direct device-to-device copy that does not pass through
+any server.
+
+## Crash diagnostics stay on the device
+
+If FastBeat crashes, it writes a short note to its private storage: the time, app version, phone
+model, Android version and the technical error (a stack trace). It keeps the last five. Nothing is
+sent anywhere. **Me → Backup & restore → Export diagnostics** saves them, together with Android's own
+record of why the app recently stopped, as a text file in a place you pick, so you can open it, read
+it, and decide whether to send it to the developer. It contains no file names and no listening data.
+
+Apps installed from Google Play also report crashes and freezes to the developer through Android
+itself (Play Console "Android vitals"), if you have usage and diagnostics sharing turned on in your
+Google settings. That is an Android and Google Play feature governed by your device settings; it
+works without FastBeat having network access and FastBeat adds nothing to it.
 
 ---
 
@@ -106,7 +129,7 @@ that could lead a user somewhere else.
 
 ## Third parties
 
-There are none. No analytics provider, no ad network, no crash reporter, no CDN, no account system.
+There are none. No analytics provider, no ad network, no third-party crash reporter, no CDN, no account system.
 The libraries the app is built on — Media3, Room, Hilt, Coil, Compose — run entirely on-device here
 and are listed in [`gradle/libs.versions.toml`](gradle/libs.versions.toml) if you want to check.
 

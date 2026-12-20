@@ -81,6 +81,22 @@ A personal dashboard that visualizes your media habits:
 - **Current Obsession:** The track you've played the most in the last 7 days.
 - **Streaks:** Gamified listening streaks to encourage regular use.
 
+### Backup & Restore
+**Status:** ✅ Available
+
+Me → Backup & restore. FastBeat has no cloud account and Android cloud backup is off, so this is how
+a user keeps a copy of everything the app has learned:
+- **Export / Import:** one JSON file (format `fastbeat.backup` v1) to or from anywhere the system file
+  picker reaches. Import merges (play counts take the larger value, nothing is deleted), runs as one
+  database transaction, and importing the same file twice changes nothing.
+- **Automatic backup:** opt in by choosing a folder; a snapshot is written when the app goes to the
+  background (at most every 12 hours) and the newest five are kept. After a reinstall, choosing the
+  same folder offers to restore what is there.
+- **Matching on another phone:** media are matched by file name and size, never by device-local id.
+  The result says how many matched, so a restore that found nothing looks different from one that worked.
+- **Diagnostics:** the last five crashes are kept on the device; *Export diagnostics* saves them with
+  Android's own exit reasons (including ANRs) as a text file the user can read before sending.
+
 ---
 
 ## 🖼️ Image Gallery

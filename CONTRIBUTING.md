@@ -167,9 +167,11 @@ A leaked keystore lets anyone publish an update that Android accepts as genuine,
 rotated for an app already installed on devices — the only recovery is a new application ID, which
 every existing user has to install by hand.
 
-In CI, set the same four values as secrets instead: `FASTBEAT_KEYSTORE_FILE`,
-`FASTBEAT_KEYSTORE_PASSWORD`, `FASTBEAT_KEY_ALIAS`, `FASTBEAT_KEY_PASSWORD`. All four must be
-present; a partial configuration is reported rather than silently ignored.
+In CI, the release workflow takes the keystore itself as the base64 secret `FASTBEAT_KEYSTORE_BASE64`
+plus `FASTBEAT_KEYSTORE_PASSWORD`, `FASTBEAT_KEY_ALIAS` and `FASTBEAT_KEY_PASSWORD` on the `release`
+environment, decodes it to a temp file and exposes it to Gradle as `FASTBEAT_KEYSTORE_FILE`. All four
+must be present; a partial configuration fails the release rather than shipping an unsigned build.
+The full Play-side process is in [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
 ### Keep the mapping file
 

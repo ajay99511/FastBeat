@@ -162,6 +162,7 @@ paths = [
   "model/Artist.kt",
   "model/ArtistGrouping.kt",
   "model/Decade.kt",
+  "FeatureFlags.kt",  # ENABLE_ARTISTS_TAB and the artist-grouping thresholds
 ]
 
 [feature.smart-playlists]
@@ -266,6 +267,7 @@ paths = [
   "ui/screens/me/ListeningTotalsCards.kt",
   "ui/screens/me/TopListsSection.kt",
   "ui/screens/me/EmptyStatsCard.kt",
+  "FeatureFlags.kt",  # ENABLE_TOP_ARTISTS_STATS
 ]
 tests = ["ui/screens/me/StatsAccessibilityTest.kt"]
 
@@ -415,14 +417,37 @@ paths = [
 [feature.backup-restore]
 name = "Backup and restore"
 area = "library"
-status = "planned"
-entry = "Me tab: Backup (planned)"
+entry = "Me tab: Backup & restore"
 summary = """
-Export playlists, history and settings to a file the user owns, and import them back (merge only
-in v1), via the Storage Access Framework. Blocked on the allowBackup decision (OQ-A1)."""
-depends_on = ["playlists", "play-tracking"]
-docs = ["docs/plans/data-portability-and-material-you.md"]
+Export playlists, play counts, history, bookmarks and settings to a JSON file the user picks, and
+merge it back (idempotent, one transaction). Optional automatic snapshots to a user-chosen folder
+when the app goes to the background, so a copy survives a crash or an uninstall. Media are matched
+by name and size, never by MediaStore id. Replaces Android cloud Auto Backup, which is off."""
+depends_on = ["playlists", "play-tracking", "media-library", "bookmarks", "continue-watching", "crash-diagnostics"]
+paths = [
+  "data/backup/**",
+  "model/BackupError.kt",
+  "viewmodel/BackupViewModel.kt",
+  "ui/screens/backup/**",
+  "ui/screens/me/MeSettingsCards.kt",
+]
+files = [
+  "app/src/main/res/xml/data_extraction_rules.xml",
+  "app/src/main/res/xml/backup_rules.xml",
+  "tools/device_data_check.py",
+]
+docs = ["docs/plans/data-portability-and-material-you.md", "docs/RELEASE_CHECKLIST.md"]
 tasks = ["FA-*"]
+
+[feature.crash-diagnostics]
+name = "Crash diagnostics"
+area = "settings"
+entry = "Me tab: Backup & restore > Export diagnostics"
+summary = """
+Records the last five crashes on the device (chained to the system handler, so Play vitals still
+sees them) and exports a plain-text report with Android's own exit reasons, including ANR traces.
+Nothing is sent anywhere: the user saves the file and chooses whether to share it."""
+paths = ["diagnostics/**"]
 
 # --------------------------------------------------------------------------- settings
 

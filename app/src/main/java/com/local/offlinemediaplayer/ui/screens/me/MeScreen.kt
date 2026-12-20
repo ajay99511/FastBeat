@@ -46,6 +46,7 @@ fun MeScreen(
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     onPlayMedia: (MediaFile) -> Unit,
     onNavigateToAccessibilityGuide: () -> Unit,
+    onNavigateToBackup: () -> Unit,
     isSearchVisible: Boolean,
 ) {
     val theme = LocalAppTheme.current
@@ -155,6 +156,14 @@ fun MeScreen(
             isDarkTheme = isDarkTheme,
             primaryColor = theme.primaryColor,
             onToggle = { themeViewModel.toggleThemeMode() },
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Backup & restore
+        BackupRestoreCard(
+            primaryColor = theme.primaryColor,
+            onClick = onNavigateToBackup,
         )
 
         Spacer(modifier = Modifier.height(12.dp))

@@ -57,10 +57,22 @@
     -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
-    <!-- Application Configuration -->
+    <!--
+      CLOUD BACKUP IS OFF. FastBeat promises that nothing leaves the device; Android Auto Backup
+      uploading the database and settings to Google Drive was the one hole in that promise.
+      allowBackup="false" closes it on every Android version. The replacement is Me -> Backup &
+      restore, which writes a file to a place the user picks (and, if they opt in, a folder that gets
+      automatic snapshots). The two shipped in the same release on purpose: turning cloud backup off
+      without an export path would have left users with no copy at all.
+
+      On Android 12+ allowBackup="false" does NOT stop a device-to-device transfer (cable or
+      direct Wi-Fi setup of a new phone); data_extraction_rules.xml decides that, and allows the
+      database and settings to move phone-to-phone because nothing passes through a server. See
+      docs/plans/data-portability-and-material-you.md DR-A1.
+    -->
     <application
         android:name=".MediaPlayerApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:label="@string/app_name"

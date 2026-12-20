@@ -350,6 +350,25 @@ jobs:
             gh release create "$TAG" dist/* "${args[@]}"
           fi
 
+      # Play shows these as the release's "What's new" text to testers and users. Built from the
+      # user-facing commit subjects since the last tag (feat/fix/perf, prefix and scope stripped),
+      # because those are the lines Conventional Commits already wrote for a human. Play caps the
+      # text at 500 characters per language, so it is cut at a whole line under that.
+      - name: Play release notes
+        if: vars.PLAY_TRACK != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          range="${LAST_TAG:+$LAST_TAG..}$TAG"
+          mkdir -p whatsnew
+          git log --no-merges --format=%s "$range" \
+            | grep -E '^(feat|fix|perf)(\([^)]*\))?!?: ' \
+            | sed -E 's/^[a-z]+(\([^)]*\))?!?: /• /' \
+            | awk 'BEGIN{n=0} { if (n + length($0) + 1 > 480) exit; print; n += length($0) + 1 }' \
+            > whatsnew/whatsnew-en-US || true
+          [ -s whatsnew/whatsnew-en-US ] || echo "Bug fixes and improvements." > whatsnew/whatsnew-en-US
+          echo "--- whatsnew-en-US ---"; cat whatsnew/whatsnew-en-US
+
       # Opt-in: does nothing until the PLAY_TRACK variable is set. The very first upload of an
       # app must be done by hand in Play Console -- the API cannot create the app listing.
       - name: Upload to Google Play
@@ -363,6 +382,7 @@ jobs:
           track: ${{ vars.PLAY_TRACK }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           releaseName: ${{ needs.tag.outputs.tag }} (${{ steps.artifacts.outputs.version_code }})
+          whatsNewDirectory: whatsnew
 
       - name: Remove keystore
         if: always()
