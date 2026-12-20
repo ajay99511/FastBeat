@@ -159,7 +159,7 @@
 
     <!-- Privacy closing note. -->
     <string name="guide_privacy_title">Your data stays on your device</string>
-    <string name="guide_privacy_body">FastBeat has no network access. Your library, listening history, streaks, and playlists never leave your phone — which also means there is no cloud backup, so keep your own copies of anything irreplaceable.</string>
+    <string name="guide_privacy_body">FastBeat has no network access. Your library, listening history, streaks, and playlists never leave your phone, and there is no cloud backup. To keep a copy, use Me → Backup &amp; restore: it saves a file to a place you choose.</string>
 
     <!-- Announced as a single sentence for label/detail rows. %1$s is the label, %2$s the detail. -->
     <string name="guide_row_description">%1$s: %2$s</string>
@@ -192,4 +192,67 @@
     <string name="shrinkit_deleted">Clip deleted</string>
     <string name="shrinkit_preview_failed">This file can\'t be played</string>
     <string name="shrinkit_delete_failed">Couldn\'t delete this clip</string>
+
+    <!--
+      Backup & restore (Me tab). A backup is a file the user saves through the system picker; nothing
+      is uploaded anywhere. Keep that true in any wording added here.
+    -->
+    <string name="backup_entry_title">Backup &amp; restore</string>
+    <string name="backup_entry_subtitle">Keep a copy of your playlists and stats</string>
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_back">Back</string>
+    <string name="backup_intro">FastBeat has no cloud account. A backup is a file you keep: on your phone, an SD card, or anywhere the file picker reaches. It holds your playlists, play counts, listening history, bookmarks, resume positions and settings. It never contains your media files.</string>
+    <string name="backup_section_file">Backup file</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_import_hint">Importing merges into what is already here. Nothing you have is deleted, and importing the same file twice changes nothing.</string>
+    <string name="backup_section_auto">Automatic backup</string>
+    <string name="backup_auto_body">Pick a folder and FastBeat saves a backup there when you leave the app, at most twice a day, keeping the last 5. If the app stops working or is reinstalled, your latest copy is already waiting in that folder. Pick a folder outside FastBeat\'s own storage so it survives an uninstall.</string>
+    <string name="backup_auto_choose">Choose folder</string>
+    <string name="backup_auto_change">Change folder</string>
+    <string name="backup_auto_off">Turn off</string>
+    <string name="backup_auto_now">Back up now</string>
+    <string name="backup_auto_restore">Restore latest from folder</string>
+    <!-- %1$s is the folder's display name. -->
+    <string name="backup_auto_folder">Folder: %1$s</string>
+    <!-- %1$s is a localized date and time. -->
+    <string name="backup_auto_last">Last automatic backup: %1$s</string>
+    <string name="backup_auto_never">No automatic backup yet</string>
+    <string name="backup_auto_access_lost">FastBeat can no longer write to this folder. Choose it again.</string>
+    <string name="backup_section_diagnostics">Diagnostics</string>
+    <string name="backup_diagnostics_body">If FastBeat crashed or froze, this saves a text report (app version, device, and the error) to a file you choose, so you can send it to the developer. It contains no file names and no listening data, and you can open it to check before sending.</string>
+    <!-- %1$d is a count of recorded crashes. -->
+    <string name="backup_diagnostics_count">Crashes recorded on this device: %1$d</string>
+    <string name="backup_diagnostics_export">Export diagnostics</string>
+    <string name="backup_busy">Working…</string>
+    <!-- %1$d is the number of media files the backup refers to. -->
+    <string name="backup_result_exported">Backup saved. It covers %1$d media files.</string>
+    <!-- %1$d is a row count. -->
+    <string name="backup_result_exported_skipped">%1$d entries for files no longer on this device were left out.</string>
+    <!-- %1$d matched media, %2$d media in the backup. -->
+    <string name="backup_result_imported">Restored. %1$d of %2$d media files matched.</string>
+    <!-- Counts, in order: new playlists, playlist entries, bookmarks, play counts, resume positions. -->
+    <string name="backup_result_import_details">Added %1$d playlists, %2$d playlist entries and %3$d bookmarks; updated %4$d play counts and %5$d resume positions.</string>
+    <!-- %1$d is a count of skipped play-log entries. -->
+    <string name="backup_result_events_skipped">The detailed play log was not merged because this device already has one (%1$d entries skipped).</string>
+    <!-- %1$d is a count of media files not found on this device. -->
+    <string name="backup_result_unmatched">%1$d files in the backup are not on this device and were skipped.</string>
+    <string name="backup_result_diagnostics">Diagnostics report saved.</string>
+    <string name="backup_result_auto_on">Automatic backup is on.</string>
+    <string name="backup_result_auto_off">Automatic backup is off.</string>
+    <string name="backup_result_backed_up">Backup saved to your folder.</string>
+    <string name="backup_restore_offer_title">Restore from this folder?</string>
+    <!-- %1$s is a localized date and time. -->
+    <string name="backup_restore_offer_body">This folder already has a FastBeat backup from %1$s. Restore it now? It is merged into what is here; nothing is deleted.</string>
+    <string name="backup_restore_offer_confirm">Restore</string>
+    <string name="backup_restore_offer_dismiss">Not now</string>
+    <string name="backup_error_not_a_backup">That file is not a FastBeat backup.</string>
+    <string name="backup_error_too_new">This backup was made by a newer version of FastBeat. Update the app, then try again.</string>
+    <string name="backup_error_corrupt">This backup file is damaged or incomplete. Nothing was changed.</string>
+    <string name="backup_error_too_large">That file is too large to be a FastBeat backup.</string>
+    <string name="backup_error_library_empty">Your media library is empty. Allow FastBeat to see your media first, then try again.</string>
+    <string name="backup_error_nothing_to_back_up">There is nothing to back up yet.</string>
+    <string name="backup_error_folder_access_lost">FastBeat can no longer reach that folder. Choose it again.</string>
+    <string name="backup_error_no_snapshot_in_folder">No FastBeat backup was found in that folder.</string>
+    <string name="backup_error_io">The file could not be read or written. Try another location.</string>
 </resources>

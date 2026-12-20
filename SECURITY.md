@@ -51,6 +51,13 @@ permissions and does not transmit your library off-device — the build strips t
 `INTERNET` permission from the shipped APK, so it cannot. [PRIVACY.md](PRIVACY.md)
 sets out what is stored, where, and how to verify that claim from the APK itself.
 
+**Backup files.** Me → Backup & restore writes a JSON file to a location the user picks. It contains
+playlists, play counts, history, bookmarks, a few display settings, and the **file names, sizes and
+durations** of the media those refer to — no media content, no absolute paths, no device identifiers.
+It is not encrypted: whoever can read the file can read the user's listening history, the same as
+anyone who can open the user's music folder. Import treats the file as untrusted input (size-capped,
+strictly decoded, every reference range-checked, written only through parameterized Room queries).
+
 Areas of particular interest for reports:
 
 - Improper handling of untrusted media files or metadata (e.g. crafted tags,
@@ -59,6 +66,8 @@ Areas of particular interest for reports:
 - Exposure of user media or app data to other apps (exported components,
   `content://`/`file://` URI handling, insecure `FileProvider` config).
 - Local privilege or permission bypasses.
+- A crafted backup file that crashes the import, writes rows it should not, or survives the
+  transaction rollback.
 
 Out of scope: issues that require a rooted device or physical access with an
 unlocked device, and reports against unsupported versions.

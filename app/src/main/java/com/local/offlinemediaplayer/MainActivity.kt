@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import com.local.offlinemediaplayer.data.backup.BackupRepository
 import com.local.offlinemediaplayer.ui.MainScreen
 import com.local.offlinemediaplayer.ui.adaptive.DevicePosture
 import com.local.offlinemediaplayer.ui.adaptive.toAppWidthClass
@@ -26,6 +27,7 @@ import com.local.offlinemediaplayer.viewmodel.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -37,6 +39,9 @@ class MainActivity : ComponentActivity() {
     private val themeViewModel: ThemeViewModel by viewModels()
 
     private var wasInPipMode = false
+
+    @Inject
+    lateinit var backupRepository: BackupRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -170,6 +175,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // Leaving the foreground is the last reliable moment before the process may be killed, so it
+        // is when the automatic backup (if the user turned it on) gets its chance. Throttled inside
+        // to one snapshot per 12 h; a rotation is not "leaving", so it is skipped.
+        if (!isChangingConfigurations) backupRepository.onAppBackgrounded()
         // If we are NOT in PIP mode, pausing/stopping the activity should pause the video.
         // This handles cases where PIP failed to enter, or user just minimized the app without PIP
         // intent.

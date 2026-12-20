@@ -1,19 +1,28 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ (API 31+) backup and transfer rules. See the comment on <application> in
+  AndroidManifest.xml for the decision; this file is its enforcement.
+
+  cloud-backup: nothing. allowBackup="false" already disables it; the explicit excludes keep it off
+  even if that attribute is ever flipped back by mistake, because a cloud upload of listening history
+  would break the offline promise in README.md, PRIVACY.md and the in-app guide.
+
+  device-transfer: the database and settings, so setting up a new phone from the old one by cable or
+  direct Wi-Fi carries playlists and stats across. Nothing goes through a server. Excluded:
+  video_thumbnails/ (regenerated on the new device) and diagnostics/ (crash notes belong to the device
+  that crashed).
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="." />
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="datastore/" />
     </device-transfer>
-    -->
 </data-extraction-rules>

@@ -4,6 +4,7 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.local.offlinemediaplayer.data.buildImageLoader
+import com.local.offlinemediaplayer.diagnostics.CrashRecorder
 import dagger.hilt.android.HiltAndroidApp
 
 /**
@@ -17,5 +18,11 @@ import dagger.hilt.android.HiltAndroidApp
 class MediaPlayerApp :
     Application(),
     ImageLoaderFactory {
+    override fun onCreate() {
+        super.onCreate()
+        // First, so a crash anywhere later in startup is still recorded. See CrashRecorder.
+        CrashRecorder.install(this)
+    }
+
     override fun newImageLoader(): ImageLoader = buildImageLoader(this)
 }

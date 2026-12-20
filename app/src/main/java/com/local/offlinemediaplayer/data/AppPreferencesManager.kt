@@ -9,10 +9,13 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.media3.common.Player
+import com.local.offlinemediaplayer.data.backup.BackupPreferences
+import com.local.offlinemediaplayer.data.backup.BackupSort
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -220,6 +223,65 @@ class AppPreferencesManager
             setFavoriteImages(ids, favorite = false)
         }
 
+        // ------------------------------------------------------------------ backup and restore
+
+        /**
+         * The allowlisted settings a backup carries. Session state is deliberately absent (see
+         * [BackupPreferences]); so are favourite image ids, which are device-local MediaStore ids
+         * and would point at the wrong photos on another device.
+         */
+        internal suspend fun exportBackupPreferences(): BackupPreferences {
+            val prefs = dataStore.data.first()
+            return BackupPreferences(
+                isDarkMode = prefs[KEY_DARK_MODE],
+                themeId = prefs[KEY_THEME_ID],
+                videoBrightness = prefs[KEY_BRIGHTNESS],
+                sorts =
+                    LibrarySort.entries
+                        .mapNotNull { sort ->
+                            prefs[intPreferencesKey(sort.fieldKey)]?.let { field ->
+                                sort.prefix to BackupSort(field, prefs[booleanPreferencesKey(sort.ascendingKey)])
+                            }
+                        }.toMap(),
+                layouts =
+                    LibraryLayout.entries
+                        .mapNotNull { layout -> prefs[booleanPreferencesKey(layout.key)]?.let { layout.key to it } }
+                        .toMap(),
+            )
+        }
+
+        /** Applies [backup] key by key. Absent fields and unknown list keys leave the current value alone. */
+        internal suspend fun importBackupPreferences(backup: BackupPreferences) {
+            dataStore.edit { prefs ->
+                backup.isDarkMode?.let { prefs[KEY_DARK_MODE] = it }
+                backup.themeId?.let { prefs[KEY_THEME_ID] = it }
+                backup.videoBrightness?.let { prefs[KEY_BRIGHTNESS] = it }
+                LibrarySort.entries.forEach { sort ->
+                    backup.sorts[sort.prefix]?.let { stored ->
+                        prefs[intPreferencesKey(sort.fieldKey)] = stored.field
+                        stored.ascending?.let { prefs[booleanPreferencesKey(sort.ascendingKey)] = it }
+                    }
+                }
+                LibraryLayout.entries.forEach { layout ->
+                    backup.layouts[layout.key]?.let { prefs[booleanPreferencesKey(layout.key)] = it }
+                }
+            }
+        }
+
+        /** The folder automatic backups go to, as a persisted SAF tree URI string; null = off. */
+        suspend fun getAutoBackupFolder(): String? = readOrNull(KEY_AUTO_BACKUP_FOLDER)
+
+        val autoBackupFolderFlow: Flow<String?> = dataStore.data.map { it[KEY_AUTO_BACKUP_FOLDER] }
+
+        suspend fun setAutoBackupFolder(uri: String?) = writeOrRemove(KEY_AUTO_BACKUP_FOLDER, uri)
+
+        /** Epoch ms of the last successful automatic backup; 0 when there has been none. */
+        suspend fun getLastAutoBackupAt(): Long = read(KEY_LAST_AUTO_BACKUP_AT, 0L)
+
+        val lastAutoBackupAtFlow: Flow<Long> = dataStore.data.map { it[KEY_LAST_AUTO_BACKUP_AT] ?: 0L }
+
+        suspend fun setLastAutoBackupAt(value: Long) = write(KEY_LAST_AUTO_BACKUP_AT, value)
+
         // ------------------------------------------------------------------ plumbing
 
         private suspend fun <T> read(
@@ -257,6 +319,8 @@ class AppPreferencesManager
             private val KEY_THEME_ID = stringPreferencesKey("current_theme_id")
             private val KEY_BRIGHTNESS = floatPreferencesKey("video_brightness")
             private val KEY_FAVORITE_IMAGE_IDS = stringSetPreferencesKey("favorite_image_ids")
+            private val KEY_AUTO_BACKUP_FOLDER = stringPreferencesKey("auto_backup_folder")
+            private val KEY_LAST_AUTO_BACKUP_AT = longPreferencesKey("last_auto_backup_at")
 
             private val LibrarySort.fieldKey get() = prefix + "_field"
 

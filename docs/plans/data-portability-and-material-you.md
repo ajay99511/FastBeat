@@ -2,7 +2,7 @@
 
 **Tier:** Consequential — the backup file is an external contract (a one-way door), and slice FA-0 changes a privacy-facing behaviour.
 **Author / date:** 2026-09-08
-**Status:** Draft — awaiting owner approval
+**Status:** Feature A implemented 2026-12-19 (device verification pending, see §12); Feature B not started
 **Companion:** `implementation_plan.md` (remediation, Phases 0–5). This plan is *additive feature work* and is kept separate so the remediation record stays uncontaminated. Task IDs use the `FA-*` / `FB-*` namespace, which does not collide with `P0`–`P5`. Progress is tracked in §12 of **this** file, following the same "update the status cell as the last step of the same commit" rule.
 
 ---
@@ -471,16 +471,29 @@ Update the status cell as the **last step** of each task, in the same commit.
 
 | ID | Task | Risk | Depends on | Status | Evidence / note |
 |---|---|---|---|---|---|
-| FA-0 | Settle backup posture (`allowBackup`, extraction rules, docs) | 🟥 | OQ-A1 | ⬜ | Blocked on owner decision |
-| FA-1 | `MediaKey` + `MediaResolver`, pure, unit-tested | 🟨 | — | ⬜ | |
-| FA-2 | Export end-to-end (DAO bulk reads, DTOs, codec, repository) | 🟨 | FA-1 | ⬜ | |
-| FA-3 | `BackupScreen` + Me-tab entry point (six reset sites) | 🟨 | FA-2 | ⬜ | |
-| FA-4 | Import end-to-end (merge rules, transaction, validation) | 🟥 | FA-3 | ⬜ | |
-| FA-5 | Docs: README, SECURITY.md, FEATURES.md, release notes | 🟩 | FA-4 | ⬜ | |
+| FA-0 | Settle backup posture (`allowBackup`, extraction rules, docs) | 🟥 | OQ-A1 | ✅ | OQ-A1 answered 2026-12-19: **off** (DR-A1). Device-to-device transfer kept (no server involved); PRIVACY.md rewritten |
+| FA-1 | `MediaKey` + `MediaResolver`, pure, unit-tested | 🟨 | — | ✅ | `MediaResolverTest` 7/7. Resolver takes a pure `LibraryEntry`, not `MediaFile`, so it needs no Robolectric |
+| FA-2 | Export end-to-end (DAO bulk reads, DTOs, codec, repository) | 🟨 | FA-1 | 🟨 | Code + `BackupCodecTest` 9/9, `BackupMappingTest` 9/9. **On-device export not yet done** |
+| FA-3 | `BackupScreen` + Me-tab entry point (six reset sites) | 🟨 | FA-2 | 🟨 | The six-site trap removed rather than mirrored: `MainScreen` now holds one `MeOverlay` enum. **TalkBack/device pass pending** |
+| FA-4 | Import end-to-end (merge rules, transaction, validation) | 🟥 | FA-3 | 🟨 | `BackupImporterTest` 4/4 incl. import-twice and mid-transaction rollback on in-memory Room. **Reinstall→restore on device pending** (`tools/device_data_check.py reinstall`) |
+| FA-5 | Docs: README, SECURITY.md, FEATURES.md, release notes | 🟩 | FA-4 | ✅ | Plus PRIVACY.md, CHANGELOG, docs/RELEASE_CHECKLIST.md |
 | FB-1 | Dynamic-colour plumbing (pref, `resolveAccent`, wiring) | 🟩 | — | ⬜ | No visible change while the pref is false |
 | FB-2 | Material You toggle in the theme row + device verification | 🟩 | FB-1 | ⬜ | |
 
 ---
+
+### Deviations from this plan (owner decisions, 2026-12-19)
+
+- **Automatic backup was added**, reversing the §1 non-goal. The owner's requirement was a copy that
+  survives an app failure, which a button the user must reach cannot provide. Shape chosen to keep the
+  non-goal's reasons intact: opt-in, a folder the user picks through SAF (no new permission, no
+  network), triggered from `MainActivity.onStop` rather than WorkManager (no new dependency),
+  throttled to one snapshot per 12 h, newest five kept, and **never writes a snapshot with no user
+  data** so a fresh install cannot rotate real backups out of the folder.
+- **Crash diagnostics were added** (`diagnostics/`): a chained uncaught-exception handler keeps the
+  last five crashes on the device, and an export bundles them with `ApplicationExitInfo`. Nothing is
+  transmitted, so the Data safety answer stays "no data collected".
+- Playlist import also skips items already present (union), and the play-event rule DR-A3 is as planned.
 
 ## 13. Residual risk (honest assessment)
 

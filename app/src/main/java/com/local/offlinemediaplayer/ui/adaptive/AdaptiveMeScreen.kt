@@ -23,6 +23,7 @@ fun AdaptiveMeScreen(
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     onPlayMedia: (MediaFile) -> Unit,
     onNavigateToAccessibilityGuide: () -> Unit,
+    onNavigateToBackup: () -> Unit,
     isSearchVisible: Boolean,
 ) {
     val widthClass = LocalWindowSizeClass.current
@@ -48,6 +49,7 @@ fun AdaptiveMeScreen(
             libraryViewModel = libraryViewModel,
             onPlayMedia = onPlayMedia,
             onNavigateToAccessibilityGuide = onNavigateToAccessibilityGuide,
+            onNavigateToBackup = onNavigateToBackup,
             isSearchVisible = isSearchVisible,
         )
     }

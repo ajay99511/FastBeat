@@ -3,7 +3,7 @@
 
 # FastBeat feature map
 
-**27 built features** and **2 planned** across 8 areas, covering **149 source files** and **53 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**29 built features** and **1 planned** across 8 areas, covering **162 source files** and **58 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
@@ -20,12 +20,12 @@ and is left out of the arrows.
 ```mermaid
 flowchart TB
   area_video["Video<br/>4 features · 21 files"]
-  area_music["Music<br/>3 features · 35 files"]
+  area_music["Music<br/>3 features · 36 files"]
   area_images["Images<br/>1 feature · 16 files"]
-  area_insights["Me and insights<br/>3 features · 23 files"]
+  area_insights["Me and insights<br/>3 features · 24 files"]
   area_playback["Playback<br/>5 features · 16 files"]
-  area_library["Library and collections<br/>3 features + 1 planned · 21 files"]
-  area_settings["Settings and onboarding<br/>3 features + 1 planned · 8 files"]
+  area_library["Library and collections<br/>4 features · 32 files"]
+  area_settings["Settings and onboarding<br/>4 features + 1 planned · 10 files"]
   area_video -->|4| area_library
   area_video -->|2| area_playback
   area_music -->|5| area_library
@@ -38,6 +38,8 @@ flowchart TB
   area_playback -->|2| area_library
   area_library -->|2| area_playback
   area_library -->|1| area_insights
+  area_library -->|2| area_video
+  area_library -->|1| area_settings
 ```
 
 ## Index
@@ -46,24 +48,25 @@ flowchart TB
 |---|---|---|---|---:|---:|---|---|
 | [Video library](#video-library) | Video | Video tab: Folders and Movies | shipped | 10 | 1 | [Media scan, search and sort](#media-library), [Video player](#video-player), [Continue watching](#continue-watching), [Delete, rename and properties](#media-management), [Playlists](#playlists) | — |
 | [Video player](#video-player) | Video | Tap any video | shipped | 6 | 0 | [Playback engine](#playback-engine), [Video bookmarks](#bookmarks), [Playlists](#playlists) | [Video library](#video-library) |
-| [Video bookmarks](#bookmarks) | Video | Video player: Bookmarks | shipped | 3 | 0 | — | [Video player](#video-player) |
-| [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 4 | 1 | [Playback engine](#playback-engine) | [Me dashboard](#me-dashboard), [Video library](#video-library) |
-| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 12 | 0 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Shrink-it (ringtone maker)](#shrink-it) | — |
+| [Video bookmarks](#bookmarks) | Video | Video player: Bookmarks | shipped | 3 | 0 | — | [Backup and restore](#backup-restore), [Video player](#video-player) |
+| [Continue watching](#continue-watching) | Video | Video tab row and Me tab section | shipped | 4 | 1 | [Playback engine](#playback-engine) | [Backup and restore](#backup-restore), [Me dashboard](#me-dashboard), [Video library](#video-library) |
+| [Music library](#music-library) | Music | Music tab: Songs, Albums, Artists, Decades | shipped | 13 | 1 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Shrink-it (ringtone maker)](#shrink-it) | — |
 | [Smart playlists](#smart-playlists) | Music | Playlists: Most Played, Recently Added, Forgotten, Never Played, Most Skipped, Languages | shipped | 6 | 2 | [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Playlists](#playlists) | [Music library](#music-library) |
 | [Shrink-it (ringtone maker)](#shrink-it) | Music | Music tab: SHRINK-IT | shipped | 17 | 5 | — | [Music library](#music-library) |
 | [Image gallery](#image-gallery) | Images | Images tab | shipped | 16 | 8 | [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) | — |
 | [Me dashboard](#me-dashboard) | Me and insights | Me tab | shipped | 7 | 1 | [Listening stats](#listening-stats), [Continue watching](#continue-watching), [Themes and dark mode](#theming), [Accessibility guide](#accessibility-guide), [Playback engine](#playback-engine) | — |
-| [Listening stats](#listening-stats) | Me and insights | Me tab: activity, trends, records, top lists | shipped | 14 | 8 | [Play tracking](#play-tracking) | [Me dashboard](#me-dashboard) |
+| [Listening stats](#listening-stats) | Me and insights | Me tab: activity, trends, records, top lists | shipped | 15 | 8 | [Play tracking](#play-tracking) | [Me dashboard](#me-dashboard) |
 | [Play tracking](#play-tracking) | Me and insights | Invisible: runs during every playback | shipped | 3 | 2 | [Playback engine](#playback-engine) | [Backup and restore](#backup-restore), [Listening stats](#listening-stats), [Smart playlists](#smart-playlists) |
 | [Playback engine](#playback-engine) | Playback | Background playback, notification and lock-screen controls | shipped | 5 | 0 | [Media scan, search and sort](#media-library) | [Continue watching](#continue-watching), [Equalizer](#equalizer), [Me dashboard](#me-dashboard), [Mini player](#mini-player), [Music library](#music-library), [Now playing](#now-playing), [Play queue](#play-queue), [Play tracking](#play-tracking), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video player](#video-player) |
 | [Play queue](#play-queue) | Playback | Now playing: Queue | shipped | 6 | 3 | [Playback engine](#playback-engine) | [Now playing](#now-playing) |
 | [Mini player](#mini-player) | Playback | Bar above the tabs while audio plays | shipped | 1 | 1 | [Playback engine](#playback-engine) | [Music library](#music-library), [Playlists](#playlists), [Smart playlists](#smart-playlists) |
 | [Now playing](#now-playing) | Playback | Tap the mini player | shipped | 5 | 1 | [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists) | — |
 | [Equalizer](#equalizer) | Playback | Now playing: Equalizer | shipped | 2 | 0 | [Playback engine](#playback-engine) | [Now playing](#now-playing) |
-| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 9 | 1 | — | [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
+| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 9 | 1 | — | [Backup and restore](#backup-restore), [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
 | [Delete, rename and properties](#media-management) | Library and collections | Long-press or overflow menu on any item | shipped | 6 | 3 | [Media scan, search and sort](#media-library), [Playlists](#playlists) | [Image gallery](#image-gallery), [Music library](#music-library), [Video library](#video-library) |
 | [Playlists](#playlists) | Library and collections | Music tab and Video tab: Playlists | shipped | 8 | 1 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player) | [Backup and restore](#backup-restore), [Delete, rename and properties](#media-management), [Music library](#music-library), [Now playing](#now-playing), [Smart playlists](#smart-playlists), [Video library](#video-library), [Video player](#video-player) |
-| [Backup and restore](#backup-restore) | Library and collections | Me tab: Backup (planned) | planned | 0 | 0 | [Playlists](#playlists), [Play tracking](#play-tracking) | — |
+| [Backup and restore](#backup-restore) | Library and collections | Me tab: Backup & restore | shipped | 11 | 4 | [Playlists](#playlists), [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Video bookmarks](#bookmarks), [Continue watching](#continue-watching), [Crash diagnostics](#crash-diagnostics) | — |
+| [Crash diagnostics](#crash-diagnostics) | Settings and onboarding | Me tab: Backup & restore > Export diagnostics | shipped | 2 | 0 | — | [Backup and restore](#backup-restore) |
 | [Permissions onboarding](#permissions) | Settings and onboarding | First launch | shipped | 1 | 1 | — | — |
 | [Themes and dark mode](#theming) | Settings and onboarding | Me tab: theme switcher and dark-mode toggle | shipped | 6 | 0 | — | [Material You colour](#dynamic-color), [Me dashboard](#me-dashboard) |
 | [Material You colour](#dynamic-color) | Settings and onboarding | Me tab: dynamic colour toggle (planned, API 31+) | planned | 0 | 0 | [Themes and dark mode](#theming) | — |
@@ -88,6 +91,7 @@ flowchart LR
   end
   out_library["<b>Library and collections</b><br/>Media scan, search and sort<br/>Delete, rename and properties<br/>Playlists"]
   out_playback["<b>Playback</b><br/>Playback engine"]
+  in_library["<b>Library and collections</b><br/>Backup and restore"]
   in_insights["<b>Me and insights</b><br/>Me dashboard"]
   video_library --> out_library
   video_library --> video_player
@@ -95,11 +99,13 @@ flowchart LR
   video_player --> out_playback
   video_player --> bookmarks
   video_player --> out_library
+  in_library --> bookmarks
   continue_watching --> out_playback
+  in_library --> continue_watching
   in_insights --> continue_watching
   classDef planned stroke-dasharray: 5 5,opacity:0.7
   classDef ext fill:none,stroke-dasharray: 2 2,opacity:0.8
-  class out_library,out_playback,in_insights ext
+  class out_library,out_playback,in_library,in_insights ext
 ```
 
 <a id="video-library"></a>
@@ -165,7 +171,7 @@ audio and subtitle track selection, resize modes, and Picture-in-Picture.
 
 Save named positions inside a video and jump back to them. Stored in Room per video.
 
-**Used by:** [Video player](#video-player)  
+**Used by:** [Backup and restore](#backup-restore), [Video player](#video-player)  
 
 <details><summary>Source (3)</summary>
 
@@ -184,7 +190,7 @@ Save named positions inside a video and jump back to them. Stored in Room per vi
 Unfinished videos, resumed at the saved position. Shown on the Video tab and on the Me tab.
 
 **Depends on:** [Playback engine](#playback-engine)  
-**Used by:** [Me dashboard](#me-dashboard), [Video library](#video-library)  
+**Used by:** [Backup and restore](#backup-restore), [Me dashboard](#me-dashboard), [Video library](#video-library)  
 
 <details><summary>Source (4)</summary>
 
@@ -208,7 +214,7 @@ The Music tab: browsing the audio library by song, album, artist and decade.
 ```mermaid
 flowchart LR
   subgraph area_music["Music"]
-    music_library["Music library<br/>12 files · 0 tests"]
+    music_library["Music library<br/>13 files · 1 test"]
     smart_playlists["Smart playlists<br/>6 files · 2 tests"]
     shrink_it["Shrink-it (ringtone maker)<br/>17 files · 5 tests"]
   end
@@ -238,8 +244,9 @@ Artists are grouped from tag data, including split "feat." credits; decades come
 
 **Depends on:** [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player), [Delete, rename and properties](#media-management), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Shrink-it (ringtone maker)](#shrink-it)  
 
-<details><summary>Source (12)</summary>
+<details><summary>Source (13)</summary>
 
+- [`FeatureFlags.kt`](../../app/src/main/java/com/local/offlinemediaplayer/FeatureFlags.kt)
 - [`model/Album.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/Album.kt)
 - [`model/Artist.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/Artist.kt)
 - [`model/ArtistGrouping.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/ArtistGrouping.kt)
@@ -252,6 +259,12 @@ Artists are grouped from tag data, including split "feat." credits; decades come
 - [`ui/screens/audio/AudioListScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/audio/AudioListScreen.kt)
 - [`ui/screens/audio/DecadeScreens.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/audio/DecadeScreens.kt)
 - [`ui/theme/Headers/AudioHeader.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Headers/AudioHeader.kt)
+
+</details>
+
+<details><summary>Tests (1)</summary>
+
+- [`model/ArtistGroupingTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/model/ArtistGroupingTest.kt)
 
 </details>
 
@@ -400,7 +413,7 @@ The Me tab and the pipeline behind it: what gets recorded during playback, and w
 flowchart LR
   subgraph area_insights["Me and insights"]
     me_dashboard["Me dashboard<br/>7 files · 1 test"]
-    listening_stats["Listening stats<br/>14 files · 8 tests"]
+    listening_stats["Listening stats<br/>15 files · 8 tests"]
     play_tracking["Play tracking<br/>3 files · 2 tests"]
   end
   out_video["<b>Video</b><br/>Continue watching"]
@@ -462,8 +475,9 @@ streaks, all-time records and top tracks/artists, with an empty state for new in
 **Depends on:** [Play tracking](#play-tracking)  
 **Used by:** [Me dashboard](#me-dashboard)  
 
-<details><summary>Source (14)</summary>
+<details><summary>Source (15)</summary>
 
+- [`FeatureFlags.kt`](../../app/src/main/java/com/local/offlinemediaplayer/FeatureFlags.kt)
 - [`domain/ActivityChart.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/ActivityChart.kt)
 - [`domain/AnalyticsDays.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/AnalyticsDays.kt)
 - [`domain/CalculateRecordsUseCase.kt`](../../app/src/main/java/com/local/offlinemediaplayer/domain/CalculateRecordsUseCase.kt)
@@ -691,7 +705,7 @@ flowchart LR
     media_library["Media scan, search and sort<br/>9 files · 1 test"]
     media_management["Delete, rename and properties<br/>6 files · 3 tests"]
     playlists["Playlists<br/>8 files · 1 test"]
-    backup_restore["Backup and restore<br/>planned"]
+    backup_restore["Backup and restore<br/>11 files · 4 tests"]
   end
   in_images["<b>Images</b><br/>Image gallery"]
   in_music["<b>Music</b><br/>Music library<br/>Smart playlists"]
@@ -699,6 +713,8 @@ flowchart LR
   in_video["<b>Video</b><br/>Video library<br/>Video player"]
   out_playback["<b>Playback</b><br/>Playback engine<br/>Mini player"]
   out_insights["<b>Me and insights</b><br/>Play tracking"]
+  out_video["<b>Video</b><br/>Video bookmarks<br/>Continue watching"]
+  out_settings["<b>Settings and onboarding</b><br/>Crash diagnostics"]
   in_images --> media_library
   in_music --> media_library
   in_playback --> media_library
@@ -715,10 +731,12 @@ flowchart LR
   in_video --> playlists
   backup_restore --> playlists
   backup_restore --> out_insights
+  backup_restore --> media_library
+  backup_restore --> out_video
+  backup_restore --> out_settings
   classDef planned stroke-dasharray: 5 5,opacity:0.7
   classDef ext fill:none,stroke-dasharray: 2 2,opacity:0.8
-  class backup_restore planned
-  class in_images,in_music,in_playback,in_video,out_playback,out_insights ext
+  class in_images,in_music,in_playback,in_video,out_playback,out_insights,out_video,out_settings ext
 ```
 
 <a id="media-library"></a>
@@ -730,7 +748,7 @@ flowchart LR
 Discovers audio, video and images through MediaStore, keeps the in-memory library, and
 provides the search and sort every list uses. The one place the device's files enter the app.
 
-**Used by:** [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library)  
+**Used by:** [Backup and restore](#backup-restore), [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library)  
 
 <details><summary>Source (9)</summary>
 
@@ -817,14 +835,49 @@ User-made audio and video playlists: create, rename, reorder, add and remove ite
 
 ### Backup and restore
 
-`backup-restore` · **Status:** planned · **Where:** Me tab: Backup (planned)
+`backup-restore` · **Status:** shipped · **Where:** Me tab: Backup & restore
 
-Export playlists, history and settings to a file the user owns, and import them back (merge only
-in v1), via the Storage Access Framework. Blocked on the allowBackup decision (OQ-A1).
+Export playlists, play counts, history, bookmarks and settings to a JSON file the user picks, and
+merge it back (idempotent, one transaction). Optional automatic snapshots to a user-chosen folder
+when the app goes to the background, so a copy survives a crash or an uninstall. Media are matched
+by name and size, never by MediaStore id. Replaces Android cloud Auto Backup, which is off.
 
-**Depends on:** [Playlists](#playlists), [Play tracking](#play-tracking)  
+**Depends on:** [Playlists](#playlists), [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Video bookmarks](#bookmarks), [Continue watching](#continue-watching), [Crash diagnostics](#crash-diagnostics)  
 **Tracker:** `FA-*`  
-**Docs:** [data-portability-and-material-you.md](../../docs/plans/data-portability-and-material-you.md)  
+**Docs:** [data-portability-and-material-you.md](../../docs/plans/data-portability-and-material-you.md), [RELEASE_CHECKLIST.md](../../docs/RELEASE_CHECKLIST.md)  
+
+<details><summary>Source (11)</summary>
+
+- [`data/backup/BackupCodec.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupCodec.kt)
+- [`data/backup/BackupFiles.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupFiles.kt)
+- [`data/backup/BackupImporter.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupImporter.kt)
+- [`data/backup/BackupMapping.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupMapping.kt)
+- [`data/backup/BackupRepository.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupRepository.kt)
+- [`data/backup/BackupSnapshot.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/BackupSnapshot.kt)
+- [`data/backup/MediaResolver.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/backup/MediaResolver.kt)
+- [`model/BackupError.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/BackupError.kt)
+- [`ui/screens/backup/BackupScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/backup/BackupScreen.kt)
+- [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt) — shared by 3 features
+- [`viewmodel/BackupViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/BackupViewModel.kt)
+
+</details>
+
+<details><summary>Tests (4)</summary>
+
+- [`data/backup/BackupCodecTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/data/backup/BackupCodecTest.kt)
+- [`data/backup/BackupImporterTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/data/backup/BackupImporterTest.kt)
+- [`data/backup/BackupMappingTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/data/backup/BackupMappingTest.kt)
+- [`data/backup/MediaResolverTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/data/backup/MediaResolverTest.kt)
+
+</details>
+
+<details><summary>Other files (3)</summary>
+
+- [`app/src/main/res/xml/backup_rules.xml`](../../app/src/main/res/xml/backup_rules.xml)
+- [`app/src/main/res/xml/data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml)
+- [`tools/device_data_check.py`](../../tools/device_data_check.py)
+
+</details>
 
 ## Settings and onboarding
 
@@ -833,20 +886,42 @@ First run, permissions, appearance and accessibility.
 ```mermaid
 flowchart LR
   subgraph area_settings["Settings and onboarding"]
+    crash_diagnostics["Crash diagnostics<br/>2 files · 0 tests"]
     permissions["Permissions onboarding<br/>1 file · 1 test"]
     theming["Themes and dark mode<br/>6 files · 0 tests"]
     dynamic_color["Material You colour<br/>planned"]
     accessibility_guide["Accessibility guide<br/>2 files · 0 tests"]
   end
+  in_library["<b>Library and collections</b><br/>Backup and restore"]
   in_insights["<b>Me and insights</b><br/>Me dashboard"]
+  in_library --> crash_diagnostics
   in_insights --> theming
   dynamic_color --> theming
   in_insights --> accessibility_guide
   classDef planned stroke-dasharray: 5 5,opacity:0.7
   classDef ext fill:none,stroke-dasharray: 2 2,opacity:0.8
   class dynamic_color planned
-  class in_insights ext
+  class in_library,in_insights ext
 ```
+
+<a id="crash-diagnostics"></a>
+
+### Crash diagnostics
+
+`crash-diagnostics` · **Status:** shipped · **Where:** Me tab: Backup & restore > Export diagnostics
+
+Records the last five crashes on the device (chained to the system handler, so Play vitals still
+sees them) and exports a plain-text report with Android's own exit reasons, including ANR traces.
+Nothing is sent anywhere: the user saves the file and chooses whether to share it.
+
+**Used by:** [Backup and restore](#backup-restore)  
+
+<details><summary>Source (2)</summary>
+
+- [`diagnostics/CrashRecorder.kt`](../../app/src/main/java/com/local/offlinemediaplayer/diagnostics/CrashRecorder.kt)
+- [`diagnostics/DiagnosticsReport.kt`](../../app/src/main/java/com/local/offlinemediaplayer/diagnostics/DiagnosticsReport.kt)
+
+</details>
 
 <a id="permissions"></a>
 
@@ -881,7 +956,7 @@ Three curated themes (Amber Horizon, Digital Waves, Eco Frequency), each in ligh
 
 <details><summary>Source (6)</summary>
 
-- [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt)
+- [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt) — shared by 3 features
 - [`ui/screens/me/ThemeSwitcherRow.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/ThemeSwitcherRow.kt)
 - [`ui/theme/Color.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Color.kt)
 - [`ui/theme/Theme.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/theme/Theme.kt)
@@ -914,7 +989,7 @@ In-app guide to TalkBack, font scaling and the app's accessible gestures.
 
 <details><summary>Source (2)</summary>
 
-- [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt)
+- [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt) — shared by 3 features
 - [`ui/screens/onboarding/AccessibilityGuideScreen.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/onboarding/AccessibilityGuideScreen.kt)
 
 </details>
@@ -1085,11 +1160,13 @@ Source files that 3 or more features depend on. A change here has the widest bla
 |---|---|
 | [`viewmodel/PlaybackViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/PlaybackViewModel.kt) | 9: [Video player](#video-player), [Video bookmarks](#bookmarks), [Smart playlists](#smart-playlists), [Image gallery](#image-gallery), [Play tracking](#play-tracking), [Playback engine](#playback-engine), [Play queue](#play-queue), [Now playing](#now-playing), [Delete, rename and properties](#media-management) |
 | [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) | 4: [Continue watching](#continue-watching), [Image gallery](#image-gallery), [Media scan, search and sort](#media-library), [Delete, rename and properties](#media-management) |
+| [`ui/screens/me/MeSettingsCards.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/screens/me/MeSettingsCards.kt) | 3: [Backup and restore](#backup-restore), [Themes and dark mode](#theming), [Accessibility guide](#accessibility-guide) |
 
 ## Layering
 
 Foundation code that depends on a feature, found from imports. Foundation is meant to sit under every feature; each line is an inverted dependency worth untangling. `python tools/feature_map.py deps` has the full report.
 
+- `data/AppPreferencesManager.kt -> data/backup/BackupSnapshot.kt`: foundation (preferences) depends on feature code (backup-restore)
 - `data/SortPreferencesManager.kt -> viewmodel/Sorting.kt`: foundation (preferences) depends on feature code (media-library)
 - `data/di/DatabaseModule.kt -> data/ThumbnailManager.kt`: foundation (persistence) depends on feature code (video-library, media-library)
 
@@ -1099,8 +1176,8 @@ Built features with no unit or instrumented test attributed to them. CI runs no 
 
 - [Video player](#video-player): 6 source files
 - [Video bookmarks](#bookmarks): 3 source files
-- [Music library](#music-library): 12 source files
 - [Playback engine](#playback-engine): 5 source files
 - [Equalizer](#equalizer): 2 source files
+- [Crash diagnostics](#crash-diagnostics): 2 source files
 - [Themes and dark mode](#theming): 6 source files
 - [Accessibility guide](#accessibility-guide): 2 source files

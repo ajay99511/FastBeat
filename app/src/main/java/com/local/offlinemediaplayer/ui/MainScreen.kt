@@ -59,6 +59,7 @@ import com.local.offlinemediaplayer.ui.adaptive.showFastBeatHeader
 import com.local.offlinemediaplayer.ui.navigation.AudioNavigationHost
 import com.local.offlinemediaplayer.ui.navigation.ImageNavigationHost
 import com.local.offlinemediaplayer.ui.navigation.VideoNavigationHost
+import com.local.offlinemediaplayer.ui.screens.backup.BackupScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.AccessibilityGuideScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.PermissionRationaleScreen
 import com.local.offlinemediaplayer.ui.screens.onboarding.PermissionRequestScreen
@@ -229,8 +230,10 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
     // Global Search Visibility State (Controlled by Header)
     var isSearchVisible by remember { mutableStateOf(false) }
 
-    // Accessibility Guide Screen State
-    var showAccessibilityGuide by remember { mutableStateOf(false) }
+    // Which full-screen page from the Me tab is open over the tabs, if any. One value rather than a
+    // boolean per page: every tab switch resets it in one assignment, so adding a page can never
+    // leave one stuck open because a reset site was missed.
+    var meOverlay by remember { mutableStateOf(MeOverlay.None) }
 
     // Reset search visibility when changing tabs
     LaunchedEffect(selectedTab) { isSearchVisible = false }
@@ -301,9 +304,11 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
             ) { isVideoMode ->
                 if (isVideoMode) {
                     VideoPlayerScreen(viewModel = viewModel, onBack = { viewModel.closeVideo() })
-                } else if (showAccessibilityGuide) {
+                } else if (meOverlay == MeOverlay.AccessibilityGuide) {
                     // Accessibility Guide Screen (overlay on Stats tab)
-                    AccessibilityGuideScreen(onBack = { showAccessibilityGuide = false })
+                    AccessibilityGuideScreen(onBack = { meOverlay = MeOverlay.None })
+                } else if (meOverlay == MeOverlay.Backup) {
+                    BackupScreen(onBack = { meOverlay = MeOverlay.None })
                 } else {
                     // Animate transition between Tabs
                     AnimatedContent(
@@ -359,8 +364,9 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                         }
                                     },
                                     onNavigateToAccessibilityGuide = {
-                                        showAccessibilityGuide = true
+                                        meOverlay = MeOverlay.AccessibilityGuide
                                     },
+                                    onNavigateToBackup = { meOverlay = MeOverlay.Backup },
                                     isSearchVisible = isSearchVisible, // Pass visibility
                                 )
                         }
@@ -445,7 +451,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                 selected = selectedTab == 0,
                                 onClick = {
                                     selectedTab = 0
-                                    showAccessibilityGuide = false
+                                    meOverlay = MeOverlay.None
                                 },
                                 colors =
                                     NavigationBarItemDefaults.colors(
@@ -483,7 +489,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                 selected = selectedTab == 1,
                                 onClick = {
                                     selectedTab = 1
-                                    showAccessibilityGuide = false
+                                    meOverlay = MeOverlay.None
                                 },
                                 colors =
                                     NavigationBarItemDefaults.colors(
@@ -521,7 +527,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                 selected = selectedTab == 2,
                                 onClick = {
                                     selectedTab = 2
-                                    showAccessibilityGuide = false
+                                    meOverlay = MeOverlay.None
                                 },
                                 colors =
                                     NavigationBarItemDefaults.colors(
@@ -559,7 +565,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                                 selected = selectedTab == 3,
                                 onClick = {
                                     selectedTab = 3
-                                    showAccessibilityGuide = false
+                                    meOverlay = MeOverlay.None
                                 },
                                 colors =
                                     NavigationBarItemDefaults.colors(
@@ -583,7 +589,7 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
             selectedTab = selectedTab,
             onTabSelected = {
                 selectedTab = it
-                showAccessibilityGuide = false
+                meOverlay = MeOverlay.None
             },
             isVideoPlayingFullscreen = isVideoPlayingFullscreen,
         ) {
@@ -619,3 +625,6 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
         }
     }
 }
+
+/** Full-screen pages opened from the Me tab and drawn over the tab content. */
+private enum class MeOverlay { None, AccessibilityGuide, Backup }

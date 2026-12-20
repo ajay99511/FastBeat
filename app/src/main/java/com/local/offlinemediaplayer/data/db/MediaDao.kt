@@ -292,4 +292,45 @@ interface MediaDao {
 
     @Query("DELETE FROM play_events WHERE mediaId IN (:mediaIds)")
     suspend fun deletePlayEvents(mediaIds: List<Long>)
+
+    // --- Backup and restore (data/backup/BackupRepository) ---
+    // One-shot bulk reads and batch writes. The Flow variants above exist for the UI; a backup
+    // needs a single consistent read, taken inside a transaction by the caller.
+
+    @Query("SELECT * FROM playback_history")
+    suspend fun getAllHistory(): List<PlaybackHistory>
+
+    @Query("SELECT * FROM media_analytics")
+    suspend fun getAllAnalytics(): List<MediaAnalytics>
+
+    @Query("SELECT * FROM daily_playtime")
+    suspend fun getAllDailyPlaytimeOnce(): List<DailyPlaytime>
+
+    @Query("SELECT * FROM play_events ORDER BY timestamp ASC")
+    suspend fun getAllPlayEvents(): List<PlayEvent>
+
+    @Query("SELECT * FROM bookmarks")
+    suspend fun getAllBookmarks(): List<BookmarkEntity>
+
+    @Transaction
+    @Query("SELECT * FROM playlists ORDER BY createdAt ASC")
+    suspend fun getAllPlaylistsWithRefsOnce(): List<PlaylistWithRefs>
+
+    @Query("SELECT COUNT(*) FROM play_events")
+    suspend fun countPlayEvents(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertHistory(rows: List<PlaybackHistory>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAnalytics(rows: List<MediaAnalytics>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDailyPlaytime(rows: List<DailyPlaytime>)
+
+    @Insert
+    suspend fun insertPlayEvents(rows: List<PlayEvent>)
+
+    @Insert
+    suspend fun insertBookmarks(rows: List<BookmarkEntity>)
 }

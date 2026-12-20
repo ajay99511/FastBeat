@@ -23,6 +23,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Backup & restore** (Me → Backup & restore): export playlists, play counts, listening history,
+  bookmarks, resume positions and display settings to a JSON file anywhere the system picker reaches,
+  and import it back. Import merges (counts take the larger value, nothing is deleted), is one
+  database transaction, is idempotent, and matches media by file name and size so it works on a new
+  phone. Every result reports how many media matched.
+- **Automatic backup** to a folder the user picks: a snapshot when the app goes to the background, at
+  most every 12 hours, newest five kept. Choosing a folder that already holds a backup offers to
+  restore it — the reinstall path.
+- **Crash diagnostics**: the last five crashes are recorded on the device (Play vitals still receives
+  them), and *Export diagnostics* saves them with Android's exit reasons and ANR traces as a text file.
+- `tools/device_data_check.py`: scripted upgrade and uninstall → reinstall → restore checks over adb.
+- `docs/RELEASE_CHECKLIST.md`: Play Console declarations, tester rules and pre-promotion device checks.
+- Play uploads now carry "What's new" text built from the release's `feat`/`fix` commit subjects.
 - **Shrink-it** (Music → SHRINK-IT): cut one or more parts out of any song on a waveform timeline,
   preview exactly what will be saved, and save them joined into one M4A in `Ringtones/FastBeat/`.
   Joins are smoothed against clicks, with an optional fade in and out. A clip can be set as the
@@ -35,8 +48,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Android cloud Auto Backup is off** (`allowBackup="false"`, explicit rules for Android 12+). App
+  data no longer goes to Google Drive; device-to-device transfer to a new phone still carries it. The
+  export above replaces it, and ships in the same release on purpose.
 - Target Android 16 (API level 36) across `:app` and `:baselineprofile`, and keep edge-to-edge
   window insets active after leaving the fullscreen video player.
+
+### Fixed
+
+- `FeatureFlags.kt` was missing from the feature map, which failed CI's *Feature map is current* step
+  on `master` and with it the release gate.
 
 ---
 

@@ -51,6 +51,11 @@ Whether you're watching high-definition movies with advanced gesture controls an
 - **Activity Streaks** — Maintain your daily listening streak.
 - **Smart Insights** — Discover your most played tracks and current obsessions.
 - **Playback History** — Complete log of your recently played media.
+- **Backup & Restore** — Save your playlists, stats, bookmarks and resume points to a file you keep,
+  or let FastBeat snapshot them automatically into a folder you pick. Restore merges, never deletes,
+  and finds your songs by name and size on a new phone. No cloud, no account.
+- **Crash Diagnostics** — If the app crashes, a short report stays on your device until you choose to
+  export and send it.
 
 ### 🖼️ Rich Image Gallery
 - **Instant Gallery** — View all device images in a sleek, staggered grid.
@@ -224,6 +229,7 @@ Comprehensive documentation is available in the `docs/` directory:
 | [Contributing](CONTRIBUTING.md) | How to set up, branch, commit, test and open a PR. |
 | [Changelog](CHANGELOG.md) | What changed in each release, and how versions are derived from git. |
 | [Security Policy](SECURITY.md) | Supported versions, scope, and how to report a vulnerability **privately**. |
+| [Release Checklist](docs/RELEASE_CHECKLIST.md) | Play Console declarations, testers and the 12-tester/14-day rule, and the on-device checks to run before promoting a build. |
 | [Privacy Policy](PRIVACY.md) | What the app stores and why it has no way to send it anywhere. Required for the Play listing. |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Contributor Covenant v2.1. Applies to issues, PRs and reviews. |
 | [Support](SUPPORT.md) | Where to take a bug, an idea, or a question — one table. |
