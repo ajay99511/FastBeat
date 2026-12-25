@@ -2,6 +2,7 @@ package com.local.offlinemediaplayer.model
 
 import android.net.Uri
 import android.provider.MediaStore
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.repository.sanitizeMediaStoreArtist
 import com.local.offlinemediaplayer.ui.screens.audio.visibleAudioLibraryTabTitles
 import com.local.offlinemediaplayer.ui.screens.me.visibleTopListTabLabels
@@ -220,10 +221,16 @@ class ArtistGroupingTest {
         val tabsWhenEnabled = visibleAudioLibraryTabTitles(enableArtists = true)
         val tabsWhenDisabled = visibleAudioLibraryTabTitles(enableArtists = false)
 
-        assertTrue("ARTISTS" in tabsWhenEnabled)
-        assertFalse("ARTISTS" in tabsWhenDisabled)
+        assertTrue(R.string.audio_tab_artists in tabsWhenEnabled)
+        assertFalse(R.string.audio_tab_artists in tabsWhenDisabled)
         assertEquals(
-            listOf("TRACKS", "ALBUMS", "PLAYLISTS", "DECADES", "SHRINK-IT"),
+            listOf(
+                R.string.audio_tab_tracks,
+                R.string.audio_tab_albums,
+                R.string.audio_tab_playlists,
+                R.string.audio_tab_decades,
+                R.string.audio_tab_shrink_it,
+            ),
             tabsWhenDisabled,
         )
     }
@@ -260,11 +267,11 @@ class ArtistGroupingTest {
     @Test
     fun topListsArtistsTabRespectsStatsFeatureFlag() {
         assertEquals(
-            listOf("Tracks", "Artists", "Albums"),
+            listOf(R.string.top_tab_tracks, R.string.top_tab_artists, R.string.top_tab_albums),
             visibleTopListTabLabels(enableArtists = true),
         )
         assertEquals(
-            listOf("Tracks", "Albums"),
+            listOf(R.string.top_tab_tracks, R.string.top_tab_albums),
             visibleTopListTabLabels(enableArtists = false),
         )
     }

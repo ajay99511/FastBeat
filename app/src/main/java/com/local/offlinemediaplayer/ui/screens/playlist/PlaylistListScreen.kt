@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,15 +58,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.LanguagePlaylist
 import com.local.offlinemediaplayer.model.MediaFile
-import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
+import com.local.offlinemediaplayer.ui.components.DeletePlaylistDialog
 import com.local.offlinemediaplayer.ui.components.RenamePlaylistDialog
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
@@ -119,7 +123,14 @@ fun PlaylistListScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (isVideo) "Video Playlists" else "Playlists",
+                text =
+                    if (isVideo) {
+                        stringResource(
+                            R.string.ui_video_playlists,
+                        )
+                    } else {
+                        stringResource(R.string.ui_playlists_2)
+                    },
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -129,7 +140,7 @@ fun PlaylistListScreen(
                 onClick = onCreateClick,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.height(40.dp),
+                modifier = Modifier.heightIn(min = 40.dp),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -137,13 +148,13 @@ fun PlaylistListScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "New Playlist",
+                        contentDescription = stringResource(R.string.ui_new_playlist),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Create",
+                        text = stringResource(R.string.ui_create),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium,
@@ -195,7 +206,7 @@ fun PlaylistListScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "No playlists created",
+                                text = stringResource(R.string.ui_no_playlists_created),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyLarge,
                             )
@@ -203,7 +214,10 @@ fun PlaylistListScreen(
                                 onClick = onCreateClick,
                                 modifier = Modifier.padding(top = 8.dp),
                             ) {
-                                Text("Create your first playlist", color = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    stringResource(R.string.ui_create_your_first_playlist),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                             }
                         }
                     }
@@ -248,8 +262,8 @@ fun PlaylistListScreen(
     }
 
     if (playlistToDelete != null && onDelete != null) {
-        DeleteConfirmationDialog(
-            count = 1, // Playlist itself
+        DeletePlaylistDialog(
+            playlistName = playlists.firstOrNull { it.id == playlistToDelete }?.name.orEmpty(),
             onConfirm = {
                 onDelete(playlistToDelete!!)
                 playlistToDelete = null
@@ -287,6 +301,7 @@ private fun PlaylistListItem(
                     .fillMaxWidth()
                     .combinedClickable(
                         onClick = onClick,
+                        onLongClickLabel = stringResource(R.string.a11y_long_press_options),
                         onLongClick =
                             if (hasMenu) {
                                 { showMenu = true }
@@ -358,7 +373,16 @@ private fun PlaylistListItem(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = "$count ${if (isVideo) "video" else "song"}${if (count != 1) "s" else ""}",
+                            text =
+                                if (isVideo) {
+                                    pluralStringResource(
+                                        R.plurals.count_videos,
+                                        count,
+                                        count,
+                                    )
+                                } else {
+                                    pluralStringResource(R.plurals.count_songs, count, count)
+                                },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -396,7 +420,7 @@ private fun PlaylistListItem(
         ) {
             if (onRename != null) {
                 DropdownMenuItem(
-                    text = { Text("Rename", color = MaterialTheme.colorScheme.onSurface) },
+                    text = { Text(stringResource(R.string.ui_rename), color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         showMenu = false
                         onRename()
@@ -406,7 +430,7 @@ private fun PlaylistListItem(
             }
             if (onDelete != null) {
                 DropdownMenuItem(
-                    text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                    text = { Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error) },
                     onClick = {
                         showMenu = false
                         onDelete()
@@ -443,7 +467,7 @@ private fun SmartPlaylistsSection(
     onClick: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        SectionLabel("MADE FOR YOU", top = 16)
+        SectionLabel(stringResource(R.string.playlists_section_made_for_you).uppercase(), top = 16)
 
         // Two-column grid laid out as rows (cheap; the set is fixed at 5 items).
         SmartCardGrid(SmartPlaylistType.entries) { type, modifier ->
@@ -457,7 +481,7 @@ private fun SmartPlaylistsSection(
         }
 
         if (languagePlaylists.isNotEmpty()) {
-            SectionLabel("BY LANGUAGE", top = 20)
+            SectionLabel(stringResource(R.string.playlists_section_by_language).uppercase(), top = 20)
             SmartCardGrid(languagePlaylists) { playlist, modifier ->
                 SmartPlaylistCard(
                     title = playlist.title,
@@ -469,7 +493,7 @@ private fun SmartPlaylistsSection(
             }
         }
 
-        SectionLabel("YOUR PLAYLISTS", top = 20, bottom = 4)
+        SectionLabel(stringResource(R.string.playlists_section_yours).uppercase(), top = 20, bottom = 4)
     }
 }
 
@@ -521,7 +545,8 @@ private fun SmartPlaylistCard(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.height(72.dp),
+        // Grows with the text: two lines at 200% font scale do not fit in a fixed 72dp (UX audit M7).
+        modifier = modifier.heightIn(min = 72.dp),
         shape = RoundedCornerShape(12.dp),
         colors =
             CardDefaults.cardColors(
@@ -531,7 +556,9 @@ private fun SmartPlaylistCard(
         Row(
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .heightIn(min = 72.dp)
+                    .padding(vertical = 8.dp)
                     .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -562,7 +589,7 @@ private fun SmartPlaylistCard(
                     maxLines = 1,
                 )
                 Text(
-                    text = "$count song${if (count != 1) "s" else ""}",
+                    text = pluralStringResource(R.plurals.count_songs, count, count),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

@@ -3,6 +3,7 @@ package com.local.offlinemediaplayer.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -30,8 +31,9 @@ val DefaultTheme =
     AppThemeConfig(
         id = "orange",
         primaryColor = Color(0xFFFF5500),
-        subtitle = "HIDDEN LEAF MEDIA SCROLL",
-        curatedTitle = "Hokage Selections",
+        // Mirrors the "orange" entry in ThemeViewModel; only seen if no theme config is supplied.
+        subtitle = "AMBER HORIZON",
+        curatedTitle = "Jump Back In",
     )
 
 // --- CompositionLocal Provider ---
@@ -169,3 +171,17 @@ fun Color.legibleOnSurface(): Color {
 }
 
 private const val LIGHT_BACKGROUND_LUMINANCE = 0.5f
+
+/**
+ * The unfilled part of a track or meter: a seek bar's remainder, the waveform outside the selection.
+ *
+ * WCAG 1.4.11 needs 3:1 for parts of a control the user must see to operate it. The theme's
+ * `surfaceVariant` used before measured 1.2:1 (dark) and 1.06:1 (light) against the background,
+ * so the remaining length of a song was invisible. `onSurfaceVariant` at 65% measures 4.30:1 /
+ * 3.37:1 on the background and 3.89:1 / 3.27:1 on `surfaceVariant` (UX audit M6). Guarded by
+ * `ThemeContrastTest`.
+ */
+val ColorScheme.inactiveTrack: Color
+    get() = onSurfaceVariant.copy(alpha = INACTIVE_TRACK_ALPHA)
+
+internal const val INACTIVE_TRACK_ALPHA = 0.65f

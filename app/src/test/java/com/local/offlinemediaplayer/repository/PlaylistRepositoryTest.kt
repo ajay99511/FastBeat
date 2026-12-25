@@ -385,6 +385,41 @@ class PlaylistRepositoryTest {
             )
         }
 
+    /** UX audit m3: Undo after a removal puts the song back where it was, not at the end. */
+    @Test
+    fun removeSong_returnsTheRowSoUndoRestoresItsOriginalPosition() =
+        runBlocking {
+            val id = repo.getOrCreatePlaylistId("Ordered", isVideo = false)
+            listOf(1L, 2L, 3L).forEach { mediaId ->
+                dao.addMediaToPlaylist(PlaylistMediaCrossRef(id, mediaId, addedAt = mediaId * 1_000))
+            }
+
+            val removed = repo.removeSongFromPlaylist(id, 2)
+            assertEquals(
+                listOf(1L, 3L),
+                repo.playlistsFlow
+                    .first()
+                    .single()
+                    .mediaIds,
+            )
+
+            repo.addSongToPlaylist(id, removed!!.mediaId, removed.addedAt)
+            assertEquals(
+                listOf(1L, 2L, 3L),
+                repo.playlistsFlow
+                    .first()
+                    .single()
+                    .mediaIds,
+            )
+        }
+
+    @Test
+    fun removeSong_returnsNullWhenTheSongWasNotInThePlaylist() =
+        runBlocking {
+            val id = repo.getOrCreatePlaylistId("Empty", isVideo = false)
+            assertEquals(null, repo.removeSongFromPlaylist(id, 99))
+        }
+
     @Test
     fun renameAndDeletePlaylist_areReflectedInTheFlow() =
         runBlocking {

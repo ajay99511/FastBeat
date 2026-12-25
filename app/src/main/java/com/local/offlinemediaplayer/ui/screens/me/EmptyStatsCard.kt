@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.viewmodel.ListeningTotals
 
 /**
@@ -76,7 +78,7 @@ internal fun EmptyStatsCard(primaryColor: Color) {
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "No listening history yet",
+                    text = stringResource(R.string.ui_no_listening_history_yet),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -86,9 +88,7 @@ internal fun EmptyStatsCard(primaryColor: Color) {
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text =
-                    "Play something and this fills in on its own — daily activity, your top tracks " +
-                        "and artists, streaks and personal bests.",
+                text = stringResource(R.string.me_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -96,9 +96,7 @@ internal fun EmptyStatsCard(primaryColor: Color) {
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text =
-                    "A track counts as played after about 30 seconds, so skipping through an album " +
-                        "will not fill this up. A day joins your streak once you have listened for a minute.",
+                text = stringResource(R.string.me_empty_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

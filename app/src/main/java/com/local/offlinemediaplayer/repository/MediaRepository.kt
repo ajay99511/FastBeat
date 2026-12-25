@@ -154,6 +154,19 @@ class MediaRepository
         private val _isRefreshing = MutableStateFlow(false)
         val isRefreshing = _isRefreshing.asStateFlow()
 
+        /**
+         * True until the first scan of this process has finished. The lists start empty and are not
+         * cached, so without this every cold start briefly showed "No music found" over a library
+         * that simply had not been read yet (UX audit M2).
+         */
+        private val _isFirstScanPending = MutableStateFlow(true)
+        val isFirstScanPending = _isFirstScanPending.asStateFlow()
+
+        /** Whether an empty list means "still looking" rather than "nothing here". */
+        val isLibraryLoading: StateFlow<Boolean> =
+            combine(_isRefreshing, _isFirstScanPending) { refreshing, pending -> refreshing || pending }
+                .stateIn(repositoryScope, SharingStarted.Eagerly, true)
+
         // Shared id -> MediaFile index across audio/video/image, so callers can resolve a media item
         // in O(1) instead of repeatedly scanning the lists with find{}.
         val mediaById: StateFlow<Map<Long, MediaFile>> =
@@ -203,6 +216,7 @@ class MediaRepository
                     Pair(videosWithCachedThumbs, audio)
                 } finally {
                     _isRefreshing.value = false
+                    _isFirstScanPending.value = false
                 }
             }
         }

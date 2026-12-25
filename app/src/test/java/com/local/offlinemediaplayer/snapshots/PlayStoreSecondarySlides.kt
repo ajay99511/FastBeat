@@ -210,7 +210,7 @@ internal fun Slide06SmartLibrary() {
         themeConfig = CyanThemeConfig,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            CompactFastBeatTopBar(section = "AUDIO", accent = CyanBrand)
+            CompactFastBeatTopBar(section = "MUSIC", accent = CyanBrand)
             AudioTabsStrip()
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
@@ -469,7 +469,7 @@ internal fun Slide08CuratedThemes() {
         themeConfig = CyanThemeConfig,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            CompactFastBeatTopBar(section = "THEMES", accent = CyanBrand)
+            CompactFastBeatTopBar(section = "ME", accent = CyanBrand)
 
             // Real FastBeat ThemeSwitcherRow!
             ThemeSwitcherRow(activeThemeId = "blue", onThemeSelected = {})
@@ -621,7 +621,7 @@ private fun TabletFoldersPane(folders: List<Triple<String, String, ArtPreset>>) 
             Text("Beat", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = AmberBrand)
             Spacer(Modifier.width(10.dp))
             Text(
-                "VIDEO FOLDERS",
+                "VIDEOS",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -35,11 +35,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.ListeningRecords
 import com.local.offlinemediaplayer.domain.PeriodChange
 import com.local.offlinemediaplayer.model.MediaFile
@@ -81,7 +86,8 @@ internal fun ListeningActivitySection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "LISTENING ACTIVITY",
+                text = stringResource(R.string.ui_listening_activity),
+                modifier = Modifier.semantics { heading() },
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -96,7 +102,7 @@ internal fun ListeningActivitySection(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.Today,
                 iconColor = primaryColor,
-                label = "Today",
+                label = stringResource(R.string.ui_today),
                 value =
                     FormatUtils.formatMinutesToHours(
                         analytics.todayPlaytimeMinutes,
@@ -105,17 +111,17 @@ internal fun ListeningActivitySection(
                 // video included, and always has — the position loop drives both through the same
                 // controller. Splitting the two is a schema change whose backfill is impossible, so
                 // the label is what gets corrected rather than the data. See DS-6.2.
-                subtext = "Audio + video",
+                subtext = stringResource(R.string.me_subtext_audio_video),
             )
 
             AnalyticsCard(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.LocalFireDepartment,
                 iconColor = Color(0xFFFF5500), // Fire Orange
-                label = "Streak",
+                label = stringResource(R.string.ui_streak),
                 value =
-                    "${analytics.streakDays} Day${if (analytics.streakDays != 1) "s" else ""}",
-                subtext = "Consecutive",
+                    pluralStringResource(R.plurals.count_days, analytics.streakDays, analytics.streakDays),
+                subtext = stringResource(R.string.me_subtext_consecutive),
             )
         }
 
@@ -127,12 +133,12 @@ internal fun ListeningActivitySection(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.DateRange,
                 iconColor = Color(0xFF22C55E), // Green
-                label = "Last 7 Days",
+                label = stringResource(R.string.ui_last_7_days),
                 value =
                     FormatUtils.formatMinutesToHours(
                         analytics.weekPlaytimeMinutes,
                     ),
-                subtext = "Total Playtime",
+                subtext = stringResource(R.string.me_subtext_total_playtime),
                 trend = totals.weekOverWeek,
             )
 
@@ -140,12 +146,12 @@ internal fun ListeningActivitySection(
                 modifier = Modifier.weight(1f),
                 icon = Icons.AutoMirrored.Outlined.ShowChart,
                 iconColor = Color(0xFF00E5FF), // Blue
-                label = "Daily Avg",
+                label = stringResource(R.string.ui_daily_avg),
                 value =
                     FormatUtils.formatMinutesToHours(
                         analytics.avgDailyMinutes,
                     ),
-                subtext = "Last 30 Days",
+                subtext = stringResource(R.string.me_subtext_last_30_days),
             )
         }
 
@@ -224,7 +230,7 @@ private fun FavoritesCard(
                 track = analytics.currentFavorite,
                 icon = Icons.Outlined.FavoriteBorder,
                 accentColor = primaryColor,
-                label = "Current Obsession",
+                label = stringResource(R.string.ui_current_obsession),
                 playCount = analytics.currentFavoritePlayCount,
                 onPlay = onPlayMedia,
             )
@@ -242,7 +248,7 @@ private fun FavoritesCard(
                 track = analytics.allTimeFavorite,
                 icon = Icons.Filled.Star,
                 accentColor = Color(0xFFFFD700), // Gold
-                label = "All Time #1",
+                label = stringResource(R.string.ui_all_time_1),
                 playCount = analytics.allTimeFavoritePlayCount,
                 onPlay = onPlayMedia,
             )
@@ -269,7 +275,7 @@ private fun TrendChip(change: PeriodChange) {
     val magnitude = abs(change.percent)
     val text =
         when {
-            change.percent == 0 -> "no change"
+            change.percent == 0 -> stringResource(R.string.ui_no_change)
             magnitude > MAX_DISPLAYED_PERCENT -> "${if (isUp) "+" else "-"}$MAX_DISPLAYED_PERCENT%+"
             else -> "${if (isUp) "+" else ""}${change.percent}%"
         }
@@ -325,7 +331,13 @@ private fun NowPlayingSummaryRow(
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                if (isPlayingNow) "Current Playing" else "Last Played",
+                if (isPlayingNow) {
+                    stringResource(
+                        R.string.ui_current_playing,
+                    )
+                } else {
+                    stringResource(R.string.ui_last_played)
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -338,7 +350,7 @@ private fun NowPlayingSummaryRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = track.artist ?: "Unknown Artist",
+                text = track.artist ?: stringResource(R.string.ui_unknown_artist),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -401,7 +413,7 @@ private fun FavoriteTrackRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = track?.title ?: "Keep Listening...",
+                text = track?.title ?: stringResource(R.string.ui_keep_listening),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -410,7 +422,7 @@ private fun FavoriteTrackRow(
             )
             if (track != null) {
                 Text(
-                    text = track.artist ?: "Unknown",
+                    text = track.artist ?: stringResource(R.string.ui_unknown),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -418,7 +430,7 @@ private fun FavoriteTrackRow(
         }
         if (playCount > 0) {
             Text(
-                text = "$playCount plays",
+                text = pluralStringResource(R.plurals.count_plays, playCount, playCount),
                 style = MaterialTheme.typography.labelMedium,
                 color = accentColor.legibleOnSurface(),
                 fontWeight = FontWeight.Bold,

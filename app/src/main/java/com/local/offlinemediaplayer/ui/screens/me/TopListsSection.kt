@@ -1,5 +1,6 @@
 package com.local.offlinemediaplayer.ui.screens.me
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,12 +32,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.local.offlinemediaplayer.FeatureFlags
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.StatsRange
 import com.local.offlinemediaplayer.domain.TopEntry
 import com.local.offlinemediaplayer.domain.TopListsSnapshot
@@ -44,18 +50,19 @@ import com.local.offlinemediaplayer.model.MediaFile
 
 /** Which ranking is on screen. */
 private enum class TopListTab(
-    val label: String,
+    @StringRes val labelRes: Int,
 ) {
-    TRACKS("Tracks"),
-    ARTISTS("Artists"),
-    ALBUMS("Albums"),
+    TRACKS(R.string.top_tab_tracks),
+    ARTISTS(R.string.top_tab_artists),
+    ALBUMS(R.string.top_tab_albums),
 }
 
 private fun visibleTopTabs(enableArtists: Boolean = FeatureFlags.ENABLE_TOP_ARTISTS_STATS): List<TopListTab> =
     TopListTab.entries.filter { candidate -> candidate != TopListTab.ARTISTS || enableArtists }
 
-internal fun visibleTopListTabLabels(enableArtists: Boolean = FeatureFlags.ENABLE_TOP_ARTISTS_STATS): List<String> =
-    visibleTopTabs(enableArtists).map { it.label }
+/** String resources of the visible ranking tabs, in order. */
+internal fun visibleTopListTabLabels(enableArtists: Boolean = FeatureFlags.ENABLE_TOP_ARTISTS_STATS): List<Int> =
+    visibleTopTabs(enableArtists).map { it.labelRes }
 
 /**
  * "TOP THIS WEEK / MONTH / YEAR" — the three rankings, one at a time.
@@ -99,7 +106,8 @@ internal fun TopListsSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "TOP THIS ${range.label.uppercase()}",
+                text = stringResource(R.string.fmt_top_this, range.label).uppercase(),
+                modifier = Modifier.semantics { heading() },
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -111,7 +119,7 @@ internal fun TopListsSection(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             visibleTabs.forEach { candidate ->
                 TabChip(
-                    label = candidate.label,
+                    label = stringResource(candidate.labelRes),
                     isSelected = candidate == activeTab,
                     primaryColor = primaryColor,
                     onClick = { tab = candidate },
@@ -129,7 +137,7 @@ internal fun TopListsSection(
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 if (entries.isEmpty()) {
                     Text(
-                        text = "Nothing played in this period yet.",
+                        text = stringResource(R.string.ui_nothing_played_in_this_period_yet),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -227,7 +235,7 @@ private fun TopRow(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = if (entry.plays == 1) "1 play" else "${entry.plays} plays",
+            text = pluralStringResource(R.plurals.count_plays, entry.plays, entry.plays),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

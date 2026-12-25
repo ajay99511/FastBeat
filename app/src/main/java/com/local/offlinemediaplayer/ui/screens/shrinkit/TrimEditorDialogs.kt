@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.shrinkit.SoundSlot
 import com.local.offlinemediaplayer.viewmodel.ExportState
 
@@ -62,29 +63,37 @@ internal fun SaveDialog(
     var slot by rememberSaveable { mutableStateOf<SoundSlot?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save clip") },
+        title = { Text(stringResource(R.string.ui_save_clip)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.ui_name)) },
                     singleLine = true,
                 )
-                Text("Saved to Ringtones/FastBeat", style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "After saving",
+                    stringResource(R.string.ui_saved_to_ringtones_fastbeat),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    stringResource(R.string.ui_after_saving),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                SlotOption("Just save", slot == null) { slot = null }
+                SlotOption(stringResource(R.string.clip_just_save), slot == null) { slot = null }
                 SoundSlot.entries.forEach { s ->
-                    SlotOption("Set as ${stringResource(s.labelRes)}", slot == s) { slot = s }
+                    SlotOption(stringResource(R.string.fmt_set_as, stringResource(s.labelRes)), slot == s) { slot = s }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, slot) }, enabled = name.isNotBlank()) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name, slot) },
+                enabled = name.isNotBlank(),
+            ) { Text(stringResource(R.string.ui_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -111,7 +120,7 @@ internal fun ExportingDialog(
 ) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Making your clip…") },
+        title = { Text(stringResource(R.string.ui_making_your_clip)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
@@ -119,7 +128,7 @@ internal fun ExportingDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -132,16 +141,18 @@ internal fun SavedDialog(
 ) {
     AlertDialog(
         onDismissRequest = onKeepEditing,
-        title = { Text("Saved") },
+        title = { Text(stringResource(R.string.ui_saved)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("$name is in Ringtones/FastBeat.")
+                Text(stringResource(R.string.fmt_clip_saved_in, name))
                 SoundSlot.entries.forEach { slot ->
-                    TextButton(onClick = { onSetAs(slot) }) { Text("Set as ${stringResource(slot.labelRes)}") }
+                    TextButton(
+                        onClick = { onSetAs(slot) },
+                    ) { Text(stringResource(R.string.fmt_set_as, stringResource(slot.labelRes))) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDone) { Text("Done") } },
-        dismissButton = { TextButton(onClick = onKeepEditing) { Text("Keep editing") } },
+        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.ui_done)) } },
+        dismissButton = { TextButton(onClick = onKeepEditing) { Text(stringResource(R.string.ui_keep_editing)) } },
     )
 }

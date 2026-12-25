@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -109,7 +111,7 @@ class TrimEditorViewModel
     @Inject
     constructor(
         private val app: Application,
-        savedStateHandle: SavedStateHandle,
+        private val savedStateHandle: SavedStateHandle,
         private val store: ClipStore,
         private val exporter: ClipExporter,
         private val waveforms: WaveformExtractor,
@@ -120,6 +122,10 @@ class TrimEditorViewModel
             const val TICK_MS = 50L
             const val WAVEFORM_BUCKETS = 240
             const val INITIAL_SEGMENT_MS = 30_000L
+
+            /** SavedStateHandle keys: the selection survives process death, not just rotation. */
+            const val KEY_SEGMENTS = "trim_segments"
+            const val KEY_CLEAN_SEGMENTS = "trim_clean_segments"
 
             /** Decoding is linear in length; past this a waveform costs more than it helps. */
             const val WAVEFORM_MAX_SOURCE_MS = 20 * 60_000L
@@ -150,6 +156,13 @@ class TrimEditorViewModel
         private var exportJob: Job? = null
         private var pendingSlot: Pair<SoundSlot, Uri>? = null
 
+        /**
+         * The selection as it was when the editor opened or was last saved. Leaving with anything
+         * different would throw the user's work away, so the screen asks first (see
+         * [hasUnsavedEdits]).
+         */
+        private var cleanSegments: List<Segment> = emptyList()
+
         /** Segment being previewed on its own, or -1 when the queue holds the whole selection. */
         private var soloSegment = -1
 
@@ -172,6 +185,30 @@ class TrimEditorViewModel
                 },
             )
             viewModelScope.launch { load() }
+            viewModelScope.launch {
+                state.map { it.selection.segments }.distinctUntilChanged().collect { segments ->
+                    if (segments.isNotEmpty()) savedStateHandle[KEY_SEGMENTS] = segments.flatten()
+                }
+            }
+        }
+
+        /** True when leaving now would lose parts the user has not saved. */
+        fun hasUnsavedEdits(): Boolean = _state.value.selection.segments != cleanSegments
+
+        private fun List<Segment>.flatten(): LongArray = flatMap { listOf(it.startMs, it.endMs) }.toLongArray()
+
+        /** Segments restored from [key], or null when absent or no longer valid for [durationMs]. */
+        private fun restoredSegments(
+            key: String,
+            durationMs: Long,
+        ): List<Segment>? {
+            val flat = savedStateHandle.get<LongArray>(key) ?: return null
+            if (flat.isEmpty() || flat.size % 2 != 0) return null
+            val segments = flat.toList().chunked(2).map { (start, end) -> Segment(start, end) }
+            val valid =
+                segments.all { it.startMs >= 0 && it.endMs <= durationMs && it.startMs < it.endMs } &&
+                    segments.zipWithNext().all { (a, b) -> a.endMs <= b.startMs }
+            return segments.takeIf { valid }
         }
 
         private suspend fun load() {
@@ -180,7 +217,13 @@ class TrimEditorViewModel
                 _state.update { it.copy(notFound = true) }
                 return
             }
-            val (selection, index) = TrimSelection(clip.durationMs).add(0, INITIAL_SEGMENT_MS)
+            val (initial, initialIndex) = TrimSelection(clip.durationMs).add(0, INITIAL_SEGMENT_MS)
+            // After process death the user's parts come back exactly as they left them.
+            val restored = restoredSegments(KEY_SEGMENTS, clip.durationMs)
+            val selection = restored?.let { TrimSelection(clip.durationMs, it) } ?: initial
+            val index = if (restored != null) 0 else initialIndex
+            cleanSegments = restoredSegments(KEY_CLEAN_SEGMENTS, clip.durationMs) ?: initial.segments
+            savedStateHandle[KEY_CLEAN_SEGMENTS] = cleanSegments.flatten()
             _state.update { it.copy(clip = clip, selection = selection, selectedIndex = index) }
             loadFull(startMs = 0, play = false)
             if (clip.durationMs <= WAVEFORM_MAX_SOURCE_MS) {
@@ -407,6 +450,8 @@ class TrimEditorViewModel
                         // would otherwise leave a saved clip behind a "cancelled" screen, and a retry
                         // would create a duplicate.
                         val uri = withContext(NonCancellable) { store.save(file, baseName, title = baseName) }
+                        cleanSegments = s.selection.segments
+                        savedStateHandle[KEY_CLEAN_SEGMENTS] = cleanSegments.flatten()
                         _state.update { it.copy(export = ExportState.Saved(uri, ClipFileNames.displayName(baseName))) }
                         if (thenSetAs != null) setAs(thenSetAs, uri)
                     } catch (e: CancellationException) {

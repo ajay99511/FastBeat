@@ -42,10 +42,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -88,6 +90,7 @@ internal fun VideoListItem(
                     },
                 ).combinedClickable(
                     onClick = onVideoClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ).padding(vertical = 4.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -180,7 +183,7 @@ internal fun VideoListItem(
                 IconButton(onClick = { showMenu = true }) {
                     Icon(
                         Icons.Default.MoreVert,
-                        "More",
+                        stringResource(R.string.ui_more),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -195,7 +198,7 @@ internal fun VideoListItem(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Add to Playlist",
+                                stringResource(R.string.ui_add_to_playlist),
                                 color =
                                     MaterialTheme.colorScheme
                                         .onSurface,
@@ -218,7 +221,7 @@ internal fun VideoListItem(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Rename",
+                                stringResource(R.string.ui_rename),
                                 color =
                                     MaterialTheme.colorScheme
                                         .onSurface,
@@ -241,7 +244,7 @@ internal fun VideoListItem(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Properties",
+                                stringResource(R.string.ui_properties),
                                 color =
                                     MaterialTheme.colorScheme
                                         .onSurface,
@@ -264,7 +267,7 @@ internal fun VideoListItem(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Delete",
+                                stringResource(R.string.ui_delete),
                                 color =
                                     MaterialTheme.colorScheme
                                         .error,
@@ -320,6 +323,7 @@ internal fun VideoCardItem(
                     },
                 ).combinedClickable(
                     onClick = onVideoClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ).padding(4.dp),
     ) {
@@ -456,7 +460,7 @@ internal fun VideoCardItem(
                     IconButton(onClick = { showMenu = true }) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Options",
+                            contentDescription = stringResource(R.string.ui_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -472,7 +476,7 @@ internal fun VideoCardItem(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Properties",
+                                    stringResource(R.string.ui_properties),
                                     color =
                                         MaterialTheme
                                             .colorScheme
@@ -497,7 +501,7 @@ internal fun VideoCardItem(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Rename",
+                                    stringResource(R.string.ui_rename),
                                     color =
                                         MaterialTheme
                                             .colorScheme
@@ -522,7 +526,7 @@ internal fun VideoCardItem(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Add to Playlist",
+                                    stringResource(R.string.ui_add_to_playlist),
                                     color =
                                         MaterialTheme
                                             .colorScheme
@@ -548,7 +552,7 @@ internal fun VideoCardItem(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Delete",
+                                    stringResource(R.string.ui_delete),
                                     color =
                                         MaterialTheme
                                             .colorScheme

@@ -133,6 +133,15 @@ class AppPreferencesManager
 
         suspend fun setDarkTheme(value: Boolean) = write(KEY_DARK_MODE, value)
 
+        /**
+         * When true the app follows the system's dark/light setting and [getDarkTheme] is only the
+         * fallback. Off by default: the app opens dark unless the user chooses otherwise (UX audit m7
+         * added the choice, not a new default).
+         */
+        suspend fun getFollowSystemTheme(): Boolean = read(KEY_FOLLOW_SYSTEM_THEME, false)
+
+        suspend fun setFollowSystemTheme(value: Boolean) = write(KEY_FOLLOW_SYSTEM_THEME, value)
+
         suspend fun getThemeId(): String = read(KEY_THEME_ID, DEFAULT_THEME_ID)
 
         suspend fun setThemeId(value: String) = write(KEY_THEME_ID, value)
@@ -316,6 +325,7 @@ class AppPreferencesManager
             private val KEY_CONTEXT = stringPreferencesKey("last_playlist_context")
             private val KEY_SESSION = stringPreferencesKey("saved_audio_session")
             private val KEY_DARK_MODE = booleanPreferencesKey("is_dark_mode")
+            private val KEY_FOLLOW_SYSTEM_THEME = booleanPreferencesKey("follow_system_theme")
             private val KEY_THEME_ID = stringPreferencesKey("current_theme_id")
             private val KEY_BRIGHTNESS = floatPreferencesKey("video_brightness")
             private val KEY_FAVORITE_IMAGE_IDS = stringSetPreferencesKey("favorite_image_ids")

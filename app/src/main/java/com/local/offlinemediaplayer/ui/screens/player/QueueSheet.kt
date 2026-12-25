@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,16 +30,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.dragHandle
 import com.local.offlinemediaplayer.ui.components.rememberDragDropState
@@ -56,6 +63,24 @@ internal fun QueueSheetContent(
     onSaveAsPlaylist: () -> Unit,
 ) {
     val listState = rememberLazyListState()
+    // Clearing drops every queued song at once and cannot be undone, so it is confirmed (UX audit m3).
+    var showClearConfirm by rememberSaveable { mutableStateOf(false) }
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text(stringResource(R.string.queue_clear_title)) },
+            text = { Text(stringResource(R.string.queue_clear_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showClearConfirm = false
+                    onClear()
+                }) { Text(stringResource(R.string.queue_clear_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 
     // Local working copy so items can be rearranged live while dragging; the final order is
     // committed to the ViewModel once, when the drag ends. Resyncs whenever the real queue
@@ -94,7 +119,7 @@ internal fun QueueSheetContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Playing Queue",
+                text = stringResource(R.string.ui_playing_queue),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -103,12 +128,12 @@ internal fun QueueSheetContent(
                     IconButton(onClick = onSaveAsPlaylist) {
                         Icon(
                             Icons.AutoMirrored.Outlined.PlaylistAdd,
-                            contentDescription = "Save queue as playlist",
+                            contentDescription = stringResource(R.string.ui_save_queue_as_playlist),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = onClear) {
-                        Text("Clear", color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { showClearConfirm = true }) {
+                        Text(stringResource(R.string.ui_clear), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -151,7 +176,7 @@ internal fun QueueSheetContent(
                     if (isPlaying) {
                         Icon(
                             imageVector = Icons.Default.GraphicEq,
-                            contentDescription = "Playing",
+                            contentDescription = stringResource(R.string.ui_playing),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp),
                         )
@@ -181,7 +206,7 @@ internal fun QueueSheetContent(
                             fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
                         )
                         Text(
-                            text = track.artist ?: "Unknown Artist",
+                            text = track.artist ?: stringResource(R.string.ui_unknown_artist),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
@@ -194,7 +219,7 @@ internal fun QueueSheetContent(
                         IconButton(onClick = { onRemove(track) }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Remove from queue",
+                                contentDescription = stringResource(R.string.ui_remove_from_queue),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -213,7 +238,7 @@ internal fun QueueSheetContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DragHandle,
-                                contentDescription = "Drag to reorder",
+                                contentDescription = stringResource(R.string.ui_drag_to_reorder),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

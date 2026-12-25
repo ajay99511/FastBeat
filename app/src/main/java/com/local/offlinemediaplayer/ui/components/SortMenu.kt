@@ -12,8 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.viewmodel.SortState
 import com.local.offlinemediaplayer.viewmodel.SortableField
 
@@ -61,9 +63,9 @@ fun <T> SortDropdownMenu(
                                 },
                             contentDescription =
                                 if (sortState.ascending) {
-                                    "Sorted ascending"
+                                    stringResource(R.string.ui_sorted_ascending)
                                 } else {
-                                    "Sorted descending"
+                                    stringResource(R.string.ui_sorted_descending)
                                 },
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),

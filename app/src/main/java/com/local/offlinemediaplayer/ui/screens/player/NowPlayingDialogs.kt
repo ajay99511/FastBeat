@@ -21,8 +21,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 
 /** The playback-speed and sleep-timer dialogs reachable from the Now Playing overflow menu. */
@@ -40,7 +43,7 @@ internal fun PlaybackSpeedDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Text("Playback speed", color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_playback_speed), color = MaterialTheme.colorScheme.onSurface)
         },
         text = {
             Column {
@@ -56,12 +59,16 @@ internal fun PlaybackSpeedDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = formatSpeed(speed) + if (speed == 1.0f) " (Normal)" else "",
+                            text = formatSpeed(speed) + if (speed == 1.0f) stringResource(R.string.ui_normal) else "",
                             color = if (isSelected) primaryAccent else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         )
                         if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = "Selected", tint = primaryAccent)
+                            Icon(
+                                Icons.Default.Check,
+                                contentDescription = stringResource(R.string.ui_selected),
+                                tint = primaryAccent,
+                            )
                         }
                     }
                 }
@@ -69,7 +76,7 @@ internal fun PlaybackSpeedDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.ui_close), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -88,12 +95,12 @@ internal fun SleepTimerDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Text("Sleep timer", color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_sleep_timer), color = MaterialTheme.colorScheme.onSurface)
         },
         text = {
             Column {
                 Text(
-                    "Pause playback after:",
+                    stringResource(R.string.ui_pause_playback_after),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -114,12 +121,15 @@ internal fun SleepTimerDialog(
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(Modifier.width(12.dp))
-                        Text("$minutes minutes", color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            pluralStringResource(R.plurals.count_minutes, minutes, minutes),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Available only between 10 PM and 5 AM.",
+                    stringResource(R.string.ui_available_only_between_10_pm_and),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -128,13 +138,13 @@ internal fun SleepTimerDialog(
         confirmButton = {
             if (isActive) {
                 TextButton(onClick = onCancelTimer) {
-                    Text("Cancel timer", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.ui_cancel_timer), color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.ui_close), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )

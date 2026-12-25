@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
@@ -39,6 +42,7 @@ import com.local.offlinemediaplayer.viewmodel.AudioSortOption
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaylistDetailScreen(
@@ -85,6 +89,21 @@ fun PlaylistDetailScreen(
     var searchQuery by remember { mutableStateOf("") }
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    // Removing an item is instant; the snackbar offers it back in its original place (UX audit m3).
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    val removedMessage = stringResource(R.string.undo_playlist_item_removed)
+    val undoLabel = stringResource(R.string.action_undo)
+    val removeWithUndo: (Long) -> Unit = { mediaId ->
+        playlistViewModel.removeSongFromPlaylist(playlistId, mediaId)
+        snackbarScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(removedMessage, undoLabel, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) playlistViewModel.undoRemoveFromPlaylist()
+        }
+    }
     var showSortMenu by remember { mutableStateOf(false) }
     var showAddSongsDialog by remember { mutableStateOf(false) }
 
@@ -193,7 +212,7 @@ fun PlaylistDetailScreen(
                 ) {
                     Icon(
                         Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
                     )
@@ -205,7 +224,7 @@ fun PlaylistDetailScreen(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            "Search ${playlist.name}...",
+                            stringResource(R.string.fmt_search_in, playlist.name),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -223,7 +242,7 @@ fun PlaylistDetailScreen(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.ui_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -244,7 +263,7 @@ fun PlaylistDetailScreen(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(24.dp))
                             .background(
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -255,11 +274,11 @@ fun PlaylistDetailScreen(
                 Box {
                     IconButton(
                         onClick = { showSortMenu = true },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = stringResource(R.string.ui_sort),
                             tint =
                                 if (selectedSort != AudioSortOption.DEFAULT) {
                                     primaryAccent
@@ -332,7 +351,7 @@ fun PlaylistDetailScreen(
                     ) {
                         Icon(
                             Icons.Default.MoreVert,
-                            contentDescription = "Options",
+                            contentDescription = stringResource(R.string.ui_options),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
                         )
@@ -346,7 +365,7 @@ fun PlaylistDetailScreen(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Add songs",
+                                    stringResource(R.string.ui_add_songs),
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             },
@@ -365,7 +384,7 @@ fun PlaylistDetailScreen(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Rename",
+                                    stringResource(R.string.ui_rename),
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             },
@@ -383,12 +402,11 @@ fun PlaylistDetailScreen(
                         )
                         DropdownMenuItem(
                             text = {
-                                Text("Delete", color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error)
                             },
                             onClick = {
                                 showMenu = false
-                                playlistViewModel.deletePlaylist(playlistId)
-                                onBack()
+                                showDeleteDialog = true
                             },
                             leadingIcon = {
                                 Icon(
@@ -427,7 +445,7 @@ fun PlaylistDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "${songs.size} Song${if (songs.size != 1) "s" else ""}",
+                            text = pluralStringResource(R.plurals.count_songs, songs.size, songs.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -446,7 +464,7 @@ fun PlaylistDetailScreen(
                                 trailingIcon = {
                                     Icon(
                                         Icons.Default.Close,
-                                        contentDescription = "Clear Sort",
+                                        contentDescription = stringResource(R.string.ui_clear_sort),
                                         modifier = Modifier.size(14.dp),
                                     )
                                 },
@@ -479,7 +497,7 @@ fun PlaylistDetailScreen(
                     ) {
                         Icon(
                             Icons.Default.PlayArrow,
-                            contentDescription = "Play All",
+                            contentDescription = stringResource(R.string.ui_play_all),
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -500,7 +518,7 @@ fun PlaylistDetailScreen(
                     ) {
                         Icon(
                             Icons.Outlined.Shuffle,
-                            contentDescription = "Shuffle",
+                            contentDescription = stringResource(R.string.ui_shuffle),
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -520,9 +538,9 @@ fun PlaylistDetailScreen(
                         Text(
                             text =
                                 if (searchQuery.isNotEmpty()) {
-                                    "No results found"
+                                    stringResource(R.string.search_no_results, searchQuery)
                                 } else {
-                                    "No songs yet.\nAdd some tracks from the library!"
+                                    stringResource(R.string.ui_no_songs_yet_add_some_tracks)
                                 },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -535,7 +553,7 @@ fun PlaylistDetailScreen(
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Add songs")
+                                Text(stringResource(R.string.ui_add_songs))
                             }
                         }
                     }
@@ -560,7 +578,7 @@ fun PlaylistDetailScreen(
                                 viewModel.playFromPlaylist(playlistId, sortedAndFilteredSongs, index)
                             },
                             onRemove = {
-                                playlistViewModel.removeSongFromPlaylist(playlistId, song.id)
+                                removeWithUndo(song.id)
                             },
                             onPlayNext = { viewModel.playNext(song) },
                             onAddToQueue = { viewModel.addToQueue(song) },
@@ -578,6 +596,17 @@ fun PlaylistDetailScreen(
             )
         }
 
+        if (showDeleteDialog) {
+            com.local.offlinemediaplayer.ui.components.DeletePlaylistDialog(
+                playlistName = playlist.name,
+                onConfirm = {
+                    playlistViewModel.deletePlaylist(playlistId)
+                    onBack()
+                },
+                onDismiss = { showDeleteDialog = false },
+            )
+        }
+
         if (showAddSongsDialog) {
             com.local.offlinemediaplayer.ui.components.AddSongsToPlaylistDialog(
                 allSongs = allAudio,
@@ -587,6 +616,10 @@ fun PlaylistDetailScreen(
             )
         }
 
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
+        )
         MiniPlayer(
             viewModel = viewModel,
             onTap = onNavigateToPlayer,
@@ -655,7 +688,7 @@ fun AudioPlaylistItemCard(
                     ) {
                         Icon(
                             Icons.Default.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = stringResource(R.string.ui_play),
                             tint = Color.White,
                             modifier = Modifier.size(16.dp),
                         )
@@ -690,7 +723,7 @@ fun AudioPlaylistItemCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = song.artist ?: "Unknown",
+                        text = song.artist ?: stringResource(R.string.ui_unknown),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -718,7 +751,7 @@ fun AudioPlaylistItemCard(
                 IconButton(onClick = { showMenu = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Options",
+                        contentDescription = stringResource(R.string.ui_options),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp),
                     )
@@ -731,7 +764,7 @@ fun AudioPlaylistItemCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Play Next",
+                                stringResource(R.string.ui_play_next),
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                         },
@@ -750,7 +783,7 @@ fun AudioPlaylistItemCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Add to Queue",
+                                stringResource(R.string.ui_add_to_queue),
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                         },
@@ -770,7 +803,7 @@ fun AudioPlaylistItemCard(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Remove from Playlist",
+                                    stringResource(R.string.ui_remove_from_playlist),
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             },

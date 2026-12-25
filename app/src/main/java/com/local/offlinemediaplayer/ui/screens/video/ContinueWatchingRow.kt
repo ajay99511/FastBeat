@@ -31,11 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.ContinueWatchingItem
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
@@ -58,7 +60,7 @@ internal fun ContinueWatchingRow(
     val playlist = remember(items) { items.map { it.media } }
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Text(
-            text = "CONTINUE WATCHING",
+            text = stringResource(R.string.ui_continue_watching),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
@@ -128,7 +130,7 @@ private fun ContinueWatchingTile(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
             ) {
                 Text(
-                    text = "${FormatUtils.formatDuration(remaining)} left",
+                    text = stringResource(R.string.fmt_time_left, FormatUtils.formatDuration(remaining)),
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

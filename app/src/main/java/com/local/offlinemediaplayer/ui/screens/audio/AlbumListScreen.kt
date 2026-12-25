@@ -37,17 +37,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.Album
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.components.SortDropdownMenu
 import com.local.offlinemediaplayer.viewmodel.AlbumSortField
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
@@ -64,6 +68,7 @@ fun AlbumListScreen(
     val albums by libraryViewModel.filteredAlbums.collectAsStateWithLifecycle()
     val searchQuery by libraryViewModel.albumSearchQuery.collectAsStateWithLifecycle()
     val sortState by libraryViewModel.albumSortState.collectAsStateWithLifecycle()
+    val isLibraryLoading by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 100.dp else 16.dp
@@ -119,7 +124,7 @@ fun AlbumListScreen(
             isVisible = isSearchVisible,
             query = searchQuery,
             onQueryChange = { libraryViewModel.updateAlbumSearchQuery(it) },
-            placeholderText = "Search albums...",
+            placeholderText = stringResource(R.string.ui_search_albums),
         )
 
         // 2. Control Row (Count + Actions) or Selection Header
@@ -136,12 +141,17 @@ fun AlbumListScreen(
                     IconButton(onClick = { libraryViewModel.toggleAlbumSelectionMode(false) }) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Close Selection",
+                            contentDescription = stringResource(R.string.ui_close_selection),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     Text(
-                        text = "${selectedAlbumIds.size} Selected",
+                        text =
+                            pluralStringResource(
+                                R.plurals.count_selected,
+                                selectedAlbumIds.size,
+                                selectedAlbumIds.size,
+                            ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -159,7 +169,7 @@ fun AlbumListScreen(
                     }) {
                         Icon(
                             Icons.Default.SelectAll,
-                            contentDescription = "Select All",
+                            contentDescription = stringResource(R.string.ui_select_all),
                             tint =
                                 if (allSelected) {
                                     MaterialTheme.colorScheme.primary
@@ -177,7 +187,7 @@ fun AlbumListScreen(
                     }) {
                         Icon(
                             Icons.AutoMirrored.Filled.PlaylistAdd,
-                            contentDescription = "Add to Playlist",
+                            contentDescription = stringResource(R.string.ui_add_to_playlist),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -185,7 +195,7 @@ fun AlbumListScreen(
                     IconButton(onClick = { showDeleteConfirmDialog = true }) {
                         Icon(
                             Icons.Outlined.Delete,
-                            contentDescription = "Delete Selected",
+                            contentDescription = stringResource(R.string.ui_delete_selected),
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -202,7 +212,7 @@ fun AlbumListScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "${albums.size} ALBUMS",
+                    text = pluralStringResource(R.plurals.count_albums, albums.size, albums.size).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
@@ -214,7 +224,14 @@ fun AlbumListScreen(
                     IconButton(onClick = { libraryViewModel.toggleAlbumListView() }) {
                         Icon(
                             imageVector = if (isListView) Icons.Default.GridView else Icons.AutoMirrored.Filled.List,
-                            contentDescription = if (isListView) "Grid View" else "List View",
+                            contentDescription =
+                                if (isListView) {
+                                    stringResource(
+                                        R.string.ui_grid_view,
+                                    )
+                                } else {
+                                    stringResource(R.string.ui_list_view)
+                                },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -224,7 +241,7 @@ fun AlbumListScreen(
                         IconButton(onClick = { showSortMenu = true }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                                contentDescription = "Sort Albums",
+                                contentDescription = stringResource(R.string.ui_sort_albums),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -243,12 +260,11 @@ fun AlbumListScreen(
 
         // 3. Album List / Grid
         if (albums.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    if (searchQuery.isNotEmpty()) "No results found" else "No albums found",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            EmptyState(
+                message = stringResource(R.string.ui_no_albums_found),
+                isLoading = isLibraryLoading,
+                searchQuery = searchQuery,
+            )
         } else {
             if (isListView) {
                 LazyColumn(
@@ -353,6 +369,7 @@ fun AlbumListItem(
                 .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else Color.Transparent)
                 .combinedClickable(
                     onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -360,7 +377,7 @@ fun AlbumListItem(
         if (isSelectionMode) {
             Icon(
                 imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = "Select",
+                contentDescription = stringResource(R.string.ui_select),
                 tint =
                     if (isSelected) {
                         MaterialTheme.colorScheme.primary
@@ -402,7 +419,7 @@ fun AlbumListItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
-                    contentDescription = "Play Album",
+                    contentDescription = stringResource(R.string.ui_play_album),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(14.dp),
                 )
@@ -440,9 +457,9 @@ fun AlbumListItem(
                 )
             }
             Text(
-                text = "${album.songCount} songs",
+                text = pluralStringResource(R.plurals.count_songs, album.songCount, album.songCount),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -466,6 +483,7 @@ fun AlbumItemStyled(
                 .fillMaxWidth()
                 .combinedClickable(
                     onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ),
         shape = RoundedCornerShape(16.dp),
@@ -518,7 +536,7 @@ fun AlbumItemStyled(
                                 } else {
                                     Icons.Default.RadioButtonUnchecked
                                 },
-                            contentDescription = "Select",
+                            contentDescription = stringResource(R.string.ui_select),
                             tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
                             modifier = Modifier.size(24.dp),
                         )
@@ -536,7 +554,7 @@ fun AlbumItemStyled(
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play Album",
+                            contentDescription = stringResource(R.string.ui_play_album),
                             tint = Color.White,
                             modifier = Modifier.size(28.dp),
                         )
@@ -573,13 +591,13 @@ fun AlbumItemStyled(
                     if (album.firstYear != null) {
                         append("${album.firstYear} • ")
                     }
-                    append("${album.songCount} Songs")
+                    append(pluralStringResource(R.plurals.count_songs, album.songCount, album.songCount))
                 }
 
             Text(
                 text = metaText,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }

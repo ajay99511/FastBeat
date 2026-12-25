@@ -14,7 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.screens.playlist.VideoPlaylistDetailScreen
 import com.local.offlinemediaplayer.ui.screens.video.VideoFolderScreen
@@ -95,7 +97,7 @@ fun TwoPaneVideoNavigationHost(
                         libraryViewModel = libraryViewModel,
                         onVideoClick = onVideoClick,
                         videoListOverride = folderVideos,
-                        title = folderVideos.firstOrNull()?.bucketName ?: "Videos",
+                        title = folderVideos.firstOrNull()?.bucketName ?: stringResource(R.string.tab_videos),
                         onBack = {
                             navigator.navigateBack()
                         },
@@ -119,6 +121,6 @@ fun TwoPaneVideoNavigationHost(
 @Composable
 fun EmptyDetailPane() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Select a folder")
+        Text(stringResource(R.string.ui_select_a_folder))
     }
 }

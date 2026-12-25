@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -58,6 +59,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,10 +68,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.Decade
 import com.local.offlinemediaplayer.ui.adaptive.LocalWindowSizeClass
 import com.local.offlinemediaplayer.ui.adaptive.adaptiveGridColumns
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.components.MiniPlayer
 import com.local.offlinemediaplayer.ui.screens.playlist.AudioPlaylistItemCard
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -88,6 +93,7 @@ fun DecadeListScreen(
     onDecadeClick: (Int) -> Unit,
 ) {
     val decades by libraryViewModel.decades.collectAsStateWithLifecycle()
+    val isLibraryLoading by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 100.dp else 16.dp
@@ -100,7 +106,7 @@ fun DecadeListScreen(
                 .background(MaterialTheme.colorScheme.background),
     ) {
         Text(
-            text = "${decades.size} DECADE${if (decades.size != 1) "S" else ""}",
+            text = pluralStringResource(R.plurals.count_decades, decades.size, decades.size).uppercase(),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
@@ -109,12 +115,7 @@ fun DecadeListScreen(
         )
 
         if (decades.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    "No songs found",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            EmptyState(message = stringResource(R.string.ui_no_songs_with_a_release_year), isLoading = isLibraryLoading)
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(adaptiveGridColumns(widthClass)),
@@ -189,7 +190,7 @@ private fun DecadeCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "${decade.songCount} song${if (decade.songCount != 1) "s" else ""}",
+                text = pluralStringResource(R.plurals.count_songs, decade.songCount, decade.songCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -218,7 +219,8 @@ fun DecadeDetailScreen(
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 120.dp else 16.dp
 
-    val title = remember(decadeStart) { if (decadeStart <= 0) "Unknown" else "${decadeStart}s" }
+    val unknownDecade = stringResource(R.string.decade_unknown)
+    val title = remember(decadeStart, unknownDecade) { if (decadeStart <= 0) unknownDecade else "${decadeStart}s" }
 
     // Default order: chronological within the decade, then by title.
     val songs =
@@ -338,7 +340,7 @@ fun DecadeDetailScreen(
                 ) {
                     Icon(
                         Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
                     )
@@ -350,7 +352,7 @@ fun DecadeDetailScreen(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            "Search $title...",
+                            stringResource(R.string.fmt_search_in, title),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -368,7 +370,7 @@ fun DecadeDetailScreen(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.ui_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -389,7 +391,7 @@ fun DecadeDetailScreen(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(24.dp))
                             .background(
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -400,11 +402,11 @@ fun DecadeDetailScreen(
                 Box {
                     IconButton(
                         onClick = { showSortMenu = true },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = stringResource(R.string.ui_sort),
                             tint =
                                 if (selectedSort != AudioSortOption.DEFAULT) {
                                     primaryAccent
@@ -489,7 +491,7 @@ fun DecadeDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "${songs.size} Song${if (songs.size != 1) "s" else ""}",
+                            text = pluralStringResource(R.plurals.count_songs, songs.size, songs.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -508,7 +510,7 @@ fun DecadeDetailScreen(
                                 trailingIcon = {
                                     Icon(
                                         Icons.Default.Close,
-                                        contentDescription = "Clear Sort",
+                                        contentDescription = stringResource(R.string.ui_clear_sort),
                                         modifier = Modifier.size(14.dp),
                                     )
                                 },
@@ -541,7 +543,7 @@ fun DecadeDetailScreen(
                     ) {
                         Icon(
                             Icons.Default.PlayArrow,
-                            contentDescription = "Play All",
+                            contentDescription = stringResource(R.string.ui_play_all),
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -562,7 +564,7 @@ fun DecadeDetailScreen(
                     ) {
                         Icon(
                             Icons.Outlined.Shuffle,
-                            contentDescription = "Shuffle",
+                            contentDescription = stringResource(R.string.ui_shuffle),
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -581,9 +583,9 @@ fun DecadeDetailScreen(
                     Text(
                         text =
                             if (searchQuery.isNotEmpty()) {
-                                "No results found"
+                                stringResource(R.string.search_no_results, searchQuery)
                             } else {
-                                "No songs in this decade"
+                                stringResource(R.string.ui_no_songs_in_this_decade)
                             },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

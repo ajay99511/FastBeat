@@ -1,5 +1,6 @@
 package com.local.offlinemediaplayer.ui.screens.audio
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.local.offlinemediaplayer.FeatureFlags
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
@@ -37,21 +40,22 @@ import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
 import kotlinx.coroutines.launch
 
 private enum class AudioLibraryTab(
-    val title: String,
+    @StringRes val titleRes: Int,
 ) {
-    TRACKS("TRACKS"),
-    ALBUMS("ALBUMS"),
-    PLAYLISTS("PLAYLISTS"),
-    ARTISTS("ARTISTS"),
-    DECADES("DECADES"),
-    SHRINK_IT("SHRINK-IT"),
+    TRACKS(R.string.audio_tab_tracks),
+    ALBUMS(R.string.audio_tab_albums),
+    PLAYLISTS(R.string.audio_tab_playlists),
+    ARTISTS(R.string.audio_tab_artists),
+    DECADES(R.string.audio_tab_decades),
+    SHRINK_IT(R.string.audio_tab_shrink_it),
 }
 
 private fun visibleAudioTabs(enableArtists: Boolean = FeatureFlags.ENABLE_ARTISTS_TAB): List<AudioLibraryTab> =
     AudioLibraryTab.entries.filter { tab -> tab != AudioLibraryTab.ARTISTS || enableArtists }
 
-internal fun visibleAudioLibraryTabTitles(enableArtists: Boolean = FeatureFlags.ENABLE_ARTISTS_TAB): List<String> =
-    visibleAudioTabs(enableArtists).map { it.title }
+/** String resources of the visible tabs, in order. Resource ids, so the check is locale-independent. */
+internal fun visibleAudioLibraryTabTitles(enableArtists: Boolean = FeatureFlags.ENABLE_ARTISTS_TAB): List<Int> =
+    visibleAudioTabs(enableArtists).map { it.titleRes }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -138,7 +142,7 @@ fun AudioLibraryScreen(
                         },
                         text = {
                             Text(
-                                text = tab.title,
+                                text = stringResource(tab.titleRes).uppercase(),
                                 fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal,
                                 letterSpacing = 1.sp,
                                 color = if (selectedTabIndex == index) primaryAccent else inactiveColor,

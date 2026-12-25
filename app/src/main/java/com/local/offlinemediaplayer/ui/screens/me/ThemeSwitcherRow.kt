@@ -13,8 +13,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.OpenWith
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -23,10 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.theme.AccentContrast
 
 /**
@@ -48,23 +50,23 @@ internal fun ThemeSwitcherRow(
     ) {
         ThemeButton(
             icon = Icons.Filled.Bolt,
-            label = "Orange theme",
+            label = stringResource(R.string.theme_amber_horizon),
             color = Color(0xFFFF5500),
             isActive = activeThemeId == "orange",
             onClick = { onThemeSelected("orange") },
         )
         Spacer(modifier = Modifier.width(24.dp))
         ThemeButton(
-            icon = Icons.Filled.Star,
-            label = "Blue theme",
+            icon = Icons.Filled.Waves,
+            label = stringResource(R.string.theme_digital_waves),
             color = Color(0xFF00E5FF),
             isActive = activeThemeId == "blue",
             onClick = { onThemeSelected("blue") },
         )
         Spacer(modifier = Modifier.width(24.dp))
         ThemeButton(
-            icon = Icons.Filled.OpenWith,
-            label = "Green theme",
+            icon = Icons.Filled.Eco,
+            label = stringResource(R.string.theme_eco_frequency),
             color = Color(0xFF22C55E),
             isActive = activeThemeId == "green",
             onClick = { onThemeSelected("green") },

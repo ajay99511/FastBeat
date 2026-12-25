@@ -3,7 +3,7 @@
 
 # FastBeat feature map
 
-**29 built features** and **1 planned** across 8 areas, covering **162 source files** and **58 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
+**29 built features** and **1 planned** across 8 areas, covering **163 source files** and **59 test files**. Every Kotlin file in the app belongs to at least one feature; CI checks it.
 
 - **Find a feature's code:** pick it in the graph or the [index](#index), then open its section.
 - **Find a file's feature:** `python tools/feature_map.py which <path>`
@@ -24,7 +24,7 @@ flowchart TB
   area_images["Images<br/>1 feature · 16 files"]
   area_insights["Me and insights<br/>3 features · 24 files"]
   area_playback["Playback<br/>5 features · 16 files"]
-  area_library["Library and collections<br/>4 features · 32 files"]
+  area_library["Library and collections<br/>4 features · 33 files"]
   area_settings["Settings and onboarding<br/>4 features + 1 planned · 10 files"]
   area_video -->|4| area_library
   area_video -->|2| area_playback
@@ -62,7 +62,7 @@ flowchart TB
 | [Mini player](#mini-player) | Playback | Bar above the tabs while audio plays | shipped | 1 | 1 | [Playback engine](#playback-engine) | [Music library](#music-library), [Playlists](#playlists), [Smart playlists](#smart-playlists) |
 | [Now playing](#now-playing) | Playback | Tap the mini player | shipped | 5 | 1 | [Playback engine](#playback-engine), [Play queue](#play-queue), [Equalizer](#equalizer), [Playlists](#playlists) | — |
 | [Equalizer](#equalizer) | Playback | Now playing: Equalizer | shipped | 2 | 0 | [Playback engine](#playback-engine) | [Now playing](#now-playing) |
-| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 9 | 1 | — | [Backup and restore](#backup-restore), [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
+| [Media scan, search and sort](#media-library) | Library and collections | Every tab's list: pull to refresh, search box, sort menu | shipped | 10 | 2 | — | [Backup and restore](#backup-restore), [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library) |
 | [Delete, rename and properties](#media-management) | Library and collections | Long-press or overflow menu on any item | shipped | 6 | 3 | [Media scan, search and sort](#media-library), [Playlists](#playlists) | [Image gallery](#image-gallery), [Music library](#music-library), [Video library](#video-library) |
 | [Playlists](#playlists) | Library and collections | Music tab and Video tab: Playlists | shipped | 8 | 1 | [Media scan, search and sort](#media-library), [Playback engine](#playback-engine), [Mini player](#mini-player) | [Backup and restore](#backup-restore), [Delete, rename and properties](#media-management), [Music library](#music-library), [Now playing](#now-playing), [Smart playlists](#smart-playlists), [Video library](#video-library), [Video player](#video-player) |
 | [Backup and restore](#backup-restore) | Library and collections | Me tab: Backup & restore | shipped | 11 | 4 | [Playlists](#playlists), [Play tracking](#play-tracking), [Media scan, search and sort](#media-library), [Video bookmarks](#bookmarks), [Continue watching](#continue-watching), [Crash diagnostics](#crash-diagnostics) | — |
@@ -702,7 +702,7 @@ Cross-media capabilities: discovering files on the device, managing them, and gr
 ```mermaid
 flowchart LR
   subgraph area_library["Library and collections"]
-    media_library["Media scan, search and sort<br/>9 files · 1 test"]
+    media_library["Media scan, search and sort<br/>10 files · 2 tests"]
     media_management["Delete, rename and properties<br/>6 files · 3 tests"]
     playlists["Playlists<br/>8 files · 1 test"]
     backup_restore["Backup and restore<br/>11 files · 4 tests"]
@@ -750,13 +750,14 @@ provides the search and sort every list uses. The one place the device's files e
 
 **Used by:** [Backup and restore](#backup-restore), [Image gallery](#image-gallery), [Delete, rename and properties](#media-management), [Music library](#music-library), [Playback engine](#playback-engine), [Playlists](#playlists), [Smart playlists](#smart-playlists), [Video library](#video-library)  
 
-<details><summary>Source (9)</summary>
+<details><summary>Source (10)</summary>
 
 - [`data/ThumbnailManager.kt`](../../app/src/main/java/com/local/offlinemediaplayer/data/ThumbnailManager.kt)
 - [`model/Album.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/Album.kt)
 - [`model/MediaFile.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/MediaFile.kt)
 - [`model/VideoFolder.kt`](../../app/src/main/java/com/local/offlinemediaplayer/model/VideoFolder.kt)
 - [`repository/MediaRepository.kt`](../../app/src/main/java/com/local/offlinemediaplayer/repository/MediaRepository.kt)
+- [`ui/components/EmptyState.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/EmptyState.kt)
 - [`ui/components/SearchComponents.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/SearchComponents.kt)
 - [`ui/components/SortMenu.kt`](../../app/src/main/java/com/local/offlinemediaplayer/ui/components/SortMenu.kt)
 - [`viewmodel/LibraryViewModel.kt`](../../app/src/main/java/com/local/offlinemediaplayer/viewmodel/LibraryViewModel.kt) — shared by 4 features
@@ -764,8 +765,9 @@ provides the search and sort every list uses. The one place the device's files e
 
 </details>
 
-<details><summary>Tests (1)</summary>
+<details><summary>Tests (2)</summary>
 
+- [`ui/UxAuditRegressionTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/ui/UxAuditRegressionTest.kt)
 - [`viewmodel/SortingTest.kt`](../../app/src/test/java/com/local/offlinemediaplayer/viewmodel/SortingTest.kt)
 
 </details>

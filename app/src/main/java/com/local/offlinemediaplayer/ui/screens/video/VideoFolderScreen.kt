@@ -21,14 +21,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.screens.playlist.PlaylistListScreen
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
@@ -67,6 +70,7 @@ fun VideoFolderScreen(
 
     // Refresh State
     val isRefreshing by libraryViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isLibraryLoading by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
 
     // Deletion Flow Handling
     val intentLauncher =
@@ -121,11 +125,11 @@ fun VideoFolderScreen(
             onQueryChange = { libraryViewModel.updateFolderSearchQuery(it) },
             placeholderText =
                 "Search ${if (pagerState.currentPage == 0) {
-                    "folders"
+                    stringResource(R.string.ui_folders_2)
                 } else if (pagerState.currentPage == 1) {
-                    "movies"
+                    stringResource(R.string.ui_movies)
                 } else {
-                    "playlists"
+                    stringResource(R.string.ui_playlists_3)
                 }}...",
         )
 
@@ -154,7 +158,9 @@ fun VideoFolderScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    val tabs = listOf("FOLDERS", "MOVIES", "PLAYLISTS")
+                    val tabs =
+                        listOf(R.string.video_tab_folders, R.string.video_tab_movies, R.string.video_tab_playlists)
+                            .map { stringResource(it).uppercase() }
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = pagerState.currentPage == index,
@@ -197,7 +203,7 @@ fun VideoFolderScreen(
                             } else {
                                 Icons.Default.GridView
                             },
-                        contentDescription = "Change View",
+                        contentDescription = stringResource(R.string.ui_change_view),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
                     )
@@ -234,15 +240,13 @@ fun VideoFolderScreen(
                             searchQuery.isEmpty() && continueWatching.isNotEmpty()
 
                         if (filteredFolders.isEmpty() && !showContinueWatching) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    "No folders found",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            EmptyState(
+                                message = stringResource(R.string.ui_no_video_folders_found),
+                                isLoading = isLibraryLoading,
+                                searchQuery = searchQuery,
+                                actionLabel = stringResource(R.string.action_refresh),
+                                onAction = { libraryViewModel.scanMedia() },
+                            )
                         } else {
                             if (isGridView) {
                                 val widthClass = com.local.offlinemediaplayer.ui.adaptive.LocalWindowSizeClass.current

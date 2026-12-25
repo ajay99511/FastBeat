@@ -27,10 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.viewmodel.LibraryStats
 
@@ -73,7 +77,8 @@ internal fun LibraryStatsSection(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "LIBRARY STATS",
+                text = stringResource(R.string.ui_library_stats),
+                modifier = Modifier.semantics { heading() },
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -90,13 +95,13 @@ internal fun LibraryStatsSection(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.MusicNote,
                 count = stats.songCount,
-                label = "SONGS",
+                label = stringResource(R.string.ui_songs),
             )
             StatCard(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.VideoLibrary,
                 count = stats.videoCount,
-                label = "VIDEOS",
+                label = stringResource(R.string.ui_videos),
             )
         }
 
@@ -107,13 +112,13 @@ internal fun LibraryStatsSection(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.Image,
                 count = stats.imageCount,
-                label = "IMAGES",
+                label = stringResource(R.string.ui_images),
             )
             StatCard(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.Star,
                 count = stats.playlistCount,
-                label = "PLAYLISTS",
+                label = stringResource(R.string.ui_playlists),
             )
         }
 
@@ -153,7 +158,7 @@ private fun StorageCard(stats: LibraryStats) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Total Storage Used",
+                    text = stringResource(R.string.ui_total_storage_used),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     // Weighted so it is the side that yields. A `Row` measures its unweighted
@@ -179,9 +184,9 @@ private fun StorageCard(stats: LibraryStats) {
             Text(
                 text =
                     listOf(
-                        "Audio ${FormatUtils.formatSize(stats.audioStorageBytes)}",
-                        "Video ${FormatUtils.formatSize(stats.videoStorageBytes)}",
-                        "Images ${FormatUtils.formatSize(stats.imageStorageBytes)}",
+                        stringResource(R.string.fmt_storage_audio, FormatUtils.formatSize(stats.audioStorageBytes)),
+                        stringResource(R.string.fmt_storage_video, FormatUtils.formatSize(stats.videoStorageBytes)),
+                        stringResource(R.string.fmt_storage_images, FormatUtils.formatSize(stats.imageStorageBytes)),
                     ).joinToString("  ·  "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

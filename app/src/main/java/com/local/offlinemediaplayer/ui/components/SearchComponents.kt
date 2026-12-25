@@ -9,9 +9,11 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Search
@@ -22,10 +24,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 
 @Composable
@@ -36,6 +46,8 @@ fun CollapsibleSearchBox(
     placeholderText: String,
 ) {
     val primaryAccent = LocalAppTheme.current.primaryColor
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
 
     AnimatedVisibility(
         visible = isVisible,
@@ -47,7 +59,7 @@ fun CollapsibleSearchBox(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .height(52.dp)
+                    .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(50))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
@@ -57,7 +69,7 @@ fun CollapsibleSearchBox(
                 placeholder = {
                     Text(
                         placeholderText,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -65,7 +77,7 @@ fun CollapsibleSearchBox(
                     Icon(
                         Icons.Outlined.Search,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 trailingIcon = {
@@ -73,7 +85,7 @@ fun CollapsibleSearchBox(
                         IconButton(onClick = { onQueryChange("") }) {
                             Icon(
                                 Icons.Default.Close,
-                                null,
+                                stringResource(R.string.action_clear_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -90,8 +102,13 @@ fun CollapsibleSearchBox(
                         unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
         }
+        // Opening search is a request to type: focus the field so it takes one tap, not two
+        // (UX audit m6). Runs when the box appears, not on every recomposition.
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
     }
 }

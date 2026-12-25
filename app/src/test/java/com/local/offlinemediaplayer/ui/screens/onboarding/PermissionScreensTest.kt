@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  *
  * These three screens are the entire permission UI, and the distinction between them matters more
  * than it looks. Android stops showing the system dialog once a user has denied twice; from that
- * point "Try Again" is a dead end and only Settings can recover the app. Getting the wrong screen
+ * point "Allow access" is a dead end and only Settings can recover the app. Getting the wrong screen
  * in front of the user is therefore not cosmetic — it is the difference between a recoverable state
  * and an app that appears permanently broken.
  *
@@ -39,12 +39,12 @@ class PermissionScreensTest {
             OfflineMediaPlayerTheme { PermissionRequestScreen(onRequestPermission = { requests++ }) }
         }
 
-        compose.onNodeWithText("Storage Permission Required").assertIsDisplayed()
+        compose.onNodeWithText("Let FastBeat see your media").assertIsDisplayed()
         compose
-            .onNodeWithText("This app needs access to your media files to play videos and music.")
+            .onNodeWithText("Everything stays on your phone", substring = true)
             .assertIsDisplayed()
 
-        compose.onNodeWithText("Grant Permission").performClick()
+        compose.onNodeWithText("Continue").performClick()
 
         assertEquals("the button must actually launch the request", 1, requests)
     }
@@ -56,7 +56,7 @@ class PermissionScreensTest {
             OfflineMediaPlayerTheme { PermissionRequestScreen(onRequestPermission = {}) }
         }
 
-        compose.onNodeWithText("Open App Settings").assertDoesNotExist()
+        compose.onNodeWithText("Open app settings").assertDoesNotExist()
     }
 
     // ------------------------------------------------------------------ rationale (can ask again)
@@ -69,8 +69,8 @@ class PermissionScreensTest {
             }
         }
 
-        compose.onNodeWithText("Permission Denied").assertIsDisplayed()
-        compose.onNodeWithText("Try Again").assertIsDisplayed()
+        compose.onNodeWithText("Media access was not allowed").assertIsDisplayed()
+        compose.onNodeWithText("Allow access").assertIsDisplayed()
     }
 
     @Test
@@ -86,7 +86,7 @@ class PermissionScreensTest {
             }
         }
 
-        compose.onNodeWithText("Try Again").performClick()
+        compose.onNodeWithText("Allow access").performClick()
 
         assertEquals(1, requests)
         assertEquals("retrying must not bounce the user out to Settings", 0, settings)
@@ -110,7 +110,7 @@ class PermissionScreensTest {
             }
         }
 
-        compose.onNodeWithText("Open App Settings").performClick()
+        compose.onNodeWithText("Open app settings").performClick()
 
         assertEquals(1, settings)
         assertEquals("the two buttons are not the same action", 0, requests)
@@ -119,7 +119,7 @@ class PermissionScreensTest {
     // ------------------------------------------------------------------ permanent denial
 
     /**
-     * Once the denial is permanent, the retry route must be gone. Leaving a "Try Again" button here
+     * Once the denial is permanent, the retry route must be gone. Leaving a "Allow access" button here
      * would give the user a button that silently does nothing, because the system will no longer
      * show the dialog.
      */
@@ -129,9 +129,9 @@ class PermissionScreensTest {
             OfflineMediaPlayerTheme { PermissionSettingsScreen(onOpenSettings = {}) }
         }
 
-        compose.onNodeWithText("Media Access Needed").assertIsDisplayed()
-        compose.onNodeWithText("Open App Settings").assertIsDisplayed()
-        compose.onNodeWithText("Try Again").assertDoesNotExist()
+        compose.onNodeWithText("Media access is turned off").assertIsDisplayed()
+        compose.onNodeWithText("Open app settings").assertIsDisplayed()
+        compose.onNodeWithText("Allow access").assertDoesNotExist()
     }
 
     @Test
@@ -141,7 +141,7 @@ class PermissionScreensTest {
             OfflineMediaPlayerTheme { PermissionSettingsScreen(onOpenSettings = { settings++ }) }
         }
 
-        compose.onNodeWithText("Open App Settings").performClick()
+        compose.onNodeWithText("Open app settings").performClick()
 
         assertEquals(1, settings)
     }

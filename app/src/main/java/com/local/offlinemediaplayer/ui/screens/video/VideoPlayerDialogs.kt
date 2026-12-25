@@ -38,21 +38,31 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
+import com.local.offlinemediaplayer.data.db.BookmarkEntity
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.TrackInfo
+import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /**
@@ -66,7 +76,11 @@ internal fun BookmarksDialog(
     onSeek: (Long) -> Unit,
 ) {
     val bookmarks by viewModel.currentBookmarks.collectAsStateWithLifecycle()
-    var newLabel by remember { mutableStateOf("") }
+    var newLabel by rememberSaveable { mutableStateOf("") }
+    val chapterAtLabel = stringResource(R.string.fmt_chapter_at, FormatUtils.formatDuration(currentPosition))
+    // The bookmark just deleted, offered back until the undo bar times out (UX audit m3).
+    var recentlyDeleted by remember { mutableStateOf<BookmarkEntity?>(null) }
+    UndoTimeoutEffect(recentlyDeleted) { recentlyDeleted = null }
 
     Box(
         modifier =
@@ -87,7 +101,7 @@ internal fun BookmarksDialog(
                     .padding(16.dp),
         ) {
             Text(
-                "Bookmarks / Chapters",
+                stringResource(R.string.ui_bookmarks_chapters),
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
             )
@@ -98,7 +112,7 @@ internal fun BookmarksDialog(
                 OutlinedTextField(
                     value = newLabel,
                     onValueChange = { newLabel = it },
-                    placeholder = { Text("Chapter Name", color = Color.Gray) },
+                    placeholder = { Text(stringResource(R.string.ui_chapter_name), color = Color.Gray) },
                     modifier = Modifier.weight(1f),
                     colors =
                         OutlinedTextFieldDefaults.colors(
@@ -114,14 +128,14 @@ internal fun BookmarksDialog(
                     onClick = {
                         val label =
                             if (newLabel.isBlank()) {
-                                "Chapter at ${FormatUtils.formatDuration(currentPosition)}"
+                                chapterAtLabel
                             } else {
                                 newLabel
                             }
                         viewModel.addBookmark(currentPosition, label)
                         newLabel = ""
                     },
-                ) { Icon(Icons.Default.Add, null) }
+                ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.bookmark_add)) }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -156,16 +170,25 @@ internal fun BookmarksDialog(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                        IconButton(onClick = { viewModel.deleteBookmark(bookmark.id) }) {
+                        IconButton(onClick = {
+                            recentlyDeleted = bookmark
+                            viewModel.deleteBookmark(bookmark.id)
+                        }) {
                             Icon(
                                 Icons.Default.Delete,
-                                "Delete bookmark",
+                                stringResource(R.string.bookmark_delete),
                                 tint = Color.Gray,
                                 modifier = Modifier.size(20.dp),
                             )
                         }
                     }
                 }
+            }
+            recentlyDeleted?.let { deleted ->
+                BookmarkUndoBar(onUndo = {
+                    viewModel.restoreBookmark(deleted)
+                    recentlyDeleted = null
+                })
             }
         }
     }
@@ -178,6 +201,8 @@ internal fun BookmarksDialog(
 @Composable
 internal fun TrackSelectionDialog(
     title: String,
+    // Which variant this is. Decided by the caller, never by comparing the (translated) title.
+    isSubtitles: Boolean,
     tracks: List<TrackInfo>,
     showOffOption: Boolean,
     isOffSelected: Boolean,
@@ -213,7 +238,7 @@ internal fun TrackSelectionDialog(
                     ).clickable(enabled = false) {}, // Prevent clicks from closing dialog
         ) {
             Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                TrackSelectionHeader(title = title, primaryAccent = primaryAccent)
+                TrackSelectionHeader(title = title, isSubtitles = isSubtitles, primaryAccent = primaryAccent)
 
                 Spacer(modifier = Modifier.height(16.dp))
                 HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
@@ -228,7 +253,7 @@ internal fun TrackSelectionDialog(
                     if (showOffOption) {
                         item {
                             TrackItem(
-                                name = "Off",
+                                name = stringResource(R.string.video_track_off),
                                 isSelected = isOffSelected,
                                 primaryAccent = primaryAccent,
                                 onClick = onOffSelected,
@@ -241,10 +266,10 @@ internal fun TrackSelectionDialog(
                         item {
                             Text(
                                 text =
-                                    if (title == "Subtitles") {
-                                        "No subtitles available"
+                                    if (isSubtitles) {
+                                        stringResource(R.string.ui_no_subtitles_available)
                                     } else {
-                                        "No audio tracks available"
+                                        stringResource(R.string.ui_no_audio_tracks_available)
                                     },
                                 color = Color.White.copy(alpha = 0.5f),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -282,7 +307,7 @@ internal fun TrackSelectionDialog(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Add subtitle file")
+                        Text(stringResource(R.string.ui_add_subtitle_file))
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                 }
@@ -291,7 +316,7 @@ internal fun TrackSelectionDialog(
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) { Text("Close", color = primaryAccent) }
+                ) { Text(stringResource(R.string.ui_close), color = primaryAccent) }
             }
         }
     }
@@ -326,7 +351,14 @@ private fun TrackItem(
                 } else {
                     Icons.Default.RadioButtonUnchecked
                 },
-            contentDescription = if (isSelected) "Selected" else "Not selected",
+            contentDescription =
+                if (isSelected) {
+                    stringResource(
+                        R.string.ui_selected,
+                    )
+                } else {
+                    stringResource(R.string.ui_not_selected)
+                },
             tint = if (isSelected) primaryAccent else Color.White.copy(alpha = 0.5f),
             modifier = Modifier.size(20.dp),
         )
@@ -344,6 +376,7 @@ private fun TrackItem(
 @Composable
 private fun TrackSelectionHeader(
     title: String,
+    isSubtitles: Boolean,
     primaryAccent: Color,
 ) {
     Row(
@@ -352,7 +385,7 @@ private fun TrackSelectionHeader(
     ) {
         Icon(
             imageVector =
-                if (title == "Subtitles") {
+                if (isSubtitles) {
                     Icons.Default.Subtitles
                 } else {
                     Icons.Default.Audiotrack
@@ -370,5 +403,50 @@ private fun TrackSelectionHeader(
                     fontWeight = FontWeight.Bold,
                 ),
         )
+    }
+}
+
+/** How long a deleted bookmark is offered back, before accessibility scaling. */
+private const val UNDO_TIMEOUT_MS = 5_000L
+
+/** Clears an undo offer after the accessibility-adjusted timeout. */
+@Composable
+private fun UndoTimeoutEffect(
+    pending: Any?,
+    onTimeout: () -> Unit,
+) {
+    val accessibilityManager = LocalAccessibilityManager.current
+    if (pending == null) return
+    LaunchedEffect(pending) {
+        delay(
+            accessibilityManager?.calculateRecommendedTimeoutMillis(
+                UNDO_TIMEOUT_MS,
+                containsText = true,
+                containsControls = true,
+            ) ?: UNDO_TIMEOUT_MS,
+        )
+        onTimeout()
+    }
+}
+
+/** "Bookmark deleted · Undo", announced politely to screen readers. */
+@Composable
+private fun BookmarkUndoBar(onUndo: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.undo_bookmark_deleted),
+            color = Color.White,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onUndo) { Text(stringResource(R.string.action_undo)) }
     }
 }

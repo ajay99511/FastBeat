@@ -9,10 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.local.offlinemediaplayer.R
 
 @Composable
 fun VideoHeader() {
@@ -74,7 +76,7 @@ fun VideoHeader() {
             Spacer(modifier = Modifier.width(12.dp))
 
             Text(
-                text = "VIDEO PLAYER",
+                text = stringResource(R.string.ui_video_player),
                 style =
                     MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,

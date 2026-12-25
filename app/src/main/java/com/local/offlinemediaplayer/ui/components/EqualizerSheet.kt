@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -26,6 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -139,11 +143,13 @@ fun EqualizerSheet(
                             .alpha(controlsAlpha),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val frequency = formatFrequency(band.centerFreqHz)
+                    val gain = formatGain(levelMb)
                     Text(
-                        text = formatFrequency(band.centerFreqHz),
+                        text = frequency,
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.End,
-                        modifier = Modifier.width(56.dp),
+                        modifier = Modifier.widthIn(min = 56.dp).clearAndSetSemantics { },
                     )
                     Slider(
                         value = levelMb.toFloat(),
@@ -153,13 +159,20 @@ fun EqualizerSheet(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .padding(horizontal = 12.dp),
+                                .padding(horizontal = 12.dp)
+                                // Without these TalkBack read "slider, 50%" for every band: no
+                                // frequency, no dB (UX audit M8). The labels either side are
+                                // folded in here instead of being read as separate stops.
+                                .semantics {
+                                    contentDescription = frequency
+                                    stateDescription = gain
+                                },
                     )
                     Text(
-                        text = formatGain(levelMb),
+                        text = gain,
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.End,
-                        modifier = Modifier.width(48.dp),
+                        modifier = Modifier.widthIn(min = 48.dp).clearAndSetSemantics { },
                     )
                 }
             }
@@ -217,6 +230,7 @@ private fun EffectStrengthSlider(
             onValueChange = { onChange(it.roundToInt()) },
             valueRange = 0f..1000f,
             enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = label },
         )
     }
 }

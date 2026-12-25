@@ -21,11 +21,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -171,7 +174,7 @@ fun MiniPlayerContent(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = track.artist ?: "Unknown Artist",
+                            text = track.artist ?: stringResource(R.string.ui_unknown_artist),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -218,11 +221,11 @@ private fun MiniPlayerTransportControls(
         IconButton(
             onClick = onPrevious,
             enabled = hasPrevious,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(48.dp),
         ) {
             Icon(
                 imageVector = Icons.Default.SkipPrevious,
-                contentDescription = "Previous",
+                contentDescription = stringResource(R.string.ui_previous),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp),
             )
@@ -232,11 +235,12 @@ private fun MiniPlayerTransportControls(
         Box(
             modifier =
                 Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .shadow(6.dp, CircleShape, spotColor = primaryAccent.copy(alpha = 0.4f))
                     .clip(CircleShape)
                     .background(gradientBrush)
-                    .clickable(onClick = onPlayPause),
+                    // Role.Button so TalkBack says "Play, button", like the IconButtons beside it.
+                    .clickable(role = Role.Button, onClick = onPlayPause),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -246,7 +250,14 @@ private fun MiniPlayerTransportControls(
                     } else {
                         Icons.Default.PlayArrow
                     },
-                contentDescription = if (isPlaying) "Pause" else "Play",
+                contentDescription =
+                    if (isPlaying) {
+                        stringResource(
+                            R.string.ui_pause,
+                        )
+                    } else {
+                        stringResource(R.string.ui_play)
+                    },
                 tint = Color.White,
                 modifier = Modifier.size(26.dp),
             )
@@ -255,11 +266,11 @@ private fun MiniPlayerTransportControls(
         IconButton(
             onClick = onNext,
             enabled = hasNext,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(48.dp),
         ) {
             Icon(
                 imageVector = Icons.Default.SkipNext,
-                contentDescription = "Next",
+                contentDescription = stringResource(R.string.ui_next),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp),
             )

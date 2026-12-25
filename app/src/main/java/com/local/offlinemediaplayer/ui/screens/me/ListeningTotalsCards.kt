@@ -22,10 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.ListeningRecords
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.viewmodel.ListeningTotals
@@ -66,7 +71,8 @@ internal fun AllTimeCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "ALL TIME",
+                    text = stringResource(R.string.ui_all_time),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -79,12 +85,19 @@ internal fun AllTimeCard(
                 AllTimeFigure(
                     modifier = Modifier.weight(1f),
                     value = FormatUtils.formatMinutesToHours(totals.lifetimeMinutes),
-                    label = "Played",
+                    label = stringResource(R.string.ui_played),
                 )
                 AllTimeFigure(
                     modifier = Modifier.weight(1f),
                     value = "${totals.lifetimePlays}",
-                    label = if (totals.lifetimePlays == 1) "Track played" else "Tracks played",
+                    label =
+                        if (totals.lifetimePlays ==
+                            1
+                        ) {
+                            stringResource(R.string.ui_track_played)
+                        } else {
+                            stringResource(R.string.ui_tracks_played)
+                        },
                 )
             }
 
@@ -93,8 +106,15 @@ internal fun AllTimeCard(
             Text(
                 text =
                     totals.firstActiveDay
-                        ?.let { "Listening since ${FormatUtils.formatDate(it / MILLIS_PER_SECOND)}" }
-                        ?: "Play something and this starts filling in",
+                        ?.let {
+                            stringResource(
+                                R.string.fmt_listening_since,
+                                FormatUtils.formatDate(
+                                    it / MILLIS_PER_SECOND,
+                                ),
+                            )
+                        }
+                        ?: stringResource(R.string.ui_play_something_and_this_starts_filling),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -152,7 +172,8 @@ internal fun RecordsCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "RECORDS",
+                    text = stringResource(R.string.ui_records),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -162,16 +183,16 @@ internal fun RecordsCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             RecordRow(
-                label = "Longest streak",
+                label = stringResource(R.string.ui_longest_streak),
                 value =
                     if (records.longestStreakDays > 0) {
-                        "${records.longestStreakDays} day${if (records.longestStreakDays != 1) "s" else ""}"
+                        pluralStringResource(R.plurals.count_days, records.longestStreakDays, records.longestStreakDays)
                     } else {
                         null
                     },
             )
             RecordRow(
-                label = "Best day",
+                label = stringResource(R.string.ui_best_day),
                 value =
                     records.bestDay?.let {
                         "${FormatUtils.formatMinutesToHours(records.bestDayMinutes)} · " +
@@ -179,7 +200,7 @@ internal fun RecordsCard(
                     },
             )
             RecordRow(
-                label = "Busiest day of the week",
+                label = stringResource(R.string.ui_busiest_day_of_the_week),
                 value =
                     records.busiestWeekday?.let { weekday ->
                         "${weekdayName(weekday)} · " +
@@ -220,7 +241,7 @@ private fun RecordRow(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = value ?: "Not set yet",
+            text = value ?: stringResource(R.string.ui_not_set_yet),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (value != null) FontWeight.Bold else FontWeight.Normal,
             color =

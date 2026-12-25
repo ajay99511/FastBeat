@@ -201,6 +201,12 @@ interface MediaDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addMediaToPlaylist(crossRef: PlaylistMediaCrossRef)
 
+    @Query("SELECT * FROM playlist_media_cross_ref WHERE playlistId = :playlistId AND mediaId = :mediaId LIMIT 1")
+    suspend fun getPlaylistMediaRef(
+        playlistId: String,
+        mediaId: Long,
+    ): PlaylistMediaCrossRef?
+
     @Query("DELETE FROM playlist_media_cross_ref WHERE playlistId = :playlistId AND mediaId = :mediaId")
     suspend fun removeMediaFromPlaylist(
         playlistId: String,

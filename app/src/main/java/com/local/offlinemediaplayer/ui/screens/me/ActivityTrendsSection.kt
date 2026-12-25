@@ -42,8 +42,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -54,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.ActivityBucket
 import com.local.offlinemediaplayer.domain.StatsRange
 import com.local.offlinemediaplayer.ui.common.FormatUtils
@@ -90,7 +93,8 @@ internal fun ActivityTrendsSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "ACTIVITY TRENDS",
+                text = stringResource(R.string.ui_activity_trends),
+                modifier = Modifier.semantics { heading() },
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
