@@ -27,9 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
@@ -229,9 +232,22 @@ fun VideoPlayerScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(isControlsVisible, player?.isPlaying, showBookmarksDialog) {
+    // WCAG 2.2.1: a fixed 3 s hide is too fast for screen-reader and switch users, who need time to
+    // reach each control. The system's recommended timeout honours the user's "Time to take action"
+    // setting and grows when an accessibility service is on (UX audit M3).
+    val accessibilityManager = LocalAccessibilityManager.current
+    val controlsTimeoutMs =
+        remember(accessibilityManager) {
+            accessibilityManager?.calculateRecommendedTimeoutMillis(
+                originalTimeoutMillis = CONTROLS_AUTO_HIDE_MS,
+                containsIcons = true,
+                containsText = true,
+                containsControls = true,
+            ) ?: CONTROLS_AUTO_HIDE_MS
+        }
+    LaunchedEffect(isControlsVisible, player?.isPlaying, showBookmarksDialog, controlsTimeoutMs) {
         if (isControlsVisible && player?.isPlaying == true && !showBookmarksDialog) {
-            delay(3000)
+            delay(controlsTimeoutMs)
             isControlsVisible = false
         }
     }
@@ -505,7 +521,8 @@ fun VideoPlayerScreen(
         // Audio Track Selection Dialog
         if (showAudioTrackDialog) {
             TrackSelectionDialog(
-                title = "Audio Tracks",
+                title = stringResource(R.string.ui_audio_tracks),
+                isSubtitles = false,
                 tracks = viewModel.getAudioTracks(),
                 showOffOption = false,
                 isOffSelected = false,
@@ -521,7 +538,8 @@ fun VideoPlayerScreen(
         // Subtitle Track Selection Dialog
         if (showSubtitleTrackDialog) {
             TrackSelectionDialog(
-                title = "Subtitles",
+                title = stringResource(R.string.ui_subtitles),
+                isSubtitles = true,
                 tracks = viewModel.getSubtitleTracks(),
                 showOffOption = true,
                 isOffSelected = viewModel.areSubtitlesDisabled(),
@@ -562,3 +580,6 @@ fun VideoPlayerScreen(
         }
     }
 }
+
+/** Default time before the video controls hide while playing, before accessibility scaling. */
+private const val CONTROLS_AUTO_HIDE_MS = 3_000L

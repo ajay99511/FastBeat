@@ -53,8 +53,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   export above replaces it, and ships in the same release on purpose.
 - Target Android 16 (API level 36) across `:app` and `:baselineprofile`, and keep edge-to-edge
   window insets active after leaving the fullscreen video player.
+- **First launch explains before it asks.** The media permission dialog appears after the user taps
+  *Continue* on the explanation screen, not on launch, and the notification permission is asked the
+  first time something plays instead of up front. The explanation screens scroll, so their button
+  stays reachable at 200% text.
+- **Tabs have one name everywhere:** Videos, Music, Images, Me — the bottom bar, the rail, the header
+  and the store screenshots now agree ("Gallery" and "Stats" are gone).
+- **Appearance** on the Me tab offers System / Light / Dark. Dark is still the default.
+- Secondary text, the search placeholder, the seek-bar track and the trim waveform now meet WCAG AA
+  contrast in both themes, from one shared colour token guarded by a test.
+- Video controls stay up as long as the system's accessibility timeout asks, instead of a fixed 3 s.
+- Most UI text moved into `strings.xml`, with real plurals ("1 song", not "1 songs").
 
 ### Fixed
+
+- Deleting a playlist from its own screen happened instantly with no confirmation; it now asks. The
+  confirmation no longer says the *files* will be permanently deleted — a playlist delete keeps them.
+- Leaving the Shrink-it editor silently discarded the parts you had selected; it now asks first, and
+  the selection survives the app being killed in the background.
+- Cold starts briefly showed "No music found" / "No folders found" while the library was still being
+  read; lists now say they are looking.
+- Removing a song from a playlist and deleting a bookmark can be undone; clearing the queue asks first.
+- Audio seeking committed on every drag frame, stuttering playback; it now seeks once on release.
+- Screen readers: equalizer and seek sliders announce what they control and their value; the tab bar
+  no longer reads each name twice; long-press actions, the search clear button and the bookmark add
+  button are labelled; Me-tab sections are headings.
+- Search fields focus when opened; several 40dp controls are now 48dp.
 
 - `FeatureFlags.kt` was missing from the feature map, which failed CI's *Feature map is current* step
   on `master` and with it the release gate.

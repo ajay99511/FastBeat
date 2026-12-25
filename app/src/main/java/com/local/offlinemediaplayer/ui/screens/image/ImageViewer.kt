@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.playback.supportsTrash
 import com.local.offlinemediaplayer.ui.common.FormatUtils
@@ -100,7 +102,7 @@ private fun ViewerTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), tint = Color.White)
         }
 
         Spacer(modifier = Modifier.width(8.dp))
@@ -130,7 +132,14 @@ private fun ViewerTopBar(
         IconButton(onClick = onToggleFavorite, enabled = currentImage != null) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                contentDescription =
+                    if (isFavorite) {
+                        stringResource(
+                            R.string.ui_remove_from_favorites,
+                        )
+                    } else {
+                        stringResource(R.string.ui_add_to_favorites)
+                    },
                 tint = if (isFavorite) FAVORITE_TINT else Color.White,
             )
         }
@@ -171,19 +180,19 @@ private fun ViewerBottomBar(
     ) {
         ViewerActionButton(
             icon = Icons.Outlined.Share,
-            label = "Share",
+            label = stringResource(R.string.ui_share),
             enabled = hasImage,
             onClick = onShare,
         )
         ViewerActionButton(
             icon = Icons.Outlined.Info,
-            label = "Details",
+            label = stringResource(R.string.ui_details),
             enabled = hasImage,
             onClick = onDetails,
         )
         ViewerActionButton(
             icon = Icons.Outlined.Delete,
-            label = "Delete",
+            label = stringResource(R.string.ui_delete),
             enabled = hasImage,
             onClick = onDelete,
         )
@@ -415,7 +424,7 @@ private fun ImageDetailsSheet(
                     .padding(bottom = 32.dp),
         ) {
             Text(
-                text = "Details",
+                text = stringResource(R.string.ui_details),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )

@@ -14,10 +14,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
@@ -35,7 +37,7 @@ fun CreatePlaylistDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
-                "New Playlist",
+                stringResource(R.string.ui_new_playlist),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -44,7 +46,7 @@ fun CreatePlaylistDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Playlist Name") },
+                label = { Text(stringResource(R.string.ui_playlist_name)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors =
@@ -66,11 +68,11 @@ fun CreatePlaylistDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Create") }
+            ) { Text(stringResource(R.string.ui_create)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -90,7 +92,7 @@ fun RenamePlaylistDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
-                "Rename Playlist",
+                stringResource(R.string.ui_rename_playlist),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -99,7 +101,7 @@ fun RenamePlaylistDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("New Name") },
+                label = { Text(stringResource(R.string.ui_new_name)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 colors =
@@ -121,11 +123,11 @@ fun RenamePlaylistDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Rename") }
+            ) { Text(stringResource(R.string.ui_rename)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -156,7 +158,7 @@ fun RenameMediaDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
-                "Rename File",
+                stringResource(R.string.ui_rename_file),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -166,7 +168,7 @@ fun RenameMediaDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("File Name") },
+                    label = { Text(stringResource(R.string.ui_file_name)) },
                     suffix =
                         if (extension.isNotEmpty()) {
                             { Text(".$extension", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -177,7 +179,7 @@ fun RenameMediaDialog(
                     isError = hasInvalidChars,
                     supportingText =
                         if (hasInvalidChars) {
-                            { Text("Cannot contain / \\ : * ? \" < > |") }
+                            { Text(stringResource(R.string.rename_invalid_chars)) }
                         } else {
                             null
                         },
@@ -192,7 +194,7 @@ fun RenameMediaDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Renames the file on your device. Android may ask you to confirm.",
+                    stringResource(R.string.ui_renames_the_file_on_your_device),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -209,11 +211,11 @@ fun RenameMediaDialog(
                 enabled = canRename,
                 colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Rename") }
+            ) { Text(stringResource(R.string.ui_rename)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -260,7 +262,7 @@ fun AddToPlaylistDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
-                "Add to ${if (isVideo) "Video" else "Audio"} Playlist",
+                stringResource(if (isVideo) R.string.add_to_video_playlist else R.string.add_to_audio_playlist),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -274,7 +276,7 @@ fun AddToPlaylistDialog(
                     ) {
                         Icon(Icons.Default.Add, null, tint = primaryAccent)
                         Spacer(Modifier.width(8.dp))
-                        Text("New Playlist", color = primaryAccent)
+                        Text(stringResource(R.string.ui_new_playlist), color = primaryAccent)
                     }
                     HorizontalDivider(
                         color = MaterialTheme.colorScheme.outlineVariant,
@@ -284,7 +286,7 @@ fun AddToPlaylistDialog(
                     item {
                         Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                             Text(
-                                "No matching playlists found",
+                                stringResource(R.string.ui_no_matching_playlists_found),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -321,7 +323,7 @@ fun AddToPlaylistDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -360,7 +362,7 @@ fun AddSongsToPlaylistDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
-                "Add songs",
+                stringResource(R.string.ui_add_songs),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -370,7 +372,7 @@ fun AddSongsToPlaylistDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search library...") },
+                    placeholder = { Text(stringResource(R.string.ui_search_library)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors =
@@ -385,9 +387,9 @@ fun AddSongsToPlaylistDialog(
                     Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(
                             if (available.isEmpty()) {
-                                "All songs are already in this playlist"
+                                stringResource(R.string.ui_all_songs_are_already_in_this)
                             } else {
-                                "No matching songs"
+                                stringResource(R.string.ui_no_matching_songs)
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -422,7 +424,7 @@ fun AddSongsToPlaylistDialog(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        song.artist ?: "Unknown",
+                                        song.artist ?: stringResource(R.string.ui_unknown),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall,
                                         maxLines = 1,
@@ -447,12 +449,61 @@ fun AddSongsToPlaylistDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                 shape = RoundedCornerShape(14.dp),
             ) {
-                Text(if (selected.isEmpty()) "Add" else "Add (${selected.size})")
+                Text(addLabel(selected.size))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+    )
+}
+
+/**
+ * Confirms deleting a playlist. Kept apart from [DeleteConfirmationDialog] on purpose: that dialog
+ * talks about deleting *files*, and reusing it here told users a playlist delete would remove their
+ * music from the device. A playlist delete only removes the list.
+ */
+@Composable
+fun DeletePlaylistDialog(
+    playlistName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = {
+            Text(
+                text = stringResource(R.string.playlist_delete_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        text = {
+            Text(
+                stringResource(R.string.playlist_delete_body, playlistName),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onConfirm()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(stringResource(R.string.playlist_delete_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
@@ -508,8 +559,13 @@ fun DeleteConfirmationDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     )
 }
+
+/** "Add", or "Add (3)" once something is picked. */
+@Composable
+private fun addLabel(count: Int): String =
+    if (count == 0) stringResource(R.string.fmt_add) else stringResource(R.string.fmt_add_count, count)

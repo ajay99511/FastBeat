@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -33,6 +36,7 @@ import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaylistViewModel
 import com.local.offlinemediaplayer.viewmodel.VideoSortOption
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
@@ -75,6 +79,20 @@ fun VideoPlaylistDetailScreen(
     // UI States
     var searchQuery by remember { mutableStateOf("") }
     var showSortMenu by remember { mutableStateOf(false) }
+
+    // Removing an item is instant; the snackbar offers it back in its original place (UX audit m3).
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    val removedMessage = stringResource(R.string.undo_playlist_item_removed)
+    val undoLabel = stringResource(R.string.action_undo)
+    val removeWithUndo: (Long) -> Unit = { mediaId ->
+        playlistViewModel.removeSongFromPlaylist(playlistId, mediaId)
+        snackbarScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(removedMessage, undoLabel, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) playlistViewModel.undoRemoveFromPlaylist()
+        }
+    }
 
     // Sort state — restored from persistence, keyed by playlistId
     // Seeded with the default and hydrated by the LaunchedEffect below (P5-C.2).
@@ -179,7 +197,7 @@ fun VideoPlaylistDetailScreen(
                 ) {
                     Icon(
                         Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
                     )
@@ -191,7 +209,7 @@ fun VideoPlaylistDetailScreen(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            "Search ${playlist.name}...",
+                            stringResource(R.string.fmt_search_in, playlist.name),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -209,7 +227,7 @@ fun VideoPlaylistDetailScreen(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.ui_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -230,7 +248,7 @@ fun VideoPlaylistDetailScreen(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(24.dp))
                             .background(
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -241,11 +259,11 @@ fun VideoPlaylistDetailScreen(
                 Box {
                     IconButton(
                         onClick = { showSortMenu = true },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = stringResource(R.string.ui_sort),
                             tint =
                                 if (selectedSort != VideoSortOption.DEFAULT) {
                                     primaryAccent
@@ -326,7 +344,7 @@ fun VideoPlaylistDetailScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${videos.size} Video${if (videos.size != 1) "s" else ""}",
+                        text = pluralStringResource(R.plurals.count_videos, videos.size, videos.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -347,7 +365,7 @@ fun VideoPlaylistDetailScreen(
                         trailingIcon = {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Clear Sort",
+                                contentDescription = stringResource(R.string.ui_clear_sort),
                                 modifier = Modifier.size(14.dp),
                             )
                         },
@@ -373,9 +391,9 @@ fun VideoPlaylistDetailScreen(
                     Text(
                         text =
                             if (searchQuery.isNotEmpty()) {
-                                "No results found"
+                                stringResource(R.string.search_no_results, searchQuery)
                             } else {
-                                "No videos yet.\nAdd some videos from folders!"
+                                stringResource(R.string.ui_no_videos_yet_add_some_videos)
                             },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -394,13 +412,17 @@ fun VideoPlaylistDetailScreen(
                             playCount = playCountMap[video.id] ?: 0,
                             onClick = { onNavigateToPlayer(video, sortedAndFilteredVideos) },
                             onRemove = {
-                                playlistViewModel.removeSongFromPlaylist(playlistId, video.id)
+                                removeWithUndo(video.id)
                             },
                         )
                     }
                 }
             }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+        )
     }
 }
 
@@ -462,7 +484,7 @@ fun VideoPlaylistItemCard(
                     ) {
                         Icon(
                             Icons.Default.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = stringResource(R.string.ui_play),
                             tint = Color.White,
                             modifier = Modifier.size(20.dp),
                         )
@@ -560,7 +582,7 @@ fun VideoPlaylistItemCard(
                 IconButton(onClick = { showMenu = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Options",
+                        contentDescription = stringResource(R.string.ui_options),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp),
                     )
@@ -573,7 +595,7 @@ fun VideoPlaylistItemCard(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Remove from Playlist",
+                                stringResource(R.string.ui_remove_from_playlist),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         },

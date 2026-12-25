@@ -79,6 +79,9 @@ class LibraryViewModel
         }
 
         val isRefreshing = mediaRepository.isRefreshing
+
+        /** An empty list while this is true means "still scanning", never "nothing found". */
+        val isLibraryLoading = mediaRepository.isLibraryLoading
         val videoList = mediaRepository.videoList
         val audioList = mediaRepository.audioList
         val imageList = mediaRepository.imageList

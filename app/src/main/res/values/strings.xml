@@ -255,4 +255,427 @@
     <string name="backup_error_folder_access_lost">FastBeat can no longer reach that folder. Choose it again.</string>
     <string name="backup_error_no_snapshot_in_folder">No FastBeat backup was found in that folder.</string>
     <string name="backup_error_io">The file could not be read or written. Try another location.</string>
+
+    <!--
+      UX audit remediation (2026-12-24). Shared actions first, then one group per screen.
+    -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear_search">Clear search</string>
+
+    <string name="playlist_delete_title">Delete playlist?</string>
+    <!-- %1$s is the playlist name. Deleting a playlist never touches media files. -->
+    <string name="playlist_delete_body">“%1$s” will be removed. The files in it stay on your device.</string>
+    <string name="playlist_delete_confirm">Delete playlist</string>
+
+    <string name="trim_discard_title">Discard your parts?</string>
+    <string name="trim_discard_body">The parts you selected have not been saved. Leaving now throws them away.</string>
+    <string name="trim_discard_confirm">Discard</string>
+    <string name="trim_discard_keep">Keep editing</string>
+
+    <!-- Empty states (ui/components/EmptyState.kt). -->
+    <string name="library_loading">Looking for your media…</string>
+    <!-- %1$s is what the user typed. -->
+    <string name="search_no_results">No results for “%1$s”</string>
+    <string name="action_refresh">Scan again</string>
+
+    <!-- Permission screens (ui/screens/onboarding/PermissionScreens.kt). Android 13+ asks for
+         "Photos and videos" and "Music and audio", so the copy uses those words, not "storage". -->
+    <string name="permission_request_title">Let FastBeat see your media</string>
+    <string name="permission_request_body">FastBeat plays the videos, music and photos already on this device. Next, Android will ask to allow access to your photos, videos, music and audio. Everything stays on your phone — nothing is uploaded.</string>
+    <string name="permission_request_button">Continue</string>
+    <string name="permission_rationale_title">Media access was not allowed</string>
+    <string name="permission_rationale_body">Without access to your photos, videos and audio, FastBeat has nothing to play. You can allow it now, or later in system Settings.</string>
+    <string name="permission_try_again">Allow access</string>
+    <string name="permission_open_settings">Open app settings</string>
+    <string name="permission_settings_title">Media access is turned off</string>
+    <string name="permission_settings_body">To browse your videos, music and photos, turn on Photos and videos and Music and audio for FastBeat in system Settings, then come back.</string>
+
+    <!-- Top-level tabs. Also the header title of each tab, and the labels in the store screenshots. -->
+    <string name="tab_videos">Videos</string>
+    <string name="tab_music">Music</string>
+    <string name="tab_images">Images</string>
+    <string name="tab_me">Me</string>
+
+    <!-- Seek bars: read by TalkBack instead of a bare percentage. %1$s elapsed, %2$s total. -->
+    <string name="seek_label">Playback position</string>
+    <string name="seek_state">%1$s of %2$s</string>
+
+    <!-- Undo affordances (UX audit m3). -->
+    <string name="undo_bookmark_deleted">Bookmark deleted</string>
+    <string name="undo_playlist_item_removed">Removed from playlist</string>
+    <string name="bookmark_add">Add bookmark</string>
+    <string name="bookmark_delete">Delete bookmark</string>
+    <string name="queue_clear_title">Clear the queue?</string>
+    <string name="queue_clear_body">Everything except the song that is playing now will be removed from the queue.</string>
+    <string name="queue_clear_confirm">Clear queue</string>
+
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+
+    <!-- Spoken by TalkBack for a long-press: "double-tap and hold to select" (UX audit m2). -->
+    <string name="a11y_long_press_select">select</string>
+    <string name="a11y_long_press_options">show options</string>
+
+    <!-- Theme picker (ThemeSwitcherRow). Names match the store listing. -->
+    <string name="theme_amber_horizon">Amber Horizon theme</string>
+    <string name="theme_digital_waves">Digital Waves theme</string>
+    <string name="theme_eco_frequency">Eco Frequency theme</string>
+
+    <!-- UI copy moved out of Kotlin (UX audit M10). Keys are ui_<first words>. -->
+    <string name="ui_1s">-1s</string>
+    <string name="ui_1s_2">+1s</string>
+    <string name="ui_2x">2x</string>
+    <string name="ui_accessibility_guide">Accessibility Guide</string>
+    <string name="ui_activity_trends">ACTIVITY TRENDS</string>
+    <string name="ui_add_part_at_playhead">Add part at playhead</string>
+    <string name="ui_add_songs">Add songs</string>
+    <string name="ui_add_subtitle_file">Add subtitle file</string>
+    <string name="ui_add_to_playlist">Add to Playlist</string>
+    <string name="ui_add_to_queue">Add to Queue</string>
+    <string name="ui_album">Album</string>
+    <string name="ui_album_2">ALBUM</string>
+    <string name="ui_all_time">ALL TIME</string>
+    <string name="ui_all_time_1">All Time #1</string>
+    <string name="ui_artist">Artist</string>
+    <string name="ui_audio_tracks">Audio Tracks</string>
+    <string name="ui_best_day">Best day</string>
+    <string name="ui_busiest_day_of_the_week">Busiest day of the week</string>
+    <string name="ui_cancel_selection">Cancel selection</string>
+    <string name="ui_cancel_timer">Cancel timer</string>
+    <string name="ui_change_view">Change View</string>
+    <string name="ui_chapter_name">Chapter Name</string>
+    <string name="ui_clear">Clear</string>
+    <string name="ui_clear_sort">Clear Sort</string>
+    <string name="ui_close">Close</string>
+    <string name="ui_close_selection">Close Selection</string>
+    <string name="ui_continue_watching">CONTINUE WATCHING</string>
+    <string name="ui_create">Create</string>
+    <string name="ui_create_your_first_playlist">Create your first playlist</string>
+    <string name="ui_current_obsession">Current Obsession</string>
+    <string name="ui_daily_avg">Daily Avg</string>
+    <string name="ui_date_added">Date added</string>
+    <string name="ui_date_modified">Date modified</string>
+    <string name="ui_delete">Delete</string>
+    <string name="ui_delete_clip">Delete clip?</string>
+    <string name="ui_delete_selected">Delete Selected</string>
+    <string name="ui_delete_selected_2">Delete selected</string>
+    <string name="ui_details">Details</string>
+    <string name="ui_dismiss">Dismiss</string>
+    <string name="ui_done">Done</string>
+    <string name="ui_drag_to_reorder">Drag to reorder</string>
+    <string name="ui_duration">Duration</string>
+    <string name="ui_end">End</string>
+    <string name="ui_equalizer">Equalizer</string>
+    <string name="ui_fade_in_out">Fade in &amp; out</string>
+    <string name="ui_favorite">Favorite</string>
+    <string name="ui_file_name">File Name</string>
+    <string name="ui_file_name_2">File name</string>
+    <string name="ui_folder">Folder</string>
+    <string name="ui_folders">Folders</string>
+    <string name="ui_format">Format</string>
+    <string name="ui_here">Here</string>
+    <string name="ui_image_viewer">IMAGE VIEWER</string>
+    <string name="ui_images">IMAGES</string>
+    <string name="ui_keep_editing">Keep editing</string>
+    <string name="ui_last_7_days">Last 7 Days</string>
+    <string name="ui_learn_about_app_features">Learn about app features</string>
+    <string name="ui_library_stats">LIBRARY STATS</string>
+    <string name="ui_listening_activity">LISTENING ACTIVITY</string>
+    <string name="ui_longest_streak">Longest streak</string>
+    <string name="ui_making_your_clip">Making your clip…</string>
+    <string name="ui_more">More</string>
+    <string name="ui_more_options">More options</string>
+    <string name="ui_music_player">MUSIC PLAYER</string>
+    <string name="ui_name">Name</string>
+    <string name="ui_new_name">New Name</string>
+    <string name="ui_new_playlist">New Playlist</string>
+    <string name="ui_next">Next</string>
+    <string name="ui_no_albums_found">No albums found</string>
+    <string name="ui_no_artists_found">No artists found</string>
+    <string name="ui_no_images_in_this_folder">No images in this folder</string>
+    <string name="ui_no_listening_history_yet">No listening history yet</string>
+    <string name="ui_no_photo_folders_found">No photo folders found</string>
+    <string name="ui_no_playlists_created">No playlists created</string>
+    <string name="ui_no_songs_with_a_release_year">No songs with a release year found</string>
+    <string name="ui_no_video_folders_found">No video folders found</string>
+    <string name="ui_nothing_played_in_this_period_yet">Nothing played in this period yet.</string>
+    <string name="ui_nothing_playing">Nothing Playing</string>
+    <string name="ui_now_playing">NOW PLAYING</string>
+    <string name="ui_options">Options</string>
+    <string name="ui_path">Path</string>
+    <string name="ui_play">Play</string>
+    <string name="ui_play_album">Play Album</string>
+    <string name="ui_play_all">Play All</string>
+    <string name="ui_play_next">Play Next</string>
+    <string name="ui_playback_error">Playback error</string>
+    <string name="ui_playback_error_2">Playback Error</string>
+    <string name="ui_playback_speed">Playback speed</string>
+    <string name="ui_played">Played</string>
+    <string name="ui_playing">Playing</string>
+    <string name="ui_playing_queue">Playing Queue</string>
+    <string name="ui_playlist_name">Playlist Name</string>
+    <string name="ui_playlists">PLAYLISTS</string>
+    <string name="ui_preview">Preview</string>
+    <string name="ui_previous">Previous</string>
+    <string name="ui_properties">Properties</string>
+    <string name="ui_queue">Queue</string>
+    <string name="ui_records">RECORDS</string>
+    <string name="ui_remove_from_queue">Remove from queue</string>
+    <string name="ui_rename">Rename</string>
+    <string name="ui_repeat">Repeat</string>
+    <string name="ui_rescan_library">Rescan Library</string>
+    <string name="ui_resolution">Resolution</string>
+    <string name="ui_retry">Retry</string>
+    <string name="ui_save">Save</string>
+    <string name="ui_save_clip">Save clip</string>
+    <string name="ui_save_queue_as_playlist">Save queue as playlist</string>
+    <string name="ui_saved">Saved</string>
+    <string name="ui_saved_to_ringtones_fastbeat">Saved to Ringtones/FastBeat</string>
+    <string name="ui_search">Search</string>
+    <string name="ui_search_albums">Search albums...</string>
+    <string name="ui_search_artists">Search artists...</string>
+    <string name="ui_search_audio">Search audio</string>
+    <string name="ui_search_folders">Search folders...</string>
+    <string name="ui_search_images">Search images...</string>
+    <string name="ui_search_in_suggested">Search in suggested...</string>
+    <string name="ui_search_library">Search library...</string>
+    <string name="ui_search_tracks">Search tracks...</string>
+    <string name="ui_select">Select</string>
+    <string name="ui_select_a_folder">Select a folder</string>
+    <string name="ui_select_all">Select All</string>
+    <string name="ui_select_all_2">Select all</string>
+    <string name="ui_selected">Selected</string>
+    <string name="ui_share">Share</string>
+    <string name="ui_share_selected">Share selected</string>
+    <string name="ui_shrink_it">Shrink-it</string>
+    <string name="ui_shuffle">Shuffle</string>
+    <string name="ui_shuffle_all">Shuffle All</string>
+    <string name="ui_size">Size</string>
+    <string name="ui_sleep_timer">Sleep timer</string>
+    <string name="ui_songs">SONGS</string>
+    <string name="ui_sort">Sort</string>
+    <string name="ui_sort_albums">Sort Albums</string>
+    <string name="ui_speed_boost_active">Speed boost active</string>
+    <string name="ui_start">Start</string>
+    <string name="ui_streak">Streak</string>
+    <string name="ui_subtitles">Subtitles</string>
+    <string name="ui_suggested">SUGGESTED</string>
+    <string name="ui_title">Title</string>
+    <string name="ui_title_2">TITLE</string>
+    <string name="ui_today">Today</string>
+    <string name="ui_total_storage_used">Total Storage Used</string>
+    <string name="ui_video_player">VIDEO PLAYER</string>
+    <string name="ui_videos">VIDEOS</string>
+    <string name="ui_year">Year</string>
+
+    <!-- UI copy moved out of Kotlin, pass 2: branch literals (UX audit M10). -->
+    <string name="ui_add_to_favorites">Add to favorites</string>
+    <string name="ui_after_saving">After saving</string>
+    <string name="ui_all">All</string>
+    <string name="ui_all_songs_are_already_in_this">All songs are already in this playlist</string>
+    <string name="me_empty_body">Play something and this fills in on its own — daily activity, your top tracks and artists, streaks and personal bests.</string>
+    <string name="ui_audio">Audio</string>
+    <string name="ui_available_only_between_10_pm_and">Available only between 10 PM and 5 AM.</string>
+    <string name="ui_bookmarks_chapters">Bookmarks / Chapters</string>
+    <string name="ui_brightness">Brightness</string>
+    <string name="ui_clips_you_save_appear_here_pick">Clips you save appear here. Pick a song to start.</string>
+    <string name="ui_current_playing">Current Playing</string>
+    <string name="ui_drag_the_edges_to_trim_drag">Drag the edges to trim, drag inside a part to move it, tap anywhere to jump there.</string>
+    <string name="ui_favorite_selected">Favorite selected</string>
+    <string name="ui_folders_2">folders</string>
+    <string name="ui_forward_10_seconds">Forward 10 seconds</string>
+    <string name="ui_grid_view">Grid View</string>
+    <string name="ui_if_it_is_your_ringtone_the">If it is your ringtone, the phone falls back to its default.</string>
+    <string name="ui_keep_listening">Keep Listening...</string>
+    <string name="ui_last_played">Last Played</string>
+    <string name="ui_list_view">List View</string>
+    <string name="ui_lock_controls">Lock controls</string>
+    <string name="ui_mix">Mix</string>
+    <string name="ui_movies">movies</string>
+    <string name="ui_no_audio_found">No audio found.</string>
+    <string name="ui_no_audio_tracks_available">No audio tracks available</string>
+    <string name="ui_no_audio_under_a_minute_on">No audio under a minute on this phone yet.</string>
+    <string name="ui_no_change">no change</string>
+    <string name="ui_no_favorite_images_yet_tap_the">No favorite images yet.\nTap the heart icon on any photo to add it here.</string>
+    <string name="ui_no_images_found_on_device">No images found on device</string>
+    <string name="ui_no_matches_found">No matches found.</string>
+    <string name="ui_no_matching_playlists_found">No matching playlists found</string>
+    <string name="ui_no_matching_songs">No matching songs</string>
+    <string name="ui_no_music_found">No music found</string>
+    <string name="ui_no_songs_in_this_decade">No songs in this decade</string>
+    <string name="ui_no_songs_yet_add_some_tracks">No songs yet.\nAdd some tracks from the library!</string>
+    <string name="ui_no_subtitles_available">No subtitles available</string>
+    <string name="ui_no_videos_found_here">No videos found here</string>
+    <string name="ui_no_videos_longer_than_1h_found">No videos longer than 1h found</string>
+    <string name="ui_no_videos_yet_add_some_videos">No videos yet.\nAdd some videos from folders!</string>
+    <string name="ui_normal"> (Normal)</string>
+    <string name="ui_not_selected">Not selected</string>
+    <string name="ui_not_set_yet">Not set yet</string>
+    <string name="ui_nothing_here_yet_keep_listening_and">Nothing here yet.\nKeep listening and this list will fill up!</string>
+    <string name="ui_pause">Pause</string>
+    <string name="ui_pause_playback_after">Pause playback after:</string>
+    <string name="ui_play_all_2">PLAY ALL</string>
+    <string name="ui_play_something_and_this_starts_filling">Play something and this starts filling in</string>
+    <string name="ui_playing_selected_parts">Playing selected parts</string>
+    <string name="ui_playing_whole_song">Playing whole song</string>
+    <string name="ui_playlists_2">Playlists</string>
+    <string name="ui_playlists_3">playlists</string>
+    <string name="ui_remove_from_favorites">Remove from favorites</string>
+    <string name="ui_remove_from_playlist">Remove from Playlist</string>
+    <string name="ui_remove_selected_from_favorites">Remove selected from favorites</string>
+    <string name="ui_rename_file">Rename File</string>
+    <string name="ui_rename_playlist">Rename Playlist</string>
+    <string name="ui_renames_the_file_on_your_device">Renames the file on your device. Android may ask you to confirm.</string>
+    <string name="ui_rewind_10_seconds">Rewind 10 seconds</string>
+    <string name="ui_ringtone">Ringtone</string>
+    <string name="ui_seek">Seek</string>
+    <string name="ui_shuffle_2">SHUFFLE</string>
+    <string name="ui_shuffle_all_audio">Shuffle All Audio</string>
+    <string name="ui_sleep_timer_on">Sleep timer (on)</string>
+    <string name="ui_softens_the_first_and_last_second">Softens the first and last second. Joins between parts are always smoothed.</string>
+    <string name="ui_song">song</string>
+    <string name="ui_song_2">Song</string>
+    <string name="ui_sorted_ascending">Sorted ascending</string>
+    <string name="ui_sorted_descending">Sorted descending</string>
+    <string name="ui_track_played">Track played</string>
+    <string name="ui_tracks_played">Tracks played</string>
+    <string name="ui_unknown">Unknown</string>
+    <string name="ui_unknown_artist">Unknown Artist</string>
+    <string name="ui_unlock_controls">Unlock controls</string>
+    <string name="ui_video">Video</string>
+    <string name="ui_video_playlists">Video Playlists</string>
+    <string name="ui_view_all_tracks">VIEW ALL TRACKS</string>
+    <string name="ui_volume">Volume</string>
+    <string name="me_empty_hint">A track counts as played after about 30 seconds, so skipping through an album will not fill this up. A day joins your streak once you have listened for a minute.</string>
+
+    <!-- Counts (UX audit M10): plurals, so "1 song" is never "1 songs", and translatable. -->
+    <plurals name="count_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <plurals name="count_decades">
+        <item quantity="one">%d decade</item>
+        <item quantity="other">%d decades</item>
+    </plurals>
+    <plurals name="count_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="count_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="count_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="count_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
+    <plurals name="count_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="count_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="count_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="count_movies_over_hour">
+        <item quantity="one">%d movie (over 1h)</item>
+        <item quantity="other">%d movies (over 1h)</item>
+    </plurals>
+
+    <!-- Sentences with values. %1$s / %1$d are filled in by the app. -->
+    <string name="fmt_sort_by">Sort: %1$s</string>
+    <string name="fmt_search_in">Search %1$s…</string>
+    <string name="fmt_add">Add</string>
+    <string name="fmt_add_count">Add (%1$d)</string>
+    <string name="add_to_audio_playlist">Add to audio playlist</string>
+    <string name="add_to_video_playlist">Add to video playlist</string>
+    <string name="fmt_playback_speed">Playback speed (%1$s)</string>
+    <string name="fmt_queue_from">From “%1$s”</string>
+    <string name="fmt_time_left">%1$s left</string>
+    <string name="fmt_listening_since">Listening since %1$s</string>
+    <string name="fmt_storage_audio">Audio %1$s</string>
+    <string name="fmt_storage_video">Video %1$s</string>
+    <string name="fmt_storage_images">Images %1$s</string>
+    <string name="fmt_smart_empty">No %1$s songs found in your library.</string>
+    <string name="fmt_chapter_at">Chapter at %1$s</string>
+    <string name="fmt_top_this">Top this %1$s</string>
+    <string name="fmt_set_as">Set as %1$s</string>
+    <string name="fmt_clip_saved_in">%1$s is in Ringtones/FastBeat.</string>
+    <string name="fmt_clip_delete_body">“%1$s” will be deleted from Ringtones/FastBeat.</string>
+    <string name="fmt_cut_clip_from">Cut a clip from %1$s</string>
+    <string name="fmt_parts_count">Parts (%1$d)</string>
+    <string name="fmt_part_n">Part %1$d</string>
+    <string name="fmt_play_part">Play part %1$d</string>
+    <string name="fmt_remove_part">Remove part %1$d</string>
+    <string name="fmt_part_fine_tune">Part %1$d — fine tune</string>
+    <string name="fmt_new_clip_length">New clip length: %1$s</string>
+
+    <!-- Library sub-tabs and section labels. Shown upper-cased by the UI. -->
+    <string name="audio_tab_tracks">Tracks</string>
+    <string name="audio_tab_albums">Albums</string>
+    <string name="audio_tab_playlists">Playlists</string>
+    <string name="audio_tab_artists">Artists</string>
+    <string name="audio_tab_decades">Decades</string>
+    <string name="audio_tab_shrink_it">Shrink-it</string>
+    <string name="image_tab_photos">Photos</string>
+    <string name="image_tab_folders">Folders</string>
+    <string name="image_tab_favorites">Favorites</string>
+    <string name="video_tab_folders">Folders</string>
+    <string name="video_tab_movies">Movies</string>
+    <string name="video_tab_playlists">Playlists</string>
+    <string name="top_tab_tracks">Tracks</string>
+    <string name="top_tab_artists">Artists</string>
+    <string name="top_tab_albums">Albums</string>
+    <string name="playlists_section_made_for_you">Made for you</string>
+    <string name="playlists_section_by_language">By language</string>
+    <string name="playlists_section_yours">Your playlists</string>
+    <string name="clip_filter_all">All</string>
+    <string name="clip_filter_ringtones">Ringtones</string>
+    <string name="clip_filter_songs">Songs</string>
+    <string name="clip_filter_mine">My clips</string>
+    <string name="clip_made_here">Made in FastBeat</string>
+    <string name="clip_just_save">Just save</string>
+    <string name="clip_write_settings_needed">Allow FastBeat to modify system settings, then come back</string>
+    <string name="clip_storage_needed">Storage permission is needed to save on this Android version</string>
+    <string name="trim_song_missing">This song is no longer on the device.</string>
+    <string name="trim_loading">Loading…</string>
+    <string name="trim_over_a_minute"> — over a minute, so it will be listed under Songs</string>
+    <string name="me_subtext_audio_video">Audio + video</string>
+    <string name="me_subtext_consecutive">Consecutive</string>
+    <string name="me_subtext_total_playtime">Total playtime</string>
+    <string name="me_subtext_last_30_days">Last 30 days</string>
+    <string name="action_more">More</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="video_action_resize">Resize</string>
+    <string name="video_action_bookmarks">Bookmarks</string>
+    <string name="video_action_subtitles">Subtitles</string>
+    <string name="video_action_audio_tracks">Audio tracks</string>
+    <string name="video_action_pip">Picture-in-picture</string>
+    <string name="video_action_add_to_playlist">Add to playlist</string>
+    <string name="video_action_rotate">Rotate</string>
+    <string name="video_track_off">Off</string>
+    <string name="rename_invalid_chars">Cannot contain / \\ : * ? \" &lt; &gt; |</string>
+    <string name="image_change_sort_order">change sort order</string>
+    <string name="decade_unknown">Unknown</string>
 </resources>

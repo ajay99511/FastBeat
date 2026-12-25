@@ -27,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
@@ -141,12 +144,12 @@ fun AlbumDetailScreen(
                         IconButton(onClick = { libraryViewModel.toggleSelectionMode(false) }) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Close Selection",
+                                contentDescription = stringResource(R.string.ui_close_selection),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         Text(
-                            text = "${selectedIds.size} Selected",
+                            text = pluralStringResource(R.plurals.count_selected, selectedIds.size, selectedIds.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -164,7 +167,7 @@ fun AlbumDetailScreen(
                         }) {
                             Icon(
                                 Icons.Default.SelectAll,
-                                contentDescription = "Select All",
+                                contentDescription = stringResource(R.string.ui_select_all),
                                 tint =
                                     if (allSelected) {
                                         MaterialTheme.colorScheme.primary
@@ -183,7 +186,7 @@ fun AlbumDetailScreen(
                         }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.PlaylistAdd,
-                                contentDescription = "Add to Playlist",
+                                contentDescription = stringResource(R.string.ui_add_to_playlist),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -191,7 +194,7 @@ fun AlbumDetailScreen(
                         IconButton(onClick = { showDeleteConfirmDialog = true }) {
                             Icon(
                                 Icons.Outlined.Delete,
-                                contentDescription = "Delete Selected",
+                                contentDescription = stringResource(R.string.ui_delete_selected),
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -218,7 +221,7 @@ fun AlbumDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBackIosNew,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -254,7 +257,7 @@ fun AlbumDetailScreen(
 
                         // "ALBUM" Label
                         Text(
-                            text = "ALBUM",
+                            text = stringResource(R.string.ui_album_2),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary, // Theme primary
                             fontWeight = FontWeight.Bold,
@@ -287,7 +290,11 @@ fun AlbumDetailScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${album.artist} • ${album.songCount} Songs",
+                                text = "${album.artist} • ${pluralStringResource(
+                                    R.plurals.count_songs,
+                                    album.songCount,
+                                    album.songCount,
+                                )}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -318,7 +325,7 @@ fun AlbumDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = "Play",
+                                    contentDescription = stringResource(R.string.ui_play),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(32.dp),
                                 )
@@ -335,7 +342,7 @@ fun AlbumDetailScreen(
                                         } else {
                                             Icons.Outlined.FavoriteBorder
                                         },
-                                    contentDescription = "Favorite",
+                                    contentDescription = stringResource(R.string.ui_favorite),
                                     tint =
                                         if (isFavorite) {
                                             MaterialTheme.colorScheme.primary
@@ -351,7 +358,7 @@ fun AlbumDetailScreen(
                                 IconButton(onClick = { showMoreMenu = true }) {
                                     Icon(
                                         imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "More",
+                                        contentDescription = stringResource(R.string.ui_more),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(28.dp),
                                     )
@@ -361,7 +368,12 @@ fun AlbumDetailScreen(
                                     onDismissRequest = { showMoreMenu = false },
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Shuffle All", color = MaterialTheme.colorScheme.onSurface) },
+                                        text = {
+                                            Text(
+                                                stringResource(R.string.ui_shuffle_all),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        },
                                         onClick = {
                                             showMoreMenu = false
                                             viewModel.playAlbum(album, true)
@@ -375,7 +387,12 @@ fun AlbumDetailScreen(
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Play Next", color = MaterialTheme.colorScheme.onSurface) },
+                                        text = {
+                                            Text(
+                                                stringResource(R.string.ui_play_next),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        },
                                         onClick = {
                                             showMoreMenu = false
                                             viewModel.playNext(albumSongs)
@@ -391,7 +408,7 @@ fun AlbumDetailScreen(
                                     DropdownMenuItem(
                                         text = {
                                             Text(
-                                                "Add to Queue",
+                                                stringResource(R.string.ui_add_to_queue),
                                                 color = MaterialTheme.colorScheme.onSurface,
                                             )
                                         },
@@ -430,14 +447,14 @@ fun AlbumDetailScreen(
                             modifier = Modifier.width(32.dp),
                         )
                         Text(
-                            text = "TITLE",
+                            text = stringResource(R.string.ui_title_2),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
                         Icon(
                             imageVector = Icons.Default.AccessTime,
-                            contentDescription = "Duration",
+                            contentDescription = stringResource(R.string.ui_duration),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
@@ -541,6 +558,7 @@ fun AlbumSongRow(
                     },
                 ).combinedClickable(
                     onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -548,7 +566,7 @@ fun AlbumSongRow(
         if (isSelectionMode) {
             Icon(
                 imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = "Select",
+                contentDescription = stringResource(R.string.ui_select),
                 tint =
                     if (isSelected) {
                         MaterialTheme.colorScheme.primary
@@ -578,7 +596,7 @@ fun AlbumSongRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = song.artist ?: "Unknown",
+                text = song.artist ?: stringResource(R.string.ui_unknown),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
@@ -597,10 +615,10 @@ fun AlbumSongRow(
 
         // More Menu
         Box {
-            IconButton(onClick = { showMenu = true }, modifier = Modifier.size(24.dp)) {
+            IconButton(onClick = { showMenu = true }) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Options",
+                    contentDescription = stringResource(R.string.ui_options),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -611,7 +629,7 @@ fun AlbumSongRow(
                 modifier = Modifier.background(MaterialTheme.colorScheme.surface),
             ) {
                 DropdownMenuItem(
-                    text = { Text("Play Next", color = MaterialTheme.colorScheme.onSurface) },
+                    text = { Text(stringResource(R.string.ui_play_next), color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         showMenu = false
                         onPlayNext()
@@ -626,7 +644,7 @@ fun AlbumSongRow(
                 )
                 DropdownMenuItem(
                     text = {
-                        Text("Add to Queue", color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_add_to_queue), color = MaterialTheme.colorScheme.onSurface)
                     },
                     onClick = {
                         showMenu = false
@@ -642,7 +660,7 @@ fun AlbumSongRow(
                 )
                 DropdownMenuItem(
                     text = {
-                        Text("Add to Playlist", color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.ui_add_to_playlist), color = MaterialTheme.colorScheme.onSurface)
                     },
                     onClick = {
                         showMenu = false

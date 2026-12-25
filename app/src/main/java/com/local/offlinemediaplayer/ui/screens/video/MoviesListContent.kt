@@ -29,11 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
@@ -93,7 +96,12 @@ internal fun MoviesListContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "${filteredMovies.size} MOVIES (>1h)",
+                text =
+                    pluralStringResource(
+                        R.plurals.count_movies_over_hour,
+                        filteredMovies.size,
+                        filteredMovies.size,
+                    ).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold,
@@ -106,7 +114,7 @@ internal fun MoviesListContent(
                     IconButton(onClick = { showSortMenu = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = stringResource(R.string.ui_sort),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -128,7 +136,7 @@ internal fun MoviesListContent(
                             } else {
                                 Icons.Default.GridView
                             },
-                        contentDescription = "Change View",
+                        contentDescription = stringResource(R.string.ui_change_view),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -140,9 +148,9 @@ internal fun MoviesListContent(
                 Text(
                     text =
                         if (searchQuery.isNotEmpty()) {
-                            "No movies found matching search"
+                            stringResource(R.string.search_no_results, searchQuery)
                         } else {
-                            "No videos longer than 1h found"
+                            stringResource(R.string.ui_no_videos_longer_than_1h_found)
                         },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

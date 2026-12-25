@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.local.offlinemediaplayer.shrinkit.TrimSelection
+import com.local.offlinemediaplayer.ui.theme.inactiveTrack
 import kotlin.math.abs
 
 /** What a drag that started at a given point is moving. */
@@ -166,7 +167,7 @@ private fun DrawScope.drawWaveform(
     val mid = size.height / 2
     if (waveform == null || waveform.isEmpty()) {
         drawLine(
-            colors.onSurfaceVariant.copy(alpha = 0.4f),
+            colors.inactiveTrack,
             Offset(0f, mid),
             Offset(size.width, mid),
             strokeWidth = 2.dp.toPx(),
@@ -175,7 +176,7 @@ private fun DrawScope.drawWaveform(
     }
     val step = size.width / waveform.size
     val barWidth = (step * 0.6f).coerceAtLeast(1f)
-    val unselected = colors.onSurfaceVariant.copy(alpha = 0.45f)
+    val unselected = colors.inactiveTrack
     waveform.forEachIndexed { i, peak ->
         val cx = i * step + step / 2
         val bucketMs = (duration * (i + 0.5f) / waveform.size).toLong()

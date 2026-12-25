@@ -37,10 +37,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 
 /**
@@ -79,6 +83,7 @@ internal fun SuggestedTracksSection(
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = curatedTitle,
+            modifier = Modifier.semantics { heading() },
             style =
                 MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
@@ -108,7 +113,7 @@ internal fun SuggestedTracksSection(
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         if (tracks.isEmpty()) {
             Text(
-                "No matches found.",
+                stringResource(R.string.ui_no_matches_found),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
@@ -128,7 +133,7 @@ internal fun SuggestedTracksSection(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             ) {
                 Text(
-                    "VIEW ALL TRACKS",
+                    stringResource(R.string.ui_view_all_tracks),
                     color = primaryColor,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
@@ -224,7 +229,8 @@ private fun FeaturedTrackCard(
                             Modifier.width(8.dp),
                     )
                     Text(
-                        text = "SUGGESTED",
+                        text = stringResource(R.string.ui_suggested),
+                        modifier = Modifier.semantics { heading() },
                         style =
                             MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
@@ -235,7 +241,7 @@ private fun FeaturedTrackCard(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = featured?.title ?: "Mix",
+                    text = featured?.title ?: stringResource(R.string.ui_mix),
                     style =
                         MaterialTheme.typography
                             .headlineSmall
@@ -280,7 +286,7 @@ private fun PlayActionsRow(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                "PLAY ALL",
+                stringResource(R.string.ui_play_all_2),
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
             )
@@ -319,7 +325,7 @@ private fun PlayActionsRow(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                "SHUFFLE",
+                stringResource(R.string.ui_shuffle_2),
                 color =
                     MaterialTheme.colorScheme
                         .onBackground,
@@ -396,7 +402,7 @@ private fun SuggestedTrackRow(
             Text(
                 text =
                     song.artist
-                        ?: "Unknown",
+                        ?: stringResource(R.string.ui_unknown),
                 color =
                     MaterialTheme
                         .colorScheme

@@ -37,8 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 
 /**
  * The transient overlays the video player draws on top of the surface: gesture feedback, the
@@ -80,9 +82,9 @@ internal fun CenterGestureOverlay(
                     }
                 val iconDescription =
                     when (mode) {
-                        GestureMode.VOLUME -> "Volume"
-                        GestureMode.BRIGHTNESS -> "Brightness"
-                        GestureMode.SEEK -> "Seek"
+                        GestureMode.VOLUME -> stringResource(R.string.ui_volume)
+                        GestureMode.BRIGHTNESS -> stringResource(R.string.ui_brightness)
+                        GestureMode.SEEK -> stringResource(R.string.ui_seek)
                         else -> null
                     }
                 Icon(
@@ -166,14 +168,14 @@ internal fun ErrorOverlay(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = "Playback error",
+                    contentDescription = stringResource(R.string.ui_playback_error),
                     tint = Color(0xFFFF6B6B),
                     modifier = Modifier.size(36.dp),
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
             Text(
-                text = "Playback Error",
+                text = stringResource(R.string.ui_playback_error_2),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -193,7 +195,7 @@ internal fun ErrorOverlay(
                         ButtonDefaults.outlinedButtonColors(
                             contentColor = Color.White,
                         ),
-                ) { Text("Dismiss") }
+                ) { Text(stringResource(R.string.ui_dismiss)) }
                 Button(
                     onClick = onRetry,
                     colors =
@@ -207,7 +209,7 @@ internal fun ErrorOverlay(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Retry")
+                    Text(stringResource(R.string.ui_retry))
                 }
             }
         }
@@ -238,12 +240,12 @@ internal fun SpeedBoostOverlay(isActive: Boolean) {
             ) {
                 Icon(
                     imageVector = Icons.Default.FastForward,
-                    contentDescription = "Speed boost active",
+                    contentDescription = stringResource(R.string.ui_speed_boost_active),
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),
                 )
                 Text(
-                    text = "2x",
+                    text = stringResource(R.string.ui_2x),
                     color = Color.White,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,

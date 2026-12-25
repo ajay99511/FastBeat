@@ -28,9 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.VideoFolder
 import java.io.File
 
@@ -86,7 +88,7 @@ internal fun FolderItem(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
             ) {
                 Text(
-                    text = "${folder.videoCount} items",
+                    text = pluralStringResource(R.plurals.count_items, folder.videoCount, folder.videoCount),
                     color = Color.White,
                     style =
                         MaterialTheme.typography.labelSmall.copy(
@@ -107,7 +109,7 @@ internal fun FolderItem(
         )
 
         Text(
-            text = "${folder.videoCount} videos",
+            text = pluralStringResource(R.plurals.count_videos, folder.videoCount, folder.videoCount),
             style = MaterialTheme.typography.bodySmall,
             color = accentColor.copy(alpha = 0.8f), // Using accent for consistency
         )
@@ -160,7 +162,7 @@ internal fun FolderListItem(
                 maxLines = 1,
             )
             Text(
-                text = "${folder.videoCount} videos",
+                text = pluralStringResource(R.plurals.count_videos, folder.videoCount, folder.videoCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

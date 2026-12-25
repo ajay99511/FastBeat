@@ -27,11 +27,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
@@ -184,7 +187,7 @@ fun VideoListScreen(
                         ) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Close",
+                                contentDescription = stringResource(R.string.ui_close),
                                 tint =
                                     MaterialTheme.colorScheme
                                         .onSurface,
@@ -194,7 +197,7 @@ fun VideoListScreen(
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Text(
-                            text = "${selectedIds.size} Selected",
+                            text = pluralStringResource(R.plurals.count_selected, selectedIds.size, selectedIds.size),
                             style =
                                 MaterialTheme.typography.titleMedium
                                     .copy(
@@ -236,7 +239,7 @@ fun VideoListScreen(
                                 Icons.AutoMirrored.Filled
                                     .PlaylistAdd,
                                 contentDescription =
-                                    "Add to Playlist",
+                                    stringResource(R.string.ui_add_to_playlist),
                                 tint =
                                     MaterialTheme.colorScheme
                                         .primary,
@@ -260,7 +263,7 @@ fun VideoListScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Delete,
-                                contentDescription = "Delete",
+                                contentDescription = stringResource(R.string.ui_delete),
                                 tint =
                                     MaterialTheme.colorScheme
                                         .error,
@@ -281,7 +284,7 @@ fun VideoListScreen(
                         ) {
                             Icon(
                                 Icons.Default.ArrowBackIosNew,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.action_back),
                                 tint = primaryAccent,
                             )
                         }
@@ -294,7 +297,7 @@ fun VideoListScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(
-                                text = "Folders",
+                                text = stringResource(R.string.ui_folders),
                                 style =
                                     MaterialTheme.typography
                                         .titleMedium
@@ -349,7 +352,7 @@ fun VideoListScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
-                                contentDescription = "Search",
+                                contentDescription = stringResource(R.string.ui_search),
                                 tint =
                                     if (isSearchVisible) {
                                         primaryAccent
@@ -375,7 +378,7 @@ fun VideoListScreen(
                                         Icons.Default.GridView
                                     },
                                 // Alt to viewlist icon
-                                contentDescription = "Change View",
+                                contentDescription = stringResource(R.string.ui_change_view),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(28.dp),
                             )
@@ -395,7 +398,7 @@ fun VideoListScreen(
             isVisible = isSearchVisible && !isSelectionMode,
             query = searchQuery,
             onQueryChange = { searchQuery = it },
-            placeholderText = "Search in ${title ?: "Videos"}...",
+            placeholderText = stringResource(R.string.fmt_search_in, title ?: stringResource(R.string.tab_videos)),
         )
 
         if (!isSelectionMode && filteredVideos.isNotEmpty()) {
@@ -408,7 +411,12 @@ fun VideoListScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${filteredVideos.size} VIDEOS",
+                    text =
+                        pluralStringResource(
+                            R.plurals.count_videos,
+                            filteredVideos.size,
+                            filteredVideos.size,
+                        ).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
@@ -428,16 +436,16 @@ fun VideoListScreen(
                                 },
                             contentDescription =
                                 if (videoSortState.ascending) {
-                                    "Sorted ascending"
+                                    stringResource(R.string.ui_sorted_ascending)
                                 } else {
-                                    "Sorted descending"
+                                    stringResource(R.string.ui_sorted_descending)
                                 },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Sort: ${videoSortState.field.label}",
+                            text = stringResource(R.string.fmt_sort_by, videoSortState.field.label),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -491,9 +499,9 @@ fun VideoListScreen(
                         }
                         Text(
                             if (searchQuery.isNotEmpty()) {
-                                "No results found"
+                                stringResource(R.string.search_no_results, searchQuery)
                             } else {
-                                "No videos found here"
+                                stringResource(R.string.ui_no_videos_found_here)
                             },
                             style =
                                 MaterialTheme.typography
@@ -508,7 +516,7 @@ fun VideoListScreen(
                                         containerColor =
                                         primaryAccent,
                                     ),
-                            ) { Text("Rescan Library") }
+                            ) { Text(stringResource(R.string.ui_rescan_library)) }
                         }
                     }
                 }

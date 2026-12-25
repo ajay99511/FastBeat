@@ -5,11 +5,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.screens.playlist.VideoPlaylistDetailScreen
 import com.local.offlinemediaplayer.ui.screens.video.VideoFolderScreen
@@ -72,7 +74,7 @@ fun VideoNavigationHost(
                 libraryViewModel = libraryViewModel,
                 onVideoClick = onVideoClick,
                 videoListOverride = folderVideos,
-                title = folderVideos.firstOrNull()?.bucketName ?: "Videos",
+                title = folderVideos.firstOrNull()?.bucketName ?: stringResource(R.string.tab_videos),
                 onBack = { navController.popBackStack() },
             )
         }

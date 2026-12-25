@@ -47,13 +47,15 @@ class PlayStoreSnapshotGeneratorTest {
     private fun shouldGenerate(fileName: String): Boolean {
         if (System.getenv("CI") == "true") return false
         val dir = snapshotsDir()
-        return File(dir, ".regenerate").exists() || !File(dir, fileName).exists()
+        if (File(dir, ".regenerate").exists()) return true
+        val stem = fileName.substringBeforeLast('.')
+        return !File(dir, fileName).exists() && !File(dir, "$stem.jpeg").exists()
     }
 
     @Test
     @Config(qualifiers = "w512dp-h250dp-xhdpi")
     fun generateFeatureGraphic() {
-        val fileName = "00_feature_graphic_1024x500.png"
+        val fileName = "00_feature_banner.png"
         assumeTrue(shouldGenerate(fileName))
         renderBatch(
             slides = listOf(fileName to { FeatureGraphicBanner() }),
@@ -67,10 +69,10 @@ class PlayStoreSnapshotGeneratorTest {
     fun generatePhoneSlides01To04() {
         val slides: List<Pair<String, @Composable () -> Unit>> =
             listOf(
-                "01_phone_hero_audio_player.png" to { Slide01HeroAudioPlayer() },
-                "02_phone_cinema_video_player.png" to { Slide02CinemaVideoPlayer() },
-                "03_phone_shrinkit_waveform_trimmer.png" to { Slide03ShrinkItWaveformTrimmer() },
-                "04_phone_studio_equalizer_fx.png" to { Slide04StudioEqualizer() },
+                "01_phone_audio_player.png" to { Slide01HeroAudioPlayer() },
+                "02_phone_video_player.png" to { Slide02CinemaVideoPlayer() },
+                "03_phone_audio_trimmer.png" to { Slide03ShrinkItWaveformTrimmer() },
+                "04_phone_equalizer.png" to { Slide04StudioEqualizer() },
             )
         assumeTrue(slides.any { (name, _) -> shouldGenerate(name) })
         renderBatch(slides, expectedWidth = 1080, expectedHeight = 1920)
@@ -81,10 +83,10 @@ class PlayStoreSnapshotGeneratorTest {
     fun generatePhoneSlides05To08() {
         val slides: List<Pair<String, @Composable () -> Unit>> =
             listOf(
-                "05_phone_private_analytics_me.png" to { Slide05PrivateAnalytics() },
-                "06_phone_smart_library_playlists.png" to { Slide06SmartLibrary() },
-                "07_phone_offline_image_gallery.png" to { Slide07OfflineImageGallery() },
-                "08_phone_curated_themes_modes.png" to { Slide08CuratedThemes() },
+                "05_phone_analytics.png" to { Slide05PrivateAnalytics() },
+                "06_phone_library.png" to { Slide06SmartLibrary() },
+                "07_phone_gallery.png" to { Slide07OfflineImageGallery() },
+                "08_phone_themes.png" to { Slide08CuratedThemes() },
             )
         assumeTrue(slides.any { (name, _) -> shouldGenerate(name) })
         renderBatch(slides, expectedWidth = 1080, expectedHeight = 1920)
@@ -95,8 +97,8 @@ class PlayStoreSnapshotGeneratorTest {
     fun generateTabletSlides09To10() {
         val slides: List<Pair<String, @Composable () -> Unit>> =
             listOf(
-                "09_tablet_two_pane_cinema_player.png" to { Slide09TabletTwoPaneVideo() },
-                "10_tablet_analytics_audio_command_center.png" to { Slide10TabletAnalyticsStudio() },
+                "09_tablet_video_player.png" to { Slide09TabletTwoPaneVideo() },
+                "10_tablet_audio_analytics.png" to { Slide10TabletAnalyticsStudio() },
             )
         assumeTrue(slides.any { (name, _) -> shouldGenerate(name) })
         renderBatch(slides, expectedWidth = 1920, expectedHeight = 1200)

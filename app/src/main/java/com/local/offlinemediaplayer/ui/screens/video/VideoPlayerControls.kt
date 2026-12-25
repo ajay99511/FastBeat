@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -164,7 +165,14 @@ internal fun VideoPlayerControls(
                 Icon(
                     imageVector =
                         if (isLocked) Icons.Outlined.Lock else Icons.Outlined.LockOpen,
-                    contentDescription = if (isLocked) "Unlock controls" else "Lock controls",
+                    contentDescription =
+                        if (isLocked) {
+                            stringResource(
+                                R.string.ui_unlock_controls,
+                            )
+                        } else {
+                            stringResource(R.string.ui_lock_controls)
+                        },
                     tint = Color.White,
                 )
             }
@@ -178,7 +186,7 @@ internal fun VideoPlayerControls(
         ) {
             Box(Modifier.fillMaxSize()) {
                 PlayerTopBar(
-                    title = currentTrack?.title ?: "Video",
+                    title = currentTrack?.title ?: stringResource(R.string.ui_video),
                     isLandscape = isLandscape,
                     onBack = onBack,
                     onResize = { viewModel.toggleResizeMode() },
@@ -280,22 +288,26 @@ private fun PlayerTopBar(
 
         // Action icons — full set kept in both orientations to preserve every function.
         IconButton(onClick = onResize) {
-            Icon(Icons.Outlined.AspectRatio, "Resize", tint = Color.White)
+            Icon(Icons.Outlined.AspectRatio, stringResource(R.string.video_action_resize), tint = Color.White)
         }
         IconButton(onClick = onShowBookmarks) {
-            Icon(Icons.Default.Bookmarks, "Bookmarks", tint = Color.White)
+            Icon(Icons.Default.Bookmarks, stringResource(R.string.video_action_bookmarks), tint = Color.White)
         }
         IconButton(onClick = onShowSubtitleTracks) {
-            Icon(Icons.Default.Subtitles, "Subtitles", tint = Color.White)
+            Icon(Icons.Default.Subtitles, stringResource(R.string.video_action_subtitles), tint = Color.White)
         }
         IconButton(onClick = onShowAudioTracks) {
-            Icon(Icons.Default.Audiotrack, "Audio tracks", tint = Color.White)
+            Icon(Icons.Default.Audiotrack, stringResource(R.string.video_action_audio_tracks), tint = Color.White)
         }
         IconButton(onClick = onPip) {
-            Icon(Icons.Default.PictureInPictureAlt, "PiP", tint = Color.White)
+            Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.video_action_pip), tint = Color.White)
         }
         IconButton(onClick = onShowAddToPlaylist) {
-            Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, "Add to playlist", tint = Color.White)
+            Icon(
+                Icons.AutoMirrored.Outlined.PlaylistAdd,
+                stringResource(R.string.video_action_add_to_playlist),
+                tint = Color.White,
+            )
         }
     }
 }
@@ -364,6 +376,13 @@ private fun PlayerBottomControls(
         // Two-state slider: tracks position locally during drag to avoid stuttering
         var isSeeking by remember { mutableStateOf(false) }
         var seekPosition by remember { mutableFloatStateOf(0f) }
+        val seekLabel = stringResource(R.string.seek_label)
+        val seekState =
+            stringResource(
+                R.string.seek_state,
+                FormatUtils.formatDuration(if (isSeeking) seekPosition.toLong() else position),
+                FormatUtils.formatDuration(duration),
+            )
         Slider(
             value =
                 if (isSeeking) {
@@ -388,7 +407,11 @@ private fun PlayerBottomControls(
                     activeTrackColor = primaryAccent,
                     inactiveTrackColor = Color.Gray.copy(alpha = 0.5f),
                 ),
-            modifier = Modifier.height(20.dp),
+            modifier =
+                Modifier.height(20.dp).semantics {
+                    contentDescription = seekLabel
+                    stateDescription = seekState
+                },
         )
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -405,7 +428,7 @@ private fun PlayerBottomControls(
                 IconButton(onClick = onPrevious) {
                     Icon(
                         Icons.Default.SkipPrevious,
-                        "Previous",
+                        stringResource(R.string.ui_previous),
                         tint = Color.White,
                         modifier = Modifier.size(28.dp),
                     )
@@ -413,11 +436,12 @@ private fun PlayerBottomControls(
                 IconButton(onClick = onRewind) {
                     Icon(
                         Icons.Default.Replay10,
-                        "Rewind 10 seconds",
+                        stringResource(R.string.ui_rewind_10_seconds),
                         tint = Color.White,
                         modifier = Modifier.size(26.dp),
                     )
                 }
+                val playPauseLabel = stringResource(if (isPlaying) R.string.action_pause else R.string.action_play)
                 Box(
                     modifier =
                         Modifier
@@ -426,8 +450,7 @@ private fun PlayerBottomControls(
                             .border(2.dp, primaryAccent, CircleShape)
                             .semantics {
                                 role = Role.Button
-                                contentDescription =
-                                    if (isPlaying) "Pause" else "Play"
+                                contentDescription = playPauseLabel
                             }.clickable { onTogglePlay() },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -438,7 +461,14 @@ private fun PlayerBottomControls(
                             } else {
                                 Icons.Default.PlayArrow
                             },
-                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        contentDescription =
+                            if (isPlaying) {
+                                stringResource(
+                                    R.string.ui_pause,
+                                )
+                            } else {
+                                stringResource(R.string.ui_play)
+                            },
                         tint = primaryAccent,
                         modifier = Modifier.size(30.dp),
                     )
@@ -446,7 +476,7 @@ private fun PlayerBottomControls(
                 IconButton(onClick = onForward) {
                     Icon(
                         Icons.Default.Forward10,
-                        "Forward 10 seconds",
+                        stringResource(R.string.ui_forward_10_seconds),
                         tint = Color.White,
                         modifier = Modifier.size(26.dp),
                     )
@@ -454,7 +484,7 @@ private fun PlayerBottomControls(
                 IconButton(onClick = onNext) {
                     Icon(
                         Icons.Default.SkipNext,
-                        "Next",
+                        stringResource(R.string.ui_next),
                         tint = Color.White,
                         modifier = Modifier.size(28.dp),
                     )
@@ -504,7 +534,11 @@ private fun PlayerBottomControls(
                     }
                 }
                 IconButton(onClick = onRotate) {
-                    Icon(Icons.Outlined.ScreenRotation, "Rotate", tint = Color.White)
+                    Icon(
+                        Icons.Outlined.ScreenRotation,
+                        stringResource(R.string.video_action_rotate),
+                        tint = Color.White,
+                    )
                 }
             }
         }

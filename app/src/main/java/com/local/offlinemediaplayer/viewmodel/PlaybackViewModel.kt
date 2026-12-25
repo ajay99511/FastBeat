@@ -15,6 +15,7 @@ import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.audio.AudioEffectsManager
 import com.local.offlinemediaplayer.data.AppPreferencesManager
 import com.local.offlinemediaplayer.data.ThumbnailManager
+import com.local.offlinemediaplayer.data.db.BookmarkEntity
 import com.local.offlinemediaplayer.data.db.MediaDao
 import com.local.offlinemediaplayer.data.db.PlaybackHistory
 import com.local.offlinemediaplayer.data.db.QueueItemEntity
@@ -504,6 +505,8 @@ class PlaybackViewModel
         }
 
         fun deleteBookmark(id: Long) = bookmarks.deleteBookmark(id)
+
+        fun restoreBookmark(bookmark: BookmarkEntity) = bookmarks.restoreBookmark(bookmark)
 
         // --- Favorite Management ---
         fun toggleFavorite() {

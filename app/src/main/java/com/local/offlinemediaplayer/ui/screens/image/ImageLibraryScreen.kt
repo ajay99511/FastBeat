@@ -49,6 +49,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -57,10 +59,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.ImageFolder
 import com.local.offlinemediaplayer.ui.adaptive.LocalWindowSizeClass
 import com.local.offlinemediaplayer.ui.adaptive.adaptiveGridColumns
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
@@ -91,7 +95,7 @@ fun ImageLibraryScreen(
     val folders by libraryViewModel.imageFolders.collectAsStateWithLifecycle()
     val favoriteImages by libraryViewModel.favoriteImages.collectAsStateWithLifecycle()
     val folderSearchQuery by libraryViewModel.imageFolderSearchQuery.collectAsStateWithLifecycle()
-    val isRefreshing by libraryViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isRefreshing by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
 
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
@@ -147,7 +151,7 @@ fun ImageLibraryScreen(
                         libraryViewModel = libraryViewModel,
                         imageListOverride = favoriteImages,
                         emptyMessage =
-                            "No favorite images yet.\nTap the heart icon on any photo to add it here.",
+                            stringResource(R.string.ui_no_favorite_images_yet_tap_the),
                     )
             }
         }
@@ -184,7 +188,9 @@ private fun ImageLibraryTabRow(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val tabs = listOf("PHOTOS", "FOLDERS", "FAVORITES")
+                val tabs =
+                    listOf(R.string.image_tab_photos, R.string.image_tab_folders, R.string.image_tab_favorites)
+                        .map { stringResource(it).uppercase() }
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = selectedPage == index,
@@ -219,7 +225,7 @@ private fun ImageLibraryTabRow(
                         } else {
                             Icons.Default.GridView
                         },
-                    contentDescription = "Change View",
+                    contentDescription = stringResource(R.string.ui_change_view),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp),
                 )
@@ -260,7 +266,7 @@ private fun ImageFoldersTab(
             isVisible = state.isSearchVisible,
             query = state.searchQuery,
             onQueryChange = onSearchQueryChange,
-            placeholderText = "Search folders...",
+            placeholderText = stringResource(R.string.ui_search_folders),
         )
 
         PullToRefreshBox(
@@ -269,12 +275,11 @@ private fun ImageFoldersTab(
             modifier = Modifier.weight(1f),
         ) {
             if (filteredFolders.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (state.searchQuery.isNotEmpty()) "No folders match search" else "No folders found",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                EmptyState(
+                    message = stringResource(R.string.ui_no_photo_folders_found),
+                    isLoading = state.isRefreshing,
+                    searchQuery = state.searchQuery,
+                )
             } else if (state.isGridView) {
                 val widthClass = LocalWindowSizeClass.current
                 LazyVerticalGrid(
@@ -321,7 +326,7 @@ private fun ImageFolderGridItem(
     onClick: (String) -> Unit,
     accentColor: Color,
 ) {
-    val countLabel = if (folder.imageCount == 1) "1 photo" else "${folder.imageCount} photos"
+    val countLabel = pluralStringResource(R.plurals.count_photos, folder.imageCount, folder.imageCount)
     Column(modifier = Modifier.fillMaxWidth().clickable { onClick(folder.id) }) {
         Box(
             modifier =
@@ -355,7 +360,7 @@ private fun ImageFolderGridItem(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
             ) {
                 Text(
-                    text = "${folder.imageCount} items",
+                    text = pluralStringResource(R.plurals.count_items, folder.imageCount, folder.imageCount),
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -386,7 +391,7 @@ private fun ImageFolderListItem(
     folder: ImageFolder,
     onClick: (String) -> Unit,
 ) {
-    val countLabel = if (folder.imageCount == 1) "1 photo" else "${folder.imageCount} photos"
+    val countLabel = pluralStringResource(R.plurals.count_photos, folder.imageCount, folder.imageCount)
     Row(
         modifier =
             Modifier

@@ -1,5 +1,6 @@
 package com.local.offlinemediaplayer.ui.adaptive
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Image
@@ -22,21 +23,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.local.offlinemediaplayer.R
 
+/**
+ * A top-level tab. The label is the tab's only accessible name: icons beside it are decorative, or
+ * TalkBack reads "Videos, Videos" (UX audit m1).
+ */
 data class AppNavigationDestination(
     val tabIndex: Int,
-    val label: String,
+    @StringRes val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
-    val contentDescription: String,
 )
 
+/**
+ * The four tabs, in order. The single source for the bottom bar, the rail, the drawer and the
+ * header title, so the name a user taps is the name they see at the top (UX audit M11).
+ */
 val APP_DESTINATIONS: List<AppNavigationDestination> =
     listOf(
-        AppNavigationDestination(0, "Videos", Icons.Filled.PlayArrow, Icons.Outlined.PlayArrow, "Videos"),
-        AppNavigationDestination(1, "Music", Icons.Filled.MusicNote, Icons.Outlined.MusicNote, "Music"),
-        AppNavigationDestination(2, "Images", Icons.Filled.Image, Icons.Outlined.Image, "Images"),
-        AppNavigationDestination(3, "Stats", Icons.Filled.Analytics, Icons.Outlined.Analytics, "Stats"),
+        AppNavigationDestination(0, R.string.tab_videos, Icons.Filled.PlayArrow, Icons.Outlined.PlayArrow),
+        AppNavigationDestination(1, R.string.tab_music, Icons.Filled.MusicNote, Icons.Outlined.MusicNote),
+        AppNavigationDestination(2, R.string.tab_images, Icons.Filled.Image, Icons.Outlined.Image),
+        AppNavigationDestination(3, R.string.tab_me, Icons.Filled.Analytics, Icons.Outlined.Analytics),
     )
 
 enum class NavigationComponentType {
@@ -91,10 +101,10 @@ fun FastBeatNavigationRail(
                             } else {
                                 destination.unselectedIcon
                             },
-                        contentDescription = destination.contentDescription,
+                        contentDescription = null,
                     )
                 },
-                label = { Text(destination.label) },
+                label = { Text(stringResource(destination.labelRes)) },
             )
         }
     }
@@ -116,7 +126,7 @@ fun FastBeatNavigationDrawer(
             ) {
                 APP_DESTINATIONS.forEach { destination ->
                     NavigationDrawerItem(
-                        label = { Text(destination.label) },
+                        label = { Text(stringResource(destination.labelRes)) },
                         icon = {
                             Icon(
                                 imageVector =
@@ -127,7 +137,7 @@ fun FastBeatNavigationDrawer(
                                     } else {
                                         destination.unselectedIcon
                                     },
-                                contentDescription = destination.contentDescription,
+                                contentDescription = null,
                             )
                         },
                         selected = selectedTab == destination.tabIndex,

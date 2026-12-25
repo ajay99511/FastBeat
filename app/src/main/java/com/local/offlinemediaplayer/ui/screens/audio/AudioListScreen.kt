@@ -32,12 +32,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
@@ -137,6 +143,7 @@ fun AudioListScreen(
 
     // Refresh State
     val isRefreshing by libraryViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isLibraryLoading by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
 
     // Back Handler for Selection Mode
     BackHandler(enabled = isSelectionMode) {
@@ -157,12 +164,12 @@ fun AudioListScreen(
                     IconButton(onClick = { libraryViewModel.toggleSelectionMode(false) }) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Close Selection",
+                            contentDescription = stringResource(R.string.ui_close_selection),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     Text(
-                        text = "${selectedIds.size} Selected",
+                        text = pluralStringResource(R.plurals.count_selected, selectedIds.size, selectedIds.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -177,14 +184,14 @@ fun AudioListScreen(
                     }) {
                         Icon(
                             Icons.AutoMirrored.Filled.PlaylistAdd,
-                            contentDescription = "Add to Playlist",
+                            contentDescription = stringResource(R.string.ui_add_to_playlist),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                     IconButton(onClick = { showDeleteConfirmDialog = true }) {
                         Icon(
                             Icons.Outlined.Delete,
-                            contentDescription = "Delete Selected",
+                            contentDescription = stringResource(R.string.ui_delete_selected),
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -208,7 +215,7 @@ fun AudioListScreen(
                         isVisible = isSearchVisible && !isSelectionMode,
                         query = searchQuery,
                         onQueryChange = { libraryViewModel.updateSearchQuery(it) },
-                        placeholderText = "Search tracks...",
+                        placeholderText = stringResource(R.string.ui_search_tracks),
                     )
                 }
 
@@ -234,7 +241,7 @@ fun AudioListScreen(
                                     modifier =
                                         Modifier
                                             .weight(1f)
-                                            .height(50.dp),
+                                            .heightIn(min = 50.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                                     shape = RoundedCornerShape(50),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
@@ -242,7 +249,7 @@ fun AudioListScreen(
                                     Icon(Icons.Default.PlayArrow, null, tint = MaterialTheme.colorScheme.onPrimary)
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        "Play All",
+                                        stringResource(R.string.ui_play_all),
                                         color = MaterialTheme.colorScheme.onPrimary,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -258,7 +265,7 @@ fun AudioListScreen(
                                     modifier =
                                         Modifier
                                             .weight(1f)
-                                            .height(50.dp)
+                                            .heightIn(min = 50.dp)
                                             .border(
                                                 1.dp,
                                                 MaterialTheme.colorScheme.outlineVariant,
@@ -274,7 +281,7 @@ fun AudioListScreen(
                                     Icon(Icons.Outlined.Shuffle, null, tint = primaryAccent)
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        "Shuffle",
+                                        stringResource(R.string.ui_shuffle),
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -293,7 +300,12 @@ fun AudioListScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "${audioList.size} SONGS",
+                                    text =
+                                        pluralStringResource(
+                                            R.plurals.count_songs,
+                                            audioList.size,
+                                            audioList.size,
+                                        ).uppercase(),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Bold,
@@ -314,16 +326,16 @@ fun AudioListScreen(
                                                 },
                                             contentDescription =
                                                 if (sortState.ascending) {
-                                                    "Sorted ascending"
+                                                    stringResource(R.string.ui_sorted_ascending)
                                                 } else {
-                                                    "Sorted descending"
+                                                    stringResource(R.string.ui_sorted_descending)
                                                 },
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Text(
-                                            text = "Sort: ${sortState.field.label}",
+                                            text = stringResource(R.string.fmt_sort_by, sortState.field.label),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -371,16 +383,25 @@ fun AudioListScreen(
                                     )
                                 }
                                 Text(
-                                    if (searchQuery.isNotEmpty()) "No results found" else "No music found",
+                                    when {
+                                        isLibraryLoading -> stringResource(R.string.library_loading)
+                                        searchQuery.isNotEmpty() ->
+                                            stringResource(
+                                                R.string.search_no_results,
+                                                searchQuery,
+                                            )
+                                        else -> stringResource(R.string.ui_no_music_found)
+                                    },
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 )
-                                if (searchQuery.isEmpty()) {
+                                if (searchQuery.isEmpty() && !isLibraryLoading) {
                                     Button(
                                         onClick = { libraryViewModel.scanMedia() },
                                         colors = ButtonDefaults.buttonColors(containerColor = primaryAccent),
                                     ) {
-                                        Text("Rescan Library")
+                                        Text(stringResource(R.string.ui_rescan_library))
                                     }
                                 }
                             }
@@ -475,6 +496,7 @@ private fun AudioListItemStyled(
                 .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else Color.Transparent)
                 .combinedClickable(
                     onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.a11y_long_press_select),
                     onLongClick = onLongClick,
                 ).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -524,7 +546,9 @@ private fun AudioListItemStyled(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${song.artist ?: "Unknown"} • ${FormatUtils.formatDuration(song.duration)}",
+                text = "${song.artist ?: stringResource(
+                    R.string.ui_unknown,
+                )} • ${FormatUtils.formatDuration(song.duration)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -536,7 +560,11 @@ private fun AudioListItemStyled(
         if (!isSelectionMode) {
             Box {
                 IconButton(onClick = { showMenu = true }) {
-                    Icon(Icons.Default.MoreVert, "More", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        Icons.Default.MoreVert,
+                        stringResource(R.string.action_more),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 DropdownMenu(
                     expanded = showMenu,
@@ -544,7 +572,12 @@ private fun AudioListItemStyled(
                     modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Play Next", color = MaterialTheme.colorScheme.onSurface) },
+                        text = {
+                            Text(
+                                stringResource(R.string.ui_play_next),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             showMenu = false
                             onPlayNext(song)
@@ -558,7 +591,12 @@ private fun AudioListItemStyled(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Add to Queue", color = MaterialTheme.colorScheme.onSurface) },
+                        text = {
+                            Text(
+                                stringResource(R.string.ui_add_to_queue),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             showMenu = false
                             onAddToQueue(song)
@@ -572,7 +610,12 @@ private fun AudioListItemStyled(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Add to Playlist", color = MaterialTheme.colorScheme.onSurface) },
+                        text = {
+                            Text(
+                                stringResource(R.string.ui_add_to_playlist),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             showMenu = false
                             onAddToPlaylist(song)
@@ -586,7 +629,12 @@ private fun AudioListItemStyled(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Rename", color = MaterialTheme.colorScheme.onSurface) },
+                        text = {
+                            Text(
+                                stringResource(R.string.ui_rename),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             showMenu = false
                             onRename()
@@ -594,7 +642,12 @@ private fun AudioListItemStyled(
                         leadingIcon = { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onSurface) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Properties", color = MaterialTheme.colorScheme.onSurface) },
+                        text = {
+                            Text(
+                                stringResource(R.string.ui_properties),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        },
                         onClick = {
                             showMenu = false
                             onProperties()
@@ -602,7 +655,7 @@ private fun AudioListItemStyled(
                         leadingIcon = { Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSurface) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(R.string.ui_delete), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             showMenu = false
                             onDelete()

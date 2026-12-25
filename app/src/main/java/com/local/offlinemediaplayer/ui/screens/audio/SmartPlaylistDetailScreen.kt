@@ -41,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.LanguagePlaylist
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.MiniPlayer
@@ -142,9 +145,9 @@ fun SmartPlaylistDetailScreen(
                 filteredSongs = filteredSongs,
                 emptyMessage =
                     when {
-                        searchQuery.isNotEmpty() -> "No results found"
-                        type == null -> "No $title songs found in your library."
-                        else -> "Nothing here yet.\nKeep listening and this list will fill up!"
+                        searchQuery.isNotEmpty() -> stringResource(R.string.search_no_results, searchQuery)
+                        type == null -> stringResource(R.string.fmt_smart_empty, title)
+                        else -> stringResource(R.string.ui_nothing_here_yet_keep_listening_and)
                     },
                 accentColor = primaryAccent,
                 bottomPadding = bottomPadding,
@@ -234,7 +237,7 @@ private fun SmartPlaylistTopBar(
         ) {
             Icon(
                 Icons.Default.ArrowBackIosNew,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.action_back),
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(18.dp),
             )
@@ -245,7 +248,7 @@ private fun SmartPlaylistTopBar(
             onValueChange = onSearchQueryChange,
             placeholder = {
                 Text(
-                    "Search $title...",
+                    stringResource(R.string.fmt_search_in, title),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -263,7 +266,7 @@ private fun SmartPlaylistTopBar(
                     IconButton(onClick = { onSearchQueryChange("") }) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Clear",
+                            contentDescription = stringResource(R.string.ui_clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -317,7 +320,7 @@ private fun SmartPlaylistHeader(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "$songCount Song${if (songCount != 1) "s" else ""}",
+                text = pluralStringResource(R.plurals.count_songs, songCount, songCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -325,8 +328,10 @@ private fun SmartPlaylistHeader(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledIconButton(
-                onClick = { if (hasFilteredSongs) onPlayAll() },
-                modifier = Modifier.size(42.dp),
+                onClick = onPlayAll,
+                // Disabled, not silently inert, when there is nothing to play.
+                enabled = hasFilteredSongs,
+                modifier = Modifier.size(48.dp),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = primaryAccent,
@@ -335,14 +340,16 @@ private fun SmartPlaylistHeader(
             ) {
                 Icon(
                     Icons.Default.PlayArrow,
-                    contentDescription = "Play All",
+                    contentDescription = stringResource(R.string.ui_play_all),
                     modifier = Modifier.size(22.dp),
                 )
             }
 
             FilledIconButton(
-                onClick = { if (hasFilteredSongs) onShuffle() },
-                modifier = Modifier.size(42.dp),
+                onClick = onShuffle,
+                // Disabled, not silently inert, when there is nothing to play.
+                enabled = hasFilteredSongs,
+                modifier = Modifier.size(48.dp),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -351,7 +358,7 @@ private fun SmartPlaylistHeader(
             ) {
                 Icon(
                     Icons.Outlined.Shuffle,
-                    contentDescription = "Shuffle",
+                    contentDescription = stringResource(R.string.ui_shuffle),
                     modifier = Modifier.size(20.dp),
                 )
             }

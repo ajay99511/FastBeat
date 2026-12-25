@@ -52,6 +52,7 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.shrinkit.AudioClip
 import com.local.offlinemediaplayer.shrinkit.ClipFilter
 import com.local.offlinemediaplayer.shrinkit.SoundSlot
@@ -89,7 +90,7 @@ fun ShrinkItScreen(
         OutlinedTextField(
             value = query,
             onValueChange = viewModel::setQuery,
-            placeholder = { Text("Search audio") },
+            placeholder = { Text(stringResource(R.string.ui_search_audio)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(24.dp),
@@ -136,20 +137,24 @@ fun ShrinkItScreen(
     pendingDelete?.let { clip ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete clip?") },
+            title = { Text(stringResource(R.string.ui_delete_clip)) },
             text = {
                 Text(
-                    "\"${clip.title}\" will be deleted from Ringtones/FastBeat. " +
-                        "If it is your ringtone, the phone falls back to its default.",
+                    stringResource(R.string.fmt_clip_delete_body, clip.title) + " " +
+                        stringResource(R.string.ui_if_it_is_your_ringtone_the),
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDelete = null
                     viewModel.delete(clip)
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.ui_delete)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } },
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingDelete = null },
+                ) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
     }
 }
@@ -185,8 +190,14 @@ private fun ClipRow(
                 Text(
                     listOfNotNull(
                         formatClock(clip.durationMs).substringBeforeLast('.'),
-                        if (clip.isRingtone) "Ringtone" else "Song",
-                        "Made in FastBeat".takeIf { clip.isMadeHere },
+                        if (clip.isRingtone) {
+                            stringResource(
+                                R.string.ui_ringtone,
+                            )
+                        } else {
+                            stringResource(R.string.ui_song_2)
+                        },
+                        stringResource(R.string.clip_made_here).takeIf { clip.isMadeHere },
                         clip.artist,
                     ).joinToString(" • "),
                     style = MaterialTheme.typography.bodySmall,
@@ -197,15 +208,20 @@ private fun ClipRow(
             }
             IconButton(
                 onClick = onOpen,
-            ) { Icon(Icons.Default.ContentCut, contentDescription = "Cut a clip from ${clip.title}") }
+            ) {
+                Icon(
+                    Icons.Default.ContentCut,
+                    contentDescription = stringResource(R.string.fmt_cut_clip_from, clip.title),
+                )
+            }
             Box {
                 IconButton(
                     onClick = { menuOpen = true },
-                ) { Icon(Icons.Default.MoreVert, contentDescription = "More options") }
+                ) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.ui_more_options)) }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     SoundSlot.entries.forEach { slot ->
                         DropdownMenuItem(
-                            text = { Text("Set as ${stringResource(slot.labelRes)}") },
+                            text = { Text(stringResource(R.string.fmt_set_as, stringResource(slot.labelRes))) },
                             onClick = {
                                 menuOpen = false
                                 onSetAs(slot)
@@ -214,7 +230,7 @@ private fun ClipRow(
                     }
                     if (clip.isMadeHere) {
                         DropdownMenuItem(
-                            text = { Text("Delete") },
+                            text = { Text(stringResource(R.string.ui_delete)) },
                             onClick = {
                                 menuOpen = false
                                 onDelete()
@@ -232,19 +248,22 @@ private fun EmptyState(filter: ClipFilter) {
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Text(
             when (filter) {
-                ClipFilter.MADE_HERE -> "Clips you save appear here. Pick a song to start."
-                ClipFilter.RINGTONES -> "No audio under a minute on this phone yet."
-                else -> "No audio found."
+                ClipFilter.MADE_HERE -> stringResource(R.string.ui_clips_you_save_appear_here_pick)
+                ClipFilter.RINGTONES -> stringResource(R.string.ui_no_audio_under_a_minute_on)
+                else -> stringResource(R.string.ui_no_audio_found)
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
+@Composable
 private fun ClipFilter.label(): String =
-    when (this) {
-        ClipFilter.ALL -> "All"
-        ClipFilter.RINGTONES -> "Ringtones"
-        ClipFilter.SONGS -> "Songs"
-        ClipFilter.MADE_HERE -> "My clips"
-    }
+    stringResource(
+        when (this) {
+            ClipFilter.ALL -> R.string.clip_filter_all
+            ClipFilter.RINGTONES -> R.string.clip_filter_ringtones
+            ClipFilter.SONGS -> R.string.clip_filter_songs
+            ClipFilter.MADE_HERE -> R.string.clip_filter_mine
+        },
+    )

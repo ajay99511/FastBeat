@@ -7,7 +7,11 @@ import com.local.offlinemediaplayer.data.AppPreferencesManager
 import com.local.offlinemediaplayer.ui.theme.AppThemeConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,7 +31,21 @@ class ThemeViewModel
         private val defaultTheme = themes.getValue(AppPreferencesManager.DEFAULT_THEME_ID)
 
         private val _isDarkTheme = MutableStateFlow(true)
+
+        /** The stored dark/light choice; ignored while [themeMode] is [ThemeMode.System]. */
         val isDarkTheme = _isDarkTheme.asStateFlow()
+
+        private val followSystemTheme = MutableStateFlow(false)
+
+        /** What the user picked: follow the system, or always light / always dark. */
+        val themeMode: StateFlow<ThemeMode> =
+            combine(followSystemTheme, _isDarkTheme) { follow, dark ->
+                when {
+                    follow -> ThemeMode.System
+                    dark -> ThemeMode.Dark
+                    else -> ThemeMode.Light
+                }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.Dark)
 
         private val _currentTheme = MutableStateFlow(defaultTheme)
         val currentTheme = _currentTheme.asStateFlow()
@@ -48,6 +66,7 @@ class ThemeViewModel
         init {
             viewModelScope.launch {
                 _isDarkTheme.value = appPrefs.getDarkTheme()
+                followSystemTheme.value = appPrefs.getFollowSystemTheme()
                 _currentTheme.value = themes[appPrefs.getThemeId()] ?: defaultTheme
                 _isLoaded.value = true
             }
@@ -58,9 +77,17 @@ class ThemeViewModel
             viewModelScope.launch { appPrefs.setThemeId(themeId) }
         }
 
-        fun toggleThemeMode() {
-            val newMode = !_isDarkTheme.value
-            _isDarkTheme.value = newMode
-            viewModelScope.launch { appPrefs.setDarkTheme(newMode) }
+        fun setThemeMode(mode: ThemeMode) {
+            val follow = mode == ThemeMode.System
+            followSystemTheme.value = follow
+            viewModelScope.launch { appPrefs.setFollowSystemTheme(follow) }
+            if (!follow) {
+                val dark = mode == ThemeMode.Dark
+                _isDarkTheme.value = dark
+                viewModelScope.launch { appPrefs.setDarkTheme(dark) }
+            }
         }
     }
+
+/** The appearance setting on the Me tab. */
+enum class ThemeMode { System, Light, Dark }

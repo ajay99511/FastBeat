@@ -190,23 +190,35 @@ class PlaylistRepository
             mediaDao.updatePlaylistName(id, newName)
         }
 
+        /**
+         * Adds [mediaId] to the playlist. [addedAt] decides its position; pass the value from a
+         * row returned by [removeSongFromPlaylist] to put an undone removal back in place.
+         */
         suspend fun addSongToPlaylist(
             playlistId: String,
             mediaId: Long,
+            addedAt: Long = System.currentTimeMillis(),
         ) {
             mediaDao.addMediaToPlaylist(
                 PlaylistMediaCrossRef(
                     playlistId = playlistId,
                     mediaId = mediaId,
+                    addedAt = addedAt,
                 ),
             )
         }
 
+        /**
+         * Removes [mediaId] from the playlist and returns the row that was there, so an Undo can put
+         * it back exactly: same `addedAt`, so the same place in the list (UX audit m3).
+         */
         suspend fun removeSongFromPlaylist(
             playlistId: String,
             mediaId: Long,
-        ) {
+        ): PlaylistMediaCrossRef? {
+            val removed = mediaDao.getPlaylistMediaRef(playlistId, mediaId)
             mediaDao.removeMediaFromPlaylist(playlistId, mediaId)
+            return removed
         }
 
         suspend fun cleanupDeletedMedia(mediaIds: List<Long>) {

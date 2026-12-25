@@ -1,52 +1,50 @@
 package com.local.offlinemediaplayer.ui.screens.onboarding
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.local.offlinemediaplayer.R
 
+/**
+ * The first screen a new user sees. It explains *before* the system dialog appears (MainScreen no
+ * longer fires the request on launch), and it scrolls, so at 200% text on a small phone the button
+ * can never be pushed off screen (UX audit M4 / M5).
+ */
 @Composable
 fun PermissionRequestScreen(onRequestPermission: () -> Unit) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-        contentAlignment = Alignment.Center,
+    PermissionLayout(
+        icon = Icons.Default.Lock,
+        iconTint = MaterialTheme.colorScheme.primary,
+        title = stringResource(R.string.permission_request_title),
+        body = stringResource(R.string.permission_request_body),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Lock,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-
-            Text(
-                text = "Storage Permission Required",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-
-            Text(
-                text = "This app needs access to your media files to play videos and music.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Button(
-                onClick = onRequestPermission,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Grant Permission")
-            }
+        Button(onClick = onRequestPermission, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.permission_request_button))
         }
     }
 }
@@ -56,48 +54,17 @@ fun PermissionRationaleScreen(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-        contentAlignment = Alignment.Center,
+    PermissionLayout(
+        icon = Icons.Default.Warning,
+        iconTint = MaterialTheme.colorScheme.error,
+        title = stringResource(R.string.permission_rationale_title),
+        body = stringResource(R.string.permission_rationale_body),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.error,
-            )
-
-            Text(
-                text = "Permission Denied",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-
-            Text(
-                text = "Storage permission is required to access your media files. Please grant the permission to continue.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Button(
-                onClick = onRequestPermission,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Try Again")
-            }
-
-            OutlinedButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Open App Settings")
-            }
+        Button(onClick = onRequestPermission, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.permission_try_again))
+        }
+        OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.permission_open_settings))
         }
     }
 }
@@ -108,10 +75,32 @@ fun PermissionRationaleScreen(
  */
 @Composable
 fun PermissionSettingsScreen(onOpenSettings: () -> Unit) {
+    PermissionLayout(
+        icon = Icons.Default.Warning,
+        iconTint = MaterialTheme.colorScheme.error,
+        title = stringResource(R.string.permission_settings_title),
+        body = stringResource(R.string.permission_settings_body),
+    ) {
+        Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.permission_open_settings))
+        }
+    }
+}
+
+@Composable
+private fun PermissionLayout(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    body: String,
+    actions: @Composable () -> Unit,
+) {
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -120,29 +109,24 @@ fun PermissionSettingsScreen(onOpenSettings: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Icon(
-                imageVector = Icons.Default.Warning,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.error,
+                tint = iconTint,
             )
-
             Text(
-                text = "Media Access Needed",
+                text = title,
                 style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
             )
-
             Text(
-                text = "Media access is turned off for this app. To browse your videos, music and photos, enable the media permissions in system Settings, then return to the app.",
+                text = body,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
-
-            Button(
-                onClick = onOpenSettings,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Open App Settings")
-            }
+            actions()
         }
     }
 }

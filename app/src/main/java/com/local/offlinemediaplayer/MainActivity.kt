@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import com.local.offlinemediaplayer.ui.adaptive.toAppWidthClass
 import com.local.offlinemediaplayer.ui.adaptive.toDevicePosture
 import com.local.offlinemediaplayer.ui.theme.OfflineMediaPlayerTheme
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
+import com.local.offlinemediaplayer.viewmodel.ThemeMode
 import com.local.offlinemediaplayer.viewmodel.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.catch
@@ -49,7 +51,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val currentThemeConfig by themeViewModel.currentTheme.collectAsStateWithLifecycle()
-            val isDarkTheme by themeViewModel.isDarkTheme.collectAsStateWithLifecycle()
+            val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
+            val isDarkTheme =
+                when (themeMode) {
+                    ThemeMode.System -> isSystemInDarkTheme()
+                    ThemeMode.Dark -> true
+                    ThemeMode.Light -> false
+                }
             val themeLoaded by themeViewModel.isLoaded.collectAsStateWithLifecycle()
 
             // The stored theme is read from DataStore, which has no synchronous read (P5-C.3).

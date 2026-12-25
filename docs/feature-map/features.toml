@@ -379,7 +379,10 @@ paths = [
   "viewmodel/Sorting.kt",
   "ui/components/SearchComponents.kt",
   "ui/components/SortMenu.kt",
+  # The shared "loading / no results / nothing here" state every library list shows.
+  "ui/components/EmptyState.kt",
 ]
+tests = ["ui/UxAuditRegressionTest.kt"]
 
 [feature.media-management]
 name = "Delete, rename and properties"

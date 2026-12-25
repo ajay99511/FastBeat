@@ -15,14 +15,23 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.common.FormatUtils
+import com.local.offlinemediaplayer.ui.theme.inactiveTrack
 
 /** The seek bar and its elapsed/remaining labels, shared by the Now Playing layouts. */
 @Composable
@@ -32,7 +41,20 @@ internal fun PlaybackControlsWithProgress(
     progressBarGradient: Brush,
     onSeek: (Long) -> Unit,
 ) {
-    val currentPosition by currentPositionFlow.collectAsStateWithLifecycle()
+    val playerPosition by currentPositionFlow.collectAsStateWithLifecycle()
+
+    // While the thumb is held, the bar follows the finger and the player is left alone; the seek is
+    // committed once, on release. Seeking on every drag frame stuttered the audio and let position
+    // updates fight the finger (UX audit M9). Same pattern as the video player's seek bar.
+    var scrubPosition by remember { mutableStateOf<Long?>(null) }
+    val currentPosition = scrubPosition ?: playerPosition
+    val seekLabel = stringResource(R.string.seek_label)
+    val seekState =
+        stringResource(
+            R.string.seek_state,
+            FormatUtils.formatDuration(currentPosition),
+            FormatUtils.formatDuration(duration),
+        )
 
     val thumbColor = MaterialTheme.colorScheme.primary
 
@@ -50,7 +72,7 @@ internal fun PlaybackControlsWithProgress(
                         .fillMaxWidth()
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .background(MaterialTheme.colorScheme.inactiveTrack),
             )
 
             val progress = if (duration > 0) currentPosition.toFloat() / duration.toFloat() else 0f
@@ -68,7 +90,11 @@ internal fun PlaybackControlsWithProgress(
 
             Slider(
                 value = if (duration > 0) currentPosition.toFloat() else 0f,
-                onValueChange = { onSeek(it.toLong()) },
+                onValueChange = { scrubPosition = it.toLong() },
+                onValueChangeFinished = {
+                    scrubPosition?.let(onSeek)
+                    scrubPosition = null
+                },
                 valueRange = 0f..duration.toFloat().coerceAtLeast(1f),
                 colors =
                     SliderDefaults.colors(
@@ -76,7 +102,11 @@ internal fun PlaybackControlsWithProgress(
                         activeTrackColor = Color.Transparent,
                         inactiveTrackColor = Color.Transparent,
                     ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier.fillMaxWidth().semantics {
+                        contentDescription = seekLabel
+                        stateDescription = seekState
+                    },
             )
         }
 

@@ -64,6 +64,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -75,12 +77,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.playback.supportsTrash
 import com.local.offlinemediaplayer.ui.adaptive.LocalWindowSizeClass
 import com.local.offlinemediaplayer.ui.adaptive.adaptiveImageCellSize
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.components.DeleteConfirmationDialog
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.components.SortDropdownMenu
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
 import com.local.offlinemediaplayer.viewmodel.ImageSortField
@@ -112,7 +116,7 @@ fun ImageListScreen(
     val images = imageListOverride ?: allImages
     val favoriteIds by libraryViewModel.favoriteImageIds.collectAsStateWithLifecycle()
     val sortState by libraryViewModel.imageSortState.collectAsStateWithLifecycle()
-    val isRefreshing by libraryViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isRefreshing by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isSelectionMode by libraryViewModel.isSelectionMode.collectAsStateWithLifecycle()
     val selectedIds by libraryViewModel.selectedMediaIds.collectAsStateWithLifecycle()
@@ -339,7 +343,7 @@ private fun ImageGridScreenBody(
                 isVisible = if (isFolderView) localSearchVisible else state.isSearchVisible,
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
-                placeholderText = "Search images...",
+                placeholderText = stringResource(R.string.ui_search_images),
             )
         }
 
@@ -358,7 +362,8 @@ private fun ImageGridScreenBody(
         ) {
             if (filteredImages.isEmpty()) {
                 EmptyImages(
-                    isSearching = searchQuery.isNotEmpty(),
+                    searchQuery = searchQuery,
+                    isLoading = state.isRefreshing,
                     emptyMessage = state.emptyMessage,
                 )
             } else {
@@ -406,7 +411,7 @@ private fun ImageFolderTopBar(
             ) {
                 Icon(
                     Icons.Default.ArrowBackIosNew,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.action_back),
                     tint = primaryAccent,
                 )
             }
@@ -418,7 +423,7 @@ private fun ImageFolderTopBar(
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
-                    text = "Folders",
+                    text = stringResource(R.string.ui_folders),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = primaryAccent,
                 )
@@ -448,7 +453,7 @@ private fun ImageFolderTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(R.string.ui_search),
                     tint =
                         if (isSearchVisible) {
                             primaryAccent
@@ -467,9 +472,14 @@ private fun ImageFolderTopBar(
 
 @Composable
 private fun EmptyImages(
-    isSearching: Boolean,
+    searchQuery: String,
+    isLoading: Boolean,
     emptyMessage: String? = null,
 ) {
+    if (isLoading || searchQuery.isNotEmpty()) {
+        EmptyState(message = "", isLoading = isLoading, searchQuery = searchQuery)
+        return
+    }
     Box(
         modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center,
@@ -487,9 +497,8 @@ private fun EmptyImages(
             Text(
                 text =
                     when {
-                        isSearching -> "No images match search"
                         emptyMessage != null -> emptyMessage
-                        else -> "No images found on device"
+                        else -> stringResource(R.string.ui_no_images_found_on_device)
                     },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -548,7 +557,7 @@ private fun ImageListHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = if (count == 1) "1 photo" else "$count photos",
+            text = pluralStringResource(R.plurals.count_photos, count, count),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -563,19 +572,28 @@ private fun ImageListHeader(
                 modifier =
                     Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClickLabel = "Change sort order") { showSortMenu = true }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .clickable(onClickLabel = stringResource(R.string.image_change_sort_order)) {
+                            showSortMenu =
+                                true
+                        }.padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = if (sortState.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                    contentDescription = if (sortState.ascending) "Sorted ascending" else "Sorted descending",
+                    contentDescription =
+                        if (sortState.ascending) {
+                            stringResource(
+                                R.string.ui_sorted_ascending,
+                            )
+                        } else {
+                            stringResource(R.string.ui_sorted_descending)
+                        },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "Sort: ${sortState.field.label}",
+                    text = stringResource(R.string.fmt_sort_by, sortState.field.label),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -692,10 +710,10 @@ private fun SelectionBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onClose) {
-            Icon(Icons.Default.Close, contentDescription = "Cancel selection")
+            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ui_cancel_selection))
         }
         Text(
-            text = if (count == 1) "1 selected" else "$count selected",
+            text = pluralStringResource(R.plurals.count_selected, count, count),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
@@ -703,16 +721,16 @@ private fun SelectionBar(
             modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onSelectAll) {
-            Text("Select all")
+            Text(stringResource(R.string.ui_select_all_2))
         }
         IconButton(onClick = onToggleFavoriteSelected, enabled = count > 0) {
             Icon(
                 imageVector = if (allSelectedAreFavorites) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription =
                     if (allSelectedAreFavorites) {
-                        "Remove selected from favorites"
+                        stringResource(R.string.ui_remove_selected_from_favorites)
                     } else {
-                        "Favorite selected"
+                        stringResource(R.string.ui_favorite_selected)
                     },
                 tint =
                     when {
@@ -725,7 +743,7 @@ private fun SelectionBar(
         IconButton(onClick = onShareSelected, enabled = count > 0) {
             Icon(
                 Icons.Outlined.Share,
-                contentDescription = "Share selected",
+                contentDescription = stringResource(R.string.ui_share_selected),
                 tint =
                     if (count > 0) {
                         MaterialTheme.colorScheme.onSurface
@@ -737,7 +755,7 @@ private fun SelectionBar(
         IconButton(onClick = onDelete, enabled = count > 0) {
             Icon(
                 Icons.Outlined.Delete,
-                contentDescription = "Delete selected",
+                contentDescription = stringResource(R.string.ui_delete_selected_2),
                 tint =
                     if (count > 0) {
                         MaterialTheme.colorScheme.error

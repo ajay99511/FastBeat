@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -13,6 +14,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.screens.image.ImageLibraryScreen
 import com.local.offlinemediaplayer.ui.screens.image.ImageListScreen
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
@@ -88,9 +90,9 @@ fun ImageNavigationHost(
                 libraryViewModel = libraryViewModel,
                 isSearchVisible = false,
                 imageListOverride = folderImages,
-                title = folderImages.firstOrNull()?.bucketName ?: "Images",
+                title = folderImages.firstOrNull()?.bucketName ?: stringResource(R.string.tab_images),
                 onBack = { navController.popBackStack() },
-                emptyMessage = "No images in this folder",
+                emptyMessage = stringResource(R.string.ui_no_images_in_this_folder),
             )
         }
     }

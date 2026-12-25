@@ -1,5 +1,6 @@
 package com.local.offlinemediaplayer.ui.screens.shrinkit
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -46,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +56,7 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.shrinkit.AudioClip
 import com.local.offlinemediaplayer.shrinkit.RINGTONE_MAX_MS
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
@@ -78,14 +82,27 @@ fun TrimEditorScreen(
     ShrinkItEventEffect(viewModel.events, onWriteSettingsReturned = viewModel::onWriteSettingsReturned)
     val startSave = rememberStorageGatedSave(viewModel::save)
 
+    // Back must never silently throw away parts the user built (UX audit B2). The ViewModel knows
+    // whether the selection differs from what was opened or last saved.
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    val requestBack = {
+        if (viewModel.hasUnsavedEdits()) showDiscardDialog = true else onBack()
+    }
+    BackHandler(onBack = requestBack)
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Shrink-it", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.ui_shrink_it), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(
-                        onClick = onBack,
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                        onClick = requestBack,
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
+                    }
                 },
             )
         },
@@ -93,8 +110,8 @@ fun TrimEditorScreen(
     ) { padding ->
         val clip = state.clip
         when {
-            state.notFound -> CenteredText("This song is no longer on the device.", Modifier.padding(padding))
-            clip == null -> CenteredText("Loading…", Modifier.padding(padding))
+            state.notFound -> CenteredText(stringResource(R.string.trim_song_missing), Modifier.padding(padding))
+            clip == null -> CenteredText(stringResource(R.string.trim_loading), Modifier.padding(padding))
             else ->
                 EditorContent(
                     clip = clip,
@@ -104,6 +121,25 @@ fun TrimEditorScreen(
                     modifier = Modifier.padding(padding),
                 )
         }
+    }
+
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text(stringResource(R.string.trim_discard_title)) },
+            text = { Text(stringResource(R.string.trim_discard_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDiscardDialog = false
+                    onBack()
+                }) { Text(stringResource(R.string.trim_discard_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) {
+                    Text(stringResource(R.string.trim_discard_keep))
+                }
+            },
+        )
     }
 
     if (showSaveDialog) {
@@ -147,7 +183,7 @@ private fun EditorContent(
         item { SongCard(clip, state, viewModel) }
         item {
             Text(
-                "Drag the edges to trim, drag inside a part to move it, tap anywhere to jump there.",
+                stringResource(R.string.ui_drag_the_edges_to_trim_drag),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -156,7 +192,7 @@ private fun EditorContent(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Parts (${state.selection.segments.size})",
+                    stringResource(R.string.fmt_parts_count, state.selection.segments.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -164,7 +200,7 @@ private fun EditorContent(
                 OutlinedButton(onClick = viewModel::addSegment) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Add part at playhead")
+                    Text(stringResource(R.string.ui_add_part_at_playhead))
                 }
             }
         }
@@ -235,7 +271,14 @@ private fun SongCard(
                 FilledIconButton(onClick = viewModel::togglePlay) {
                     Icon(
                         if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription =
+                            if (state.isPlaying) {
+                                stringResource(
+                                    R.string.ui_pause,
+                                )
+                            } else {
+                                stringResource(R.string.ui_play)
+                            },
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -245,7 +288,13 @@ private fun SongCard(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        if (state.mode == PreviewMode.SELECTION) "Playing selected parts" else "Playing whole song",
+                        if (state.mode ==
+                            PreviewMode.SELECTION
+                        ) {
+                            stringResource(R.string.ui_playing_selected_parts)
+                        } else {
+                            stringResource(R.string.ui_playing_whole_song)
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -253,7 +302,7 @@ private fun SongCard(
                 TextButton(onClick = viewModel::previewSelection, enabled = !state.selection.isEmpty) {
                     Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Preview")
+                    Text(stringResource(R.string.ui_preview))
                 }
             }
         }
@@ -269,18 +318,18 @@ private fun SelectedPartControls(
     Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                "Part ${state.selectedIndex + 1} — fine tune",
+                stringResource(R.string.fmt_part_fine_tune, state.selectedIndex + 1),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
             )
             EdgeRow(
-                label = "Start",
+                label = stringResource(R.string.ui_start),
                 valueMs = seg.startMs,
                 onNudge = viewModel::nudgeStart,
                 onAtPlayhead = viewModel::startAtPlayhead,
             )
             EdgeRow(
-                label = "End",
+                label = stringResource(R.string.ui_end),
                 valueMs = seg.endMs,
                 onNudge = viewModel::nudgeEnd,
                 onAtPlayhead = viewModel::endAtPlayhead,
@@ -302,12 +351,12 @@ private fun EdgeRow(
             modifier = Modifier.width(96.dp),
             style = MaterialTheme.typography.bodyMedium,
         )
-        TextButton(onClick = { onNudge(-1000) }) { Text("-1s") }
+        TextButton(onClick = { onNudge(-1000) }) { Text(stringResource(R.string.ui_1s)) }
         TextButton(onClick = { onNudge(-100) }) { Text("-0.1") }
         TextButton(onClick = { onNudge(100) }) { Text("+0.1") }
-        TextButton(onClick = { onNudge(1000) }) { Text("+1s") }
+        TextButton(onClick = { onNudge(1000) }) { Text(stringResource(R.string.ui_1s_2)) }
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onAtPlayhead) { Text("Here") }
+        TextButton(onClick = onAtPlayhead) { Text(stringResource(R.string.ui_here)) }
     }
 }
 
@@ -333,14 +382,32 @@ private fun SegmentRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Part ${index + 1}", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.fmt_part_n, index + 1), fontWeight = FontWeight.Bold)
             Text(
                 "${formatClock(startMs)} – ${formatClock(endMs)}  (${formatSeconds(endMs - startMs)})",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        IconButton(onClick = onPlay) { Icon(Icons.Default.PlayArrow, contentDescription = "Play part ${index + 1}") }
-        IconButton(onClick = onRemove) { Icon(Icons.Default.Delete, contentDescription = "Remove part ${index + 1}") }
+        IconButton(onClick = onPlay) {
+            Icon(
+                Icons.Default.PlayArrow,
+                contentDescription =
+                    stringResource(
+                        R.string.fmt_play_part,
+                        index + 1,
+                    ),
+            )
+        }
+        IconButton(onClick = onRemove) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription =
+                    stringResource(
+                        R.string.fmt_remove_part,
+                        index + 1,
+                    ),
+            )
+        }
     }
 }
 
@@ -354,9 +421,9 @@ private fun SaveSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Fade in & out", fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.ui_fade_in_out), fontWeight = FontWeight.Medium)
                 Text(
-                    "Softens the first and last second. Joins between parts are always smoothed.",
+                    stringResource(R.string.ui_softens_the_first_and_last_second),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -365,15 +432,15 @@ private fun SaveSection(
         }
         Text(
             buildString {
-                append("New clip length: ${formatSeconds(total)}")
-                if (total >= RINGTONE_MAX_MS) append(" — over a minute, so it will be listed under Songs")
+                append(stringResource(R.string.fmt_new_clip_length, formatSeconds(total)))
+                if (total >= RINGTONE_MAX_MS) append(stringResource(R.string.trim_over_a_minute))
             },
             style = MaterialTheme.typography.bodyMedium,
         )
         Button(onClick = onSave, enabled = !state.selection.isEmpty, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Default.Save, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Save clip")
+            Text(stringResource(R.string.ui_save_clip))
         }
         Spacer(Modifier.height(24.dp))
     }

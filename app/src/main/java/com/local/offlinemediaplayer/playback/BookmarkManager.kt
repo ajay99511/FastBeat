@@ -57,4 +57,9 @@ class BookmarkManager
         fun deleteBookmark(id: Long) {
             scope.launch { mediaDao.deleteBookmark(id) }
         }
+
+        /** Puts back a deleted bookmark unchanged, id included, for Undo (UX audit m3). */
+        fun restoreBookmark(bookmark: BookmarkEntity) {
+            scope.launch { mediaDao.addBookmark(bookmark) }
+        }
     }

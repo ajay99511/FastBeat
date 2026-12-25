@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +41,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.ui.common.fallbackArtwork
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
@@ -136,7 +138,7 @@ fun NowPlayingScreen(
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Nothing Playing", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.ui_nothing_playing), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
@@ -158,7 +160,7 @@ fun NowPlayingScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -168,7 +170,7 @@ fun NowPlayingScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "NOW PLAYING",
+                        text = stringResource(R.string.ui_now_playing),
                         color = primaryAccent,
                         style =
                             MaterialTheme.typography.labelSmall.copy(
@@ -178,7 +180,7 @@ fun NowPlayingScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "From \"$queueSourceLabel\"",
+                        text = stringResource(R.string.fmt_queue_from, queueSourceLabel),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -188,7 +190,7 @@ fun NowPlayingScreen(
                 IconButton(onClick = { showQueueSheet = true }) {
                     Icon(
                         imageVector = Icons.Outlined.LibraryMusic,
-                        contentDescription = "Queue",
+                        contentDescription = stringResource(R.string.ui_queue),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -198,7 +200,7 @@ fun NowPlayingScreen(
                     IconButton(onClick = { showMenu = true }) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "More",
+                            contentDescription = stringResource(R.string.ui_more),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -208,7 +210,7 @@ fun NowPlayingScreen(
                         onDismissRequest = { showMenu = false },
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Add to Playlist") },
+                            text = { Text(stringResource(R.string.ui_add_to_playlist)) },
                             leadingIcon = {
                                 Icon(
                                     Icons.AutoMirrored.Outlined.PlaylistAdd,
@@ -222,7 +224,7 @@ fun NowPlayingScreen(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Playback speed (${formatSpeed(playbackSpeed)})") },
+                            text = { Text(stringResource(R.string.fmt_playback_speed, formatSpeed(playbackSpeed))) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.Speed,
@@ -236,7 +238,7 @@ fun NowPlayingScreen(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Equalizer") },
+                            text = { Text(stringResource(R.string.ui_equalizer)) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Default.GraphicEq,
@@ -253,7 +255,17 @@ fun NowPlayingScreen(
                         // or whenever a timer is currently running (so it can be cancelled).
                         if (viewModel.isSleepTimerAllowed() || sleepTimerEnd != null) {
                             DropdownMenuItem(
-                                text = { Text(if (sleepTimerEnd != null) "Sleep timer (on)" else "Sleep timer") },
+                                text = {
+                                    Text(
+                                        if (sleepTimerEnd !=
+                                            null
+                                        ) {
+                                            stringResource(R.string.ui_sleep_timer_on)
+                                        } else {
+                                            stringResource(R.string.ui_sleep_timer)
+                                        },
+                                    )
+                                },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Bedtime,
@@ -275,7 +287,7 @@ fun NowPlayingScreen(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Delete") },
+                            text = { Text(stringResource(R.string.ui_delete)) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Delete,
@@ -382,7 +394,7 @@ fun NowPlayingScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = currentTrack?.artist ?: "Unknown Artist",
+                        text = currentTrack?.artist ?: stringResource(R.string.ui_unknown_artist),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -393,7 +405,7 @@ fun NowPlayingScreen(
                     IconButton(onClick = { viewModel.toggleFavorite() }) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Favorite",
+                            contentDescription = stringResource(R.string.ui_favorite),
                             tint = if (isFavorite) primaryAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(28.dp),
                         )
@@ -421,7 +433,7 @@ fun NowPlayingScreen(
                     IconButton(onClick = { viewModel.toggleShuffle() }) {
                         Icon(
                             imageVector = Icons.Outlined.Shuffle,
-                            contentDescription = "Shuffle",
+                            contentDescription = stringResource(R.string.ui_shuffle),
                             tint =
                                 if (isShuffleEnabled) {
                                     MaterialTheme.colorScheme.primary
@@ -435,7 +447,7 @@ fun NowPlayingScreen(
                     IconButton(onClick = { viewModel.playPrevious() }) {
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = "Previous",
+                            contentDescription = stringResource(R.string.ui_previous),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(skipIconSize),
                         )
@@ -457,7 +469,7 @@ fun NowPlayingScreen(
                     ) {
                         Icon(
                             imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play",
+                            contentDescription = stringResource(R.string.ui_play),
                             tint = Color.White,
                             modifier = Modifier.size(playButtonSize * 0.55f),
                         )
@@ -466,7 +478,7 @@ fun NowPlayingScreen(
                     IconButton(onClick = { viewModel.playNext() }) {
                         Icon(
                             imageVector = Icons.Default.SkipNext,
-                            contentDescription = "Next",
+                            contentDescription = stringResource(R.string.ui_next),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(skipIconSize),
                         )
@@ -491,7 +503,7 @@ fun NowPlayingScreen(
                             }
                         Icon(
                             imageVector = icon,
-                            contentDescription = "Repeat",
+                            contentDescription = stringResource(R.string.ui_repeat),
                             tint = tint,
                             modifier = Modifier.size(24.dp),
                         )

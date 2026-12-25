@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.Artist
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.common.FormatUtils
@@ -38,6 +41,7 @@ import com.local.offlinemediaplayer.ui.common.fallbackArtwork
 import com.local.offlinemediaplayer.ui.components.AddToPlaylistDialog
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.components.CreatePlaylistDialog
+import com.local.offlinemediaplayer.ui.components.EmptyState
 import com.local.offlinemediaplayer.ui.components.MiniPlayer
 import com.local.offlinemediaplayer.viewmodel.LibraryViewModel
 import com.local.offlinemediaplayer.viewmodel.PlaybackViewModel
@@ -52,6 +56,7 @@ fun ArtistListScreen(
 ) {
     val artists by libraryViewModel.filteredArtists.collectAsStateWithLifecycle()
     val searchQuery by libraryViewModel.artistSearchQuery.collectAsStateWithLifecycle()
+    val isLibraryLoading by libraryViewModel.isLibraryLoading.collectAsStateWithLifecycle()
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isMiniPlayerVisible = currentTrack != null && !currentTrack!!.isVideo
     val bottomPadding = if (isMiniPlayerVisible) 100.dp else 16.dp
@@ -66,7 +71,7 @@ fun ArtistListScreen(
             isVisible = isSearchVisible,
             query = searchQuery,
             onQueryChange = { libraryViewModel.updateArtistSearchQuery(it) },
-            placeholderText = "Search artists...",
+            placeholderText = stringResource(R.string.ui_search_artists),
         )
 
         Row(
@@ -77,7 +82,7 @@ fun ArtistListScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "${artists.size} ARTISTS",
+                text = pluralStringResource(R.plurals.count_artists, artists.size, artists.size).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold,
@@ -86,12 +91,11 @@ fun ArtistListScreen(
         }
 
         if (artists.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    if (searchQuery.isNotEmpty()) "No results found" else "No artists found",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            EmptyState(
+                message = stringResource(R.string.ui_no_artists_found),
+                isLoading = isLibraryLoading,
+                searchQuery = searchQuery,
+            )
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(bottom = bottomPadding),
@@ -160,9 +164,11 @@ private fun ArtistRow(
             Spacer(modifier = Modifier.height(4.dp))
             val meta =
                 buildString {
-                    append("${artist.songCount} song${if (artist.songCount != 1) "s" else ""}")
+                    append(pluralStringResource(R.plurals.count_songs, artist.songCount, artist.songCount))
                     if (artist.albumCount > 0) {
-                        append(" • ${artist.albumCount} album${if (artist.albumCount != 1) "s" else ""}")
+                        append(
+                            " • ${pluralStringResource(R.plurals.count_albums, artist.albumCount, artist.albumCount)}",
+                        )
                     }
                 }
             Text(
@@ -225,7 +231,7 @@ fun ArtistDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBackIosNew,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -276,7 +282,7 @@ fun ArtistDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "${artistSongs.size} song${if (artistSongs.size != 1) "s" else ""}",
+                            text = pluralStringResource(R.plurals.count_songs, artistSongs.size, artistSongs.size),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -298,7 +304,7 @@ fun ArtistDetailScreen(
                                 Icon(Icons.Default.PlayArrow, null, tint = MaterialTheme.colorScheme.onPrimary)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    "Play All",
+                                    stringResource(R.string.ui_play_all),
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -317,7 +323,7 @@ fun ArtistDetailScreen(
                                 Icon(Icons.Outlined.Shuffle, null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    "Shuffle",
+                                    stringResource(R.string.ui_shuffle),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -423,7 +429,11 @@ private fun ArtistSongRow(
 
         Box {
             IconButton(onClick = { showMenu = true }) {
-                Icon(Icons.Default.MoreVert, "More", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    Icons.Default.MoreVert,
+                    stringResource(R.string.action_more),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             DropdownMenu(
                 expanded = showMenu,
@@ -431,7 +441,7 @@ private fun ArtistSongRow(
                 modifier = Modifier.background(MaterialTheme.colorScheme.surface),
             ) {
                 DropdownMenuItem(
-                    text = { Text("Play Next", color = MaterialTheme.colorScheme.onSurface) },
+                    text = { Text(stringResource(R.string.ui_play_next), color = MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         showMenu = false
                         onPlayNext()
@@ -445,7 +455,12 @@ private fun ArtistSongRow(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Add to Queue", color = MaterialTheme.colorScheme.onSurface) },
+                    text = {
+                        Text(
+                            stringResource(R.string.ui_add_to_queue),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
                     onClick = {
                         showMenu = false
                         onAddToQueue()
@@ -459,7 +474,12 @@ private fun ArtistSongRow(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Add to Playlist", color = MaterialTheme.colorScheme.onSurface) },
+                    text = {
+                        Text(
+                            stringResource(R.string.ui_add_to_playlist),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
                     onClick = {
                         showMenu = false
                         onAddToPlaylist()

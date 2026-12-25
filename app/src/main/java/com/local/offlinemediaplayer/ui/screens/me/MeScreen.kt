@@ -15,9 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.ui.components.CollapsibleSearchBox
 import com.local.offlinemediaplayer.ui.theme.LocalAppTheme
@@ -51,7 +53,7 @@ fun MeScreen(
 ) {
     val theme = LocalAppTheme.current
     val currentTheme by themeViewModel.currentTheme.collectAsStateWithLifecycle()
-    val isDarkTheme by themeViewModel.isDarkTheme.collectAsStateWithLifecycle()
+    val themeMode by themeViewModel.themeMode.collectAsStateWithLifecycle()
     val audioList by libraryViewModel.audioList.collectAsStateWithLifecycle()
 
     // Continue Watching Data
@@ -82,7 +84,7 @@ fun MeScreen(
             isVisible = isSearchVisible,
             query = searchQuery,
             onQueryChange = { searchQuery = it },
-            placeholderText = "Search in suggested...",
+            placeholderText = stringResource(R.string.ui_search_in_suggested),
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -151,11 +153,11 @@ fun MeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Dark mode
-        DarkModeToggleCard(
-            isDarkTheme = isDarkTheme,
+        // Appearance: system / light / dark
+        AppearanceCard(
+            mode = themeMode,
             primaryColor = theme.primaryColor,
-            onToggle = { themeViewModel.toggleThemeMode() },
+            onModeChange = themeViewModel::setThemeMode,
         )
 
         Spacer(modifier = Modifier.height(12.dp))

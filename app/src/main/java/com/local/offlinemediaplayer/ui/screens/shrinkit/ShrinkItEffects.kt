@@ -17,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.shrinkit.SoundSlot
 import com.local.offlinemediaplayer.viewmodel.ShrinkItEvent
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +39,7 @@ internal fun ShrinkItEventEffect(
     onDeleteConsent: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val writeSettingsNeeded = stringResource(R.string.clip_write_settings_needed)
     val settingsReturned by rememberUpdatedState(onWriteSettingsReturned)
     val deleteConsent by rememberUpdatedState(onDeleteConsent)
     val writeSettingsLauncher =
@@ -57,7 +60,7 @@ internal fun ShrinkItEventEffect(
                     Toast
                         .makeText(
                             context,
-                            "Allow FastBeat to modify system settings, then come back",
+                            writeSettingsNeeded,
                             Toast.LENGTH_LONG,
                         ).show()
                     writeSettingsLauncher.launch(event.intent)
@@ -88,6 +91,7 @@ internal fun OnStopEffect(onStop: () -> Unit) {
 @Composable
 internal fun rememberStorageGatedSave(save: (String, SoundSlot?) -> Unit): (String, SoundSlot?) -> Unit {
     val context = LocalContext.current
+    val storageNeeded = stringResource(R.string.clip_storage_needed)
     val currentSave by rememberUpdatedState(save)
     var pending by remember { mutableStateOf<Pair<String, SoundSlot?>?>(null) }
     val launcher =
@@ -100,7 +104,7 @@ internal fun rememberStorageGatedSave(save: (String, SoundSlot?) -> Unit): (Stri
                     Toast
                         .makeText(
                             context,
-                            "Storage permission is needed to save on this Android version",
+                            storageNeeded,
                             Toast.LENGTH_LONG,
                         ).show()
             }

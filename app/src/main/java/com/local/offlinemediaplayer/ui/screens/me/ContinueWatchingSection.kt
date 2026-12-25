@@ -31,10 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.local.offlinemediaplayer.R
 import com.local.offlinemediaplayer.domain.ContinueWatchingItem
 import com.local.offlinemediaplayer.model.MediaFile
 
@@ -64,7 +68,8 @@ internal fun ContinueWatchingSection(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "CONTINUE WATCHING",
+            text = stringResource(R.string.ui_continue_watching),
+            modifier = Modifier.semantics { heading() },
             style =
                 MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,

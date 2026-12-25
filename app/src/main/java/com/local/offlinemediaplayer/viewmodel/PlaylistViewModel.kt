@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.local.offlinemediaplayer.data.SortPreferencesManager
 import com.local.offlinemediaplayer.data.db.MediaAnalytics
 import com.local.offlinemediaplayer.data.db.MediaDao
+import com.local.offlinemediaplayer.data.db.PlaylistMediaCrossRef
 import com.local.offlinemediaplayer.model.MediaFile
 import com.local.offlinemediaplayer.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -92,10 +93,24 @@ class PlaylistViewModel
             }
         }
 
+        /** The last removal, kept so [undoRemoveFromPlaylist] can restore it in place. */
+        private var lastRemoved: PlaylistMediaCrossRef? = null
+
         fun removeSongFromPlaylist(
             playlistId: String,
             mediaId: Long,
-        ) = viewModelScope.launch(Dispatchers.IO) { playlistRepository.removeSongFromPlaylist(playlistId, mediaId) }
+        ) = viewModelScope.launch(Dispatchers.IO) {
+            lastRemoved = playlistRepository.removeSongFromPlaylist(playlistId, mediaId)
+        }
+
+        /** Restores the most recent [removeSongFromPlaylist], at its original position. */
+        fun undoRemoveFromPlaylist() {
+            val entry = lastRemoved ?: return
+            lastRemoved = null
+            viewModelScope.launch(Dispatchers.IO) {
+                playlistRepository.addSongToPlaylist(entry.playlistId, entry.mediaId, entry.addedAt)
+            }
+        }
 
         suspend fun getAnalyticsForIds(ids: List<Long>): List<MediaAnalytics> = mediaDao.getAnalyticsForIds(ids)
 

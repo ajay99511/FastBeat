@@ -424,7 +424,7 @@ internal fun DemoStatusBar(darkIcons: Boolean) {
 
 @Composable
 internal fun DemoBottomNav(selectedTab: Int) {
-    val labels = listOf("Video", "Audio", "Images", "Me")
+    val labels = listOf("Videos", "Music", "Images", "Me")
     val filled = listOf(Icons.Filled.PlayArrow, Icons.Filled.MusicNote, Icons.Filled.Image, Icons.Filled.Analytics)
     val outlined =
         listOf(
@@ -467,7 +467,7 @@ internal fun DemoBottomNav(selectedTab: Int) {
 
 @Composable
 internal fun DemoNavRail(selectedTab: Int) {
-    val labels = listOf("Video", "Audio", "Images", "Me")
+    val labels = listOf("Videos", "Music", "Images", "Me")
     val filled = listOf(Icons.Filled.PlayArrow, Icons.Filled.MusicNote, Icons.Filled.Image, Icons.Filled.Analytics)
     val outlined =
         listOf(

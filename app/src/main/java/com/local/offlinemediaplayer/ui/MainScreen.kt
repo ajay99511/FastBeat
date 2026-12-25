@@ -20,21 +20,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -46,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.local.offlinemediaplayer.ui.adaptive.APP_DESTINATIONS
 import com.local.offlinemediaplayer.ui.adaptive.AdaptiveMainLayout
 import com.local.offlinemediaplayer.ui.adaptive.AdaptiveMeScreen
 import com.local.offlinemediaplayer.ui.adaptive.AppWidthClass
@@ -100,16 +93,9 @@ fun MainScreen(
             }
         }
 
-    // POST_NOTIFICATIONS is asked for in the same prompt on 13+ but declining
-    // it must never lock the user out of their media.
-    val requestedPermissions =
-        remember {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                mediaPermissions + Manifest.permission.POST_NOTIFICATIONS
-            } else {
-                mediaPermissions
-            }
-        }
+    // Only media access is asked for up front. POST_NOTIFICATIONS is asked for in context, the first
+    // time something plays (see MediaPlayerAppContent), where its purpose is obvious (UX audit M4).
+    val requestedPermissions = mediaPermissions
 
     fun hasMediaAccess(): Boolean =
         mediaPermissions.any { permission ->
@@ -149,13 +135,10 @@ fun MainScreen(
             }
         }
 
-    // Request permissions on first launch
+    // Scan straight away when access is already there. Without it, PermissionRequestScreen explains
+    // first and the system dialog only appears when the user taps Continue (UX audit M4).
     LaunchedEffect(Unit) {
-        if (mediaAccessGranted) {
-            viewModel.scanMedia()
-        } else {
-            permissionLauncher.launch(requestedPermissions.toTypedArray())
-        }
+        if (mediaAccessGranted) viewModel.scanMedia()
     }
 
     // Re-check on resume so a grant made in system Settings (or a changed
@@ -220,7 +203,7 @@ private enum class MediaPermissionDenial { NONE, CAN_ASK_AGAIN, PERMANENT }
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
-    // 0 = Videos, 1 = Music, 2 = Images, 3 = Stats
+    // 0 = Videos, 1 = Music, 2 = Images, 3 = Me (see APP_DESTINATIONS)
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     // UI Logic: Video Player Visibility is now controlled by ViewModel state
@@ -233,10 +216,29 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
     // Which full-screen page from the Me tab is open over the tabs, if any. One value rather than a
     // boolean per page: every tab switch resets it in one assignment, so adding a page can never
     // leave one stuck open because a reset site was missed.
-    var meOverlay by remember { mutableStateOf(MeOverlay.None) }
+    var meOverlay by rememberSaveable { mutableStateOf(MeOverlay.None) }
 
     // Reset search visibility when changing tabs
     LaunchedEffect(selectedTab) { isSearchVisible = false }
+
+    // Notifications are asked for the first time something plays: that is when the playback
+    // notification appears, so the request explains itself. Declining never blocks anything.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationLauncher =
+            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        var notificationAsked by rememberSaveable { mutableStateOf(false) }
+        val context = LocalContext.current
+        val hasSomethingPlaying = currentTrack != null
+        LaunchedEffect(hasSomethingPlaying) {
+            val granted =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PermissionChecker.PERMISSION_GRANTED
+            if (hasSomethingPlaying && !granted && !notificationAsked) {
+                notificationAsked = true
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     // Handle deep link navigation to player
     val navigateToPlayer by viewModel.navigateToPlayer.collectAsStateWithLifecycle()
@@ -389,16 +391,8 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                         },
                         label = "HeaderTransition",
                     ) { targetTab ->
-                        val sectionTitle =
-                            when (targetTab) {
-                                0 -> "Videos"
-                                1 -> "Music"
-                                2 -> "Gallery"
-                                3 -> "Stats"
-                                else -> "App"
-                            }
                         FastBeatHeader(
-                            sectionTitle = sectionTitle,
+                            sectionTitle = stringResource(APP_DESTINATIONS[targetTab].labelRes),
                             themeColor = themeColor,
                             onSearchClick = { isSearchVisible = !isSearchVisible },
                         )
@@ -412,8 +406,9 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                     val primaryColor = LocalAppTheme.current.primaryColor
                     val activeIndicatorColor = primaryColor.copy(alpha = 0.15f)
                     val activeIconColor = primaryColor
-                    val inactiveIconColor =
-                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                    // onSurfaceVariant, not onBackground at 50%: the faded tone measured 3.47:1 on
+                    // the light theme, under the 4.5:1 AA minimum for label text (UX audit M6).
+                    val inactiveIconColor = MaterialTheme.colorScheme.onSurfaceVariant
 
                     Column {
                         HorizontalDivider(
@@ -425,157 +420,39 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                             contentColor = MaterialTheme.colorScheme.onBackground,
                             tonalElevation = 0.dp,
                         ) {
-                            // 0. Videos
-                            NavigationBarItem(
-                                icon = {
-                                    Icon(
-                                        if (selectedTab == 0) {
-                                            Icons.Filled.PlayArrow
-                                        } else {
-                                            Icons.Outlined.PlayArrow
-                                        },
-                                        "Videos",
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        "Videos",
-                                        fontWeight =
-                                            if (selectedTab == 0) {
-                                                FontWeight.Bold
-                                            } else {
-                                                FontWeight.Normal
-                                            },
-                                    )
-                                },
-                                selected = selectedTab == 0,
-                                onClick = {
-                                    selectedTab = 0
-                                    meOverlay = MeOverlay.None
-                                },
-                                colors =
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = activeIconColor,
-                                        selectedTextColor = activeIconColor,
-                                        indicatorColor = activeIndicatorColor,
-                                        unselectedIconColor = inactiveIconColor,
-                                        unselectedTextColor = inactiveIconColor,
-                                    ),
-                            )
-
-                            // 1. Music
-                            NavigationBarItem(
-                                icon = {
-                                    Icon(
-                                        if (selectedTab == 1) {
-                                            Icons.Filled.MusicNote
-                                        } else {
-                                            Icons.Outlined.MusicNote
-                                        },
-                                        "Music",
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        "Music",
-                                        fontWeight =
-                                            if (selectedTab == 1) {
-                                                FontWeight.Bold
-                                            } else {
-                                                FontWeight.Normal
-                                            },
-                                    )
-                                },
-                                selected = selectedTab == 1,
-                                onClick = {
-                                    selectedTab = 1
-                                    meOverlay = MeOverlay.None
-                                },
-                                colors =
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = activeIconColor,
-                                        selectedTextColor = activeIconColor,
-                                        indicatorColor = activeIndicatorColor,
-                                        unselectedIconColor = inactiveIconColor,
-                                        unselectedTextColor = inactiveIconColor,
-                                    ),
-                            )
-
-                            // 2. Images
-                            NavigationBarItem(
-                                icon = {
-                                    Icon(
-                                        if (selectedTab == 2) {
-                                            Icons.Filled.Image
-                                        } else {
-                                            Icons.Outlined.Image
-                                        },
-                                        "Images",
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        "Images",
-                                        fontWeight =
-                                            if (selectedTab == 2) {
-                                                FontWeight.Bold
-                                            } else {
-                                                FontWeight.Normal
-                                            },
-                                    )
-                                },
-                                selected = selectedTab == 2,
-                                onClick = {
-                                    selectedTab = 2
-                                    meOverlay = MeOverlay.None
-                                },
-                                colors =
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = activeIconColor,
-                                        selectedTextColor = activeIconColor,
-                                        indicatorColor = activeIndicatorColor,
-                                        unselectedIconColor = inactiveIconColor,
-                                        unselectedTextColor = inactiveIconColor,
-                                    ),
-                            )
-
-                            // 3. Stats
-                            NavigationBarItem(
-                                icon = {
-                                    Icon(
-                                        if (selectedTab == 3) {
-                                            Icons.Filled.Analytics
-                                        } else {
-                                            Icons.Outlined.Analytics
-                                        },
-                                        "Stats",
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        "Stats",
-                                        fontWeight =
-                                            if (selectedTab == 3) {
-                                                FontWeight.Bold
-                                            } else {
-                                                FontWeight.Normal
-                                            },
-                                    )
-                                },
-                                selected = selectedTab == 3,
-                                onClick = {
-                                    selectedTab = 3
-                                    meOverlay = MeOverlay.None
-                                },
-                                colors =
-                                    NavigationBarItemDefaults.colors(
-                                        selectedIconColor = activeIconColor,
-                                        selectedTextColor = activeIconColor,
-                                        indicatorColor = activeIndicatorColor,
-                                        unselectedIconColor = inactiveIconColor,
-                                        unselectedTextColor = inactiveIconColor,
-                                    ),
-                            )
+                            APP_DESTINATIONS.forEach { tab ->
+                                val index = tab.tabIndex
+                                val selected = selectedTab == index
+                                NavigationBarItem(
+                                    icon = {
+                                        // The label below already names the tab; describing the
+                                        // icon too made TalkBack say "Videos, Videos" (UX audit m1).
+                                        Icon(
+                                            if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            stringResource(tab.labelRes),
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                        )
+                                    },
+                                    selected = selected,
+                                    onClick = {
+                                        selectedTab = index
+                                        meOverlay = MeOverlay.None
+                                    },
+                                    colors =
+                                        NavigationBarItemDefaults.colors(
+                                            selectedIconColor = activeIconColor,
+                                            selectedTextColor = activeIconColor,
+                                            indicatorColor = activeIndicatorColor,
+                                            unselectedIconColor = inactiveIconColor,
+                                            unselectedTextColor = inactiveIconColor,
+                                        ),
+                                )
+                            }
                         }
                     }
                 }
@@ -602,16 +479,8 @@ fun MediaPlayerAppContent(viewModel: PlaybackViewModel) {
                         },
                         label = "HeaderTransition",
                     ) { targetTab ->
-                        val sectionTitle =
-                            when (targetTab) {
-                                0 -> "Videos"
-                                1 -> "Music"
-                                2 -> "Gallery"
-                                3 -> "Stats"
-                                else -> "App"
-                            }
                         FastBeatHeader(
-                            sectionTitle = sectionTitle,
+                            sectionTitle = stringResource(APP_DESTINATIONS[targetTab].labelRes),
                             themeColor = themeColor,
                             onSearchClick = { isSearchVisible = !isSearchVisible },
                         )
